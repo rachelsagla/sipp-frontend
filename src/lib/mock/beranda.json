@@ -1,0 +1,26 @@
+{
+  "pengaduan": {
+    "total": 8,
+    "baru": 2,
+    "diproses": 2,
+    "selesai": 1
+  },
+  "survei": {
+    "responden": 2,
+    "periode": "Triwulan 3 2026"
+  },
+  "pegawai": {
+    "jumlah": 90
+  },
+  "kontak": {
+    "jam_layanan": "08.00–15.30",
+    "hari": "Senin–Jumat",
+    "alamat": "Baktiseraga, Buleleng, Bali",
+    "telepon": "(0362) 1234567",
+    "email": "bkpsdm@example.com"
+  },
+  "ikm": { "nilai": 97.25, "mutu": "A" },
+  "ipkp": { "nilai": 97.00, "mutu": "A" },
+  "ipak": { "nilai": 96.75, "mutu": "A" },
+  "running_text": "📢 Jam Pelayanan BKPSDM: Senin–Jumat 08.00–15.30 WITA"
+}

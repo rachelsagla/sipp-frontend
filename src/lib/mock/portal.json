@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "nama": "SIMPEG",
+    "logo_huruf": "S",
+    "deskripsi_singkat": "Sistem Informasi Manajemen Kepegawaian",
+    "url": "https://simpeg.bulelengkab.go.id"
+  },
+  {
+    "id": 2,
+    "nama": "PILKB",
+    "logo_huruf": "P",
+    "deskripsi_singkat": "Pelayanan Informasi dan Layanan Kepegawaian",
+    "url": "https://pilkb.bulelengkab.go.id"
+  },
+  {
+    "id": 3,
+    "nama": "e-Cuti",
+    "logo_huruf": "e",
+    "deskripsi_singkat": "Aplikasi pengajuan cuti pegawai",
+    "url": "https://ecuti.bulelengkab.go.id"
+  },
+  {
+    "id": 4,
+    "nama": "g-Kinerja",
+    "logo_huruf": "g",
+    "deskripsi_singkat": "Penilaian kinerja ASN Buleleng",
+    "url": "https://gkinerja.bulelengkab.go.id"
+  }
+]

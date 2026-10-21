@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "judul": "Kenaikan Gaji Berkala",
+    "deskripsi": "Layanan kenaikan gaji berkala bagi ASN yang telah memenuhi masa kerja dan syarat sesuai ketentuan."
+  },
+  {
+    "id": 2,
+    "judul": "Cuti Pegawai",
+    "deskripsi": "Pengajuan cuti tahunan, cuti besar, cuti sakit, dan cuti melahirkan bagi ASN."
+  },
+  {
+    "id": 3,
+    "judul": "Pensiun ASN",
+    "deskripsi": "Pengurusan pensiun bagi ASN yang telah mencapai batas usia pensiun."
+  }
+]

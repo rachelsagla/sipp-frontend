@@ -1,0 +1,37 @@
+[
+  {
+    "no_registrasi": "REG-2026-0001",
+    "opd": "Dinas Pendidikan",
+    "jenis_layanan": "Kenaikan Pangkat",
+    "tanggal": "2026-01-02",
+    "status": "SK Siap Diunduh"
+  },
+  {
+    "no_registrasi": "REG-2026-0002",
+    "opd": "Dinas Kesehatan",
+    "jenis_layanan": "KGB",
+    "tanggal": "2026-01-05",
+    "status": "Sedang Diproses"
+  },
+  {
+    "no_registrasi": "REG-2026-0003",
+    "opd": "Sekretariat Daerah",
+    "jenis_layanan": "Pensiun",
+    "tanggal": "2026-01-07",
+    "status": "Verifikasi Berkas"
+  },
+  {
+    "no_registrasi": "REG-2026-0004",
+    "opd": "Dinas Sosial",
+    "jenis_layanan": "Mutasi",
+    "tanggal": "2026-01-08",
+    "status": "Perbaikan Dokumen"
+  },
+  {
+    "no_registrasi": "REG-2026-0005",
+    "opd": "Dinas Perhubungan",
+    "jenis_layanan": "Kenaikan Pangkat",
+    "tanggal": "2026-01-10",
+    "status": "SK Siap Diunduh"
+  }
+]
