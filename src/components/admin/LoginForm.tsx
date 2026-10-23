@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
-import { loginApi } from '@/lib/api/auth'; // <-- Memanggil API Backend
+import { loginApi } from '@/lib/api/auth';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -22,16 +22,19 @@ export default function LoginForm() {
     setError('');
 
     try {
-      // 1. Tembak API Backend
+      // 1. Tembak API Backend (Login)
       const data = await loginApi(email, password);
       
-      // 2. Simpan Token
-      login(data.user, data.token);
+      // 2. Simpan Token ke Store & localStorage
+      login(data.token);
       
-      // 3. Notifikasi Sukses
+      // 3. Validasi Token & Ambil Data User (Sesuai panduan backend No. 5)
+      await useAuthStore.getState().fetchUser();
+      
+      // 4. Notifikasi Sukses
       toast.success(`Selamat datang, ${data.user.name}!`);
       
-      // 4. Pindah Halaman
+      // 5. Pindah Halaman
       router.push('/admin/dashboard');
     } catch (err: any) {
       const message = err.response?.data?.message || 'Email atau password salah.';

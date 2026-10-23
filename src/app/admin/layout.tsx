@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
@@ -31,34 +31,53 @@ const menuItems = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  
-  // Ambil data user dari store
-  const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
 
-  // Pindahkan pengecekan login ke dalam useEffect agar tidak memicu error render
+  // State untuk mencegah Hydration Error di Next.js
+  const [mounted, setMounted] = useState(false);
+
+  // Ambil state terbaru dari Zustand
+  const { user, isLoading, logout, fetchUser } = useAuthStore();
+
   useEffect(() => {
-    // Jika bukan di halaman login, dan tidak ada user, tendang ke login
-    if (pathname !== '/admin/login' && !user) {
-      router.push('/admin/login');
+    setMounted(true);
+  }, []);
+
+  // Panggil fetchUser setiap kali layout dimuat/refresh
+  useEffect(() => {
+    if (mounted) {
+      fetchUser();
     }
-  }, [user, pathname, router]);
+  }, [mounted, fetchUser]);
 
   const handleLogout = () => {
     logout();
     router.push('/admin/login');
   };
 
-  // Jika di halaman login, langsung tampilkan halamannya
+  // 1. Cegah render sebelum komponen siap (Next.js Hydration)
+  if (!mounted) return null;
+
+  // 2. Jika sedang mengecek token ke backend, tampilkan layar loading
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-gray-500 animate-pulse">Memvalidasi sesi login...</p>
+      </div>
+    );
+  }
+
+  // 3. Jika di halaman login, langsung tampilkan halamannya
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  // Jika belum ada user (sedang proses redirect), tampilkan layar kosong sebentar
+  // 4. Jika proses loading selesai tapi tidak ada user, tendang ke login
   if (!user) {
-    return <div className="min-h-screen bg-gray-50"></div>; 
+    if (typeof window !== 'undefined') router.push('/admin/login');
+    return null; 
   }
 
+  // Filter menu berdasarkan role user
   const visibleMenu = menuItems.filter((item) => item.roles.includes(user.role));
   const currentMenu = menuItems.find((item) => pathname.startsWith(item.href));
   const pageTitle = currentMenu ? `Kelola ${currentMenu.label}` : 'Dashboard';

@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { getMeApi } from '@/lib/api/auth';
 
 export type Role = 'superadmin' | 'admin' | 'operator';
 
@@ -12,27 +14,55 @@ export interface User {
 interface AuthState {
   user: User | null;
   token: string | null;
-  isAuthenticated: boolean;
-  login: (user: User, token: string) => void;
+  isLoading: boolean;
+  login: (token: string) => void;
   logout: () => void;
+  fetchUser: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  token: null,
-  isAuthenticated: false,
-  login: (user, token) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sipp_token', token);
-      localStorage.setItem('sipp_user', JSON.stringify(user));
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      token: null,
+      isLoading: true, // Awalnya loading
+      
+      login: (token) => {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('sipp_token', token); // Simpan token untuk Axios
+        }
+        set({ token, user: null }); // User akan diambil via fetchUser
+      },
+      
+      logout: () => {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('sipp_token');
+        }
+        set({ user: null, token: null });
+      },
+      
+      fetchUser: async () => {
+        const token = get().token || (typeof window !== 'undefined' ? localStorage.getItem('sipp_token') : null);
+        
+        if (!token) {
+          set({ isLoading: false, user: null });
+          return;
+        }
+
+        try {
+          set({ isLoading: true });
+          const userData = await getMeApi();
+          set({ user: userData, isLoading: false });
+        } catch (error) {
+          // Jika token expired atau error, logout
+          get().logout();
+          set({ isLoading: false });
+        }
+      },
+    }),
+    {
+      name: 'sipp-auth', // Nama key di localStorage
+      partialize: (state) => ({ token: state.token }), // HANYA simpan token, bukan user
     }
-    set({ user, token, isAuthenticated: true });
-  },
-  logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('sipp_token');
-      localStorage.removeItem('sipp_user');
-    }
-    set({ user: null, token: null, isAuthenticated: false });
-  },
-}));
+  )
+);
