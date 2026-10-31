@@ -3,26 +3,65 @@
 import { Download } from 'lucide-react';
 import { unduhDokumen } from '@/lib/api/layananPublik';
 import toast from 'react-hot-toast';
+import { useState } from 'react';
 
 export default function TombolDownload({ dokumenId, namaFile }: { dokumenId: string, namaFile: string }) {
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleDownload = async () => {
+    if (isLoading) return;
+    
+    const toastId = toast.loading('Menyiapkan unduhan...');
+    setIsLoading(true);
+    
     try {
-      const toastId = toast.loading('Menyiapkan unduhan...');
-      const res = await unduhDokumen(dokumenId);
-      window.open(res.url, '_blank');
-      toast.success(`Berhasil mengunduh ${namaFile}`, { id: toastId });
+      const response = await unduhDokumen(dokumenId);
+      
+      // SKENARIO 1: Jika backend langsung mengirim file (Blob / Binary)
+      if (response.data instanceof Blob) {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', namaFile || 'dokumen.pdf');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+        
+        toast.success(`Berhasil mengunduh ${namaFile}`, { id: toastId });
+      } 
+      // SKENARIO 2: Jika backend ternyata mengirim JSON berisi URL
+      else if (response.data && (response.data.url || response.data.link || response.data.file_url)) {
+        const fileUrl = response.data.url || response.data.link || response.data.file_url;
+        window.open(fileUrl, '_blank');
+        toast.success(`Berhasil mengunduh ${namaFile}`, { id: toastId });
+      } 
+      // Jika format tidak dikenali
+      else {
+        console.error("Format response tidak dikenali oleh Frontend:", response.data);
+        throw new Error('Format response tidak valid');
+      }
+      
     } catch (error) {
-      toast.error('Gagal mengunduh dokumen');
+      console.error("Error Download Lengkap:", error);
+      toast.error('Gagal mengunduh dokumen', { id: toastId });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <button 
       onClick={handleDownload}
-      className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition"
+      disabled={isLoading}
+      className={`bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition flex items-center justify-center ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
       title="Unduh"
     >
-      <Download size={16} />
+      {isLoading ? (
+        <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+      ) : (
+        <Download size={16} />
+      )}
     </button>
   );
 }

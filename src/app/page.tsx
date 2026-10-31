@@ -15,6 +15,7 @@ import LacakPilKB from '@/components/beranda/LacakPilKB';
 import PapanMonitor from '@/components/beranda/PapanMonitor';
 import Footer from '@/components/layout/Footer';
 import { getBerandaPublic } from '@/lib/api/beranda';
+import api from '@/lib/axios'; // <-- Tambahan import axios
 import Skeleton from '@/components/ui/Skeleton';
 
 export default function BerandaPage() {
@@ -22,23 +23,48 @@ export default function BerandaPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getBerandaPublic()
-      .then((res) => {
+    // Kita panggil API Beranda DAN API Hasil Survei secara bersamaan
+    Promise.all([
+      getBerandaPublic(),
+      api.get('/public/survei/hasil-publik').catch(() => ({ data: null })) // Tangkap error jika survei kosong
+    ])
+      .then(([resBeranda, resSurvei]) => {
+        const surveiData = resSurvei.data?.data;
+
         const mappedData = {
-          pengaduan: { total: res.statistik?.total_pengaduan || 0, baru: res.statistik?.pengaduan_baru || 0, diproses: 0, selesai: 0 },
-          survei: { responden: res.statistik?.total_responden || 0, periode: 'Triwulan 3 2026' },
-          pegawai: { jumlah: res.beranda?.jumlah_pegawai || 0 },
+          pengaduan: { 
+            total: resBeranda.statistik?.total_pengaduan || 0, 
+            baru: resBeranda.statistik?.pengaduan_baru || 0, 
+            diproses: 0, 
+            selesai: 0 
+          },
+          // 👇 DATA SURVEI KINI DINAMIS 👇
+          survei: { 
+            responden: surveiData?.total_responden || 0, 
+            periode: surveiData?.periode?.nama || 'Belum Ada Periode' 
+          },
+          pegawai: { jumlah: resBeranda.beranda?.jumlah_pegawai || 0 },
           kontak: {
-            telepon: res.pengaturan?.kontak?.telepon || '(0362) 1234567',
-            email: res.pengaturan?.kontak?.email || 'bkpsdm@example.com',
-            alamat: res.pengaturan?.kontak?.alamat || 'Baktiseraga, Buleleng',
-            jam_layanan: res.pengaturan?.kontak?.jam || '08.00-15.30',
+            telepon: resBeranda.pengaturan?.kontak?.telepon || '(0362) 1234567',
+            email: resBeranda.pengaturan?.kontak?.email || 'bkpsdm@example.com',
+            alamat: resBeranda.pengaturan?.kontak?.alamat || 'Baktiseraga, Buleleng',
+            jam_layanan: resBeranda.pengaturan?.kontak?.jam || '08.00-15.30',
             hari: 'Senin-Jumat',
           },
-          running_text: res.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
-          ikm: { nilai: 97.25, mutu: 'A' },
-          ipkp: { nilai: 97.00, mutu: 'A' },
-          ipak: { nilai: 96.75, mutu: 'A' },
+          running_text: resBeranda.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
+          // 👇 NILAI IKM/IPKP/IPAK KINI MENGAMBIL DARI BACKEND 👇
+          ikm: { 
+            nilai: surveiData?.ikm?.avg_skala_100 || 0, 
+            mutu: surveiData?.ikm?.mutu?.huruf || '-' 
+          },
+          ipkp: { 
+            nilai: surveiData?.ipkp?.avg_skala_100 || 0, 
+            mutu: surveiData?.ipkp?.mutu?.huruf || '-' 
+          },
+          ipak: { 
+            nilai: surveiData?.ipak?.avg_skala_100 || 0, 
+            mutu: surveiData?.ipak?.mutu?.huruf || '-' 
+          },
         };
         setData(mappedData);
       })
@@ -46,7 +72,7 @@ export default function BerandaPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // TAMPILAN SKELETON YANG LEBIH LEMBUT
+  // TAMPILAN SKELETON
   if (loading) {
     return (
       <>
@@ -55,11 +81,9 @@ export default function BerandaPage() {
         <RunningText text="Memuat beranda..." />
         
         <main className="min-h-screen bg-gray-50 pb-12">
-          {/* Skeleton Hero - Dibuat gradasi agar tidak terlalu tegas */}
           <div className="h-[280px] bg-gradient-to-b from-slate-200/70 to-slate-100/30 w-full" />
           
           <div className="container mx-auto px-4 -mt-12 relative z-10 space-y-8">
-            {/* Skeleton 4 Kartu Infografis */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="bg-white p-6 rounded-xl shadow-sm border border-gray-50 flex flex-col gap-4">
@@ -72,7 +96,6 @@ export default function BerandaPage() {
               ))}
             </div>
 
-            {/* Skeleton Chart (Indeks & Statistik) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-50 h-72 flex flex-col">
                 <Skeleton className="h-6 w-1/3 mb-6" />
@@ -112,6 +135,7 @@ export default function BerandaPage() {
         
         <section className="container mx-auto px-4 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {/* Komponen ini akan otomatis menerima data asli dari state `data` di atas */}
             <IndeksKepuasan data={data} />
             <StatistikPengaduan data={data} />
           </div>

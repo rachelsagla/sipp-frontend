@@ -1,14 +1,14 @@
 import api from '@/lib/axios';
 
-// --- API KATEGORI ---
-export async function getAdminKategori() {
-  const res = await api.get('/admin/kategori-layanan');
-  return res.data.data;
+// 1. Ambil Layanan (Mendukung Pagination & Trash)
+export async function getAdminLayanan(params?: { page?: number, trashed?: string, search?: string }) {
+  const res = await api.get('/admin/layanan', { params });
+  return res.data; // Mengembalikan { data: [...], meta: {...} }
 }
 
-// --- API LAYANAN ---
-export async function getAdminLayanan() {
-  const res = await api.get('/admin/layanan');
+// 2. Ambil Kategori (Untuk Dropdown Form)
+export async function getAdminKategori() {
+  const res = await api.get('/admin/kategori-layanan');
   return res.data.data;
 }
 
@@ -22,12 +22,17 @@ export async function updateLayanan(id: string, data: any) {
   return res.data;
 }
 
+export async function toggleStatusLayanan(id: string) {
+  const res = await api.patch(`/admin/layanan/${id}/toggle-status`);
+  return res.data;
+}
+
 export async function deleteLayanan(id: string) {
   const res = await api.delete(`/admin/layanan/${id}`);
   return res.data;
 }
 
-export async function toggleStatusLayanan(id: string) {
-  const res = await api.patch(`/admin/layanan/${id}/toggle-status`);
+export async function restoreLayanan(id: string) {
+  const res = await api.post(`/admin/layanan/${id}/restore`);
   return res.data;
 }

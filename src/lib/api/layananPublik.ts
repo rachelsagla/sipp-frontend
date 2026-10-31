@@ -18,8 +18,10 @@ export async function getDetailLayanan(id: string) {
   return res.data.data;
 }
 
-// 4. Unduh Dokumen (Poin 1.4)
+// 4. Unduh Dokumen - PERBAIKAN: Tambahkan responseType 'blob'
 export async function unduhDokumen(dokumenId: string) {
-  const res = await api.post(`/public/dokumen/${dokumenId}/unduh`);
-  return res.data.data; // Mengembalikan { nama_file, url, jumlah_unduhan }
+  const res = await api.get(`/public/dokumen/${dokumenId}/unduh`, {
+    responseType: 'blob', // Wajib jika backend langsung mengirim file
+  });
+  return res; // Kembalikan response utuh agar bisa dicek di komponen
 }
