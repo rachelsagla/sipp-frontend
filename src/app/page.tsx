@@ -15,7 +15,7 @@ import LacakPilKB from '@/components/beranda/LacakPilKB';
 import PapanMonitor from '@/components/beranda/PapanMonitor';
 import Footer from '@/components/layout/Footer';
 import { getBerandaPublic } from '@/lib/api/beranda';
-import api from '@/lib/axios'; // <-- Tambahan import axios
+import api from '@/lib/axios';
 import Skeleton from '@/components/ui/Skeleton';
 
 export default function BerandaPage() {
@@ -23,36 +23,44 @@ export default function BerandaPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Kita panggil API Beranda DAN API Hasil Survei secara bersamaan
     Promise.all([
       getBerandaPublic(),
-      api.get('/public/survei/hasil-publik').catch(() => ({ data: null })) // Tangkap error jika survei kosong
+      api.get('/public/survei/hasil-publik').catch(() => ({ data: null }))
     ])
       .then(([resBeranda, resSurvei]) => {
-        const surveiData = resSurvei.data?.data;
+        // Antisipasi struktur response Axios vs Fetch biasa
+        const rootData = resBeranda?.data?.data || resBeranda?.data || resBeranda; 
+        const surveiData = resSurvei?.data?.data;
 
         const mappedData = {
           pengaduan: { 
-            total: resBeranda.statistik?.total_pengaduan || 0, 
-            baru: resBeranda.statistik?.pengaduan_baru || 0, 
-            diproses: 0, 
-            selesai: 0 
+            total: rootData?.statistik?.pengaduan?.total || 0, 
+            baru: rootData?.statistik?.pengaduan?.per_status?.baru?.count || 0, 
+            diproses: rootData?.statistik?.pengaduan?.per_status?.diproses?.count || 0, 
+            selesai: rootData?.statistik?.pengaduan?.per_status?.selesai?.count || 0 
           },
-          // 👇 DATA SURVEI KINI DINAMIS 👇
           survei: { 
             responden: surveiData?.total_responden || 0, 
             periode: surveiData?.periode?.nama || 'Belum Ada Periode' 
           },
-          pegawai: { jumlah: resBeranda.beranda?.jumlah_pegawai || 0 },
+          pegawai: { jumlah: rootData?.pengaturan?.beranda?.jumlah_pegawai || 0 },
           kontak: {
-            telepon: resBeranda.pengaturan?.kontak?.telepon || '(0362) 1234567',
-            email: resBeranda.pengaturan?.kontak?.email || 'bkpsdm@example.com',
-            alamat: resBeranda.pengaturan?.kontak?.alamat || 'Baktiseraga, Buleleng',
-            jam_layanan: resBeranda.pengaturan?.kontak?.jam || '08.00-15.30',
-            hari: 'Senin-Jumat',
+            telepon: rootData?.pengaturan?.kontak?.telepon || '(0362) 1234567',
+            email: rootData?.pengaturan?.kontak?.email || 'bkpsdm@example.com',
+            alamat: rootData?.pengaturan?.kontak?.alamat || 'Baktiseraga, Buleleng',
+            jam_layanan: rootData?.pengaturan?.kontak?.jam || '08.00-15.30',
+            //hari: 'Senin-Jumat',
           },
-          running_text: resBeranda.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
-          // 👇 NILAI IKM/IPKP/IPAK KINI MENGAMBIL DARI BACKEND 👇
+          running_text: rootData?.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
+          // 👇 TAMBAHKAN BARIS INI 👇
+          running_text_aktif: rootData?.running_text?.aktif ?? true, 
+          
+          logo_url: rootData?.pengaturan?.logo_url || '',
+          kartu_pengaduan: resBeranda?.pengaturan?.beranda?.kartu_pengaduan ?? true,
+          kartu_survei: resBeranda?.pengaturan?.beranda?.kartu_survei ?? true,
+          kartu_pegawai: resBeranda?.pengaturan?.beranda?.kartu_pegawai ?? true,
+          kartu_kontak: resBeranda?.pengaturan?.beranda?.kartu_kontak ?? true,
+          
           ikm: { 
             nilai: surveiData?.ikm?.avg_skala_100 || 0, 
             mutu: surveiData?.ikm?.mutu?.huruf || '-' 
@@ -77,8 +85,9 @@ export default function BerandaPage() {
     return (
       <>
         <TopBar />
-        <Header />
-        <RunningText text="Memuat beranda..." />
+        <Header logo="" />
+        {/* 👇 Ubah di sini, tambahkan aktif={true} 👇 */}
+        <RunningText text="Memuat beranda..." aktif={true} />
         
         <main className="min-h-screen bg-gray-50 pb-12">
           <div className="h-[280px] bg-gradient-to-b from-slate-200/70 to-slate-100/30 w-full" />
@@ -125,8 +134,10 @@ export default function BerandaPage() {
   return (
     <>
       <TopBar telepon={data.kontak.telepon} email={data.kontak.email} />
-      <Header />
-      <RunningText text={data.running_text} />
+      <Header logo={data.logo_url} />
+      
+      {/* 👇 Ubah di sini, kirim props aktif dari data 👇 */}
+      <RunningText text={data.running_text} aktif={data.running_text_aktif} />
       
       <main>
         <HeroSection />
@@ -135,7 +146,6 @@ export default function BerandaPage() {
         
         <section className="container mx-auto px-4 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {/* Komponen ini akan otomatis menerima data asli dari state `data` di atas */}
             <IndeksKepuasan data={data} />
             <StatistikPengaduan data={data} />
           </div>

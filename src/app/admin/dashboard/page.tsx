@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react'; // useMemo di sini
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import { getDashboardAdmin } from '@/lib/api/dashboard';
+import { getDaftarPengaduanAdmin } from '@/lib/api/pengaduan';
 import api from '@/lib/axios';
 import { 
   FileText, FolderOpen, Grid, MessageSquare, Users, Star, 
@@ -31,6 +32,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
   const [activeRespondenCount, setActiveRespondenCount] = useState(0);
+  const [pengaduanList, setPengaduanList] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) router.push('/admin/login');
@@ -53,6 +55,40 @@ export default function DashboardPage() {
         .finally(() => setLoading(false));
     }
   }, [user]);
+
+  // 👇 USE EFFECT UNTUK NARIK DATA PENGADUAN 👇
+  useEffect(() => {
+    if (user) {
+      getDaftarPengaduanAdmin()
+        .then((resPengaduan) => {
+          const list = resPengaduan?.data?.data || resPengaduan?.data || resPengaduan || [];
+          setPengaduanList(list);
+        })
+        .catch((err) => {
+          console.error("Gagal load data pengaduan untuk chart:", err);
+          setPengaduanList([]); 
+        });
+    }
+  }, [user]);
+
+  // 👇 USE MEMO DIPINDAH KE SINI (DI ATAS RETURN) 👇
+  const pengaduanKategoriData = useMemo(() => {
+    if (!pengaduanList || pengaduanList.length === 0) return [];
+    const map: Record<string, any> = {};
+    pengaduanList.forEach((p: any) => {
+      const kat = p.kategori?.nama_kategori || 'Lainnya';
+      if (!map[kat]) map[kat] = { name: kat, puas: 0, tidakPuas: 0, belum: 0 };
+      
+      if (p.status_kepuasan === 'puas') map[kat].puas++;
+      else if (p.status_kepuasan === 'tidak_puas') map[kat].tidakPuas++;
+      else map[kat].belum++;
+    });
+    
+    return Object.values(map)
+      .sort((a: any, b: any) => (b.puas + b.tidakPuas + b.belum) - (a.puas + a.tidakPuas + a.belum))
+      .slice(0, 5);
+  }, [pengaduanList]);
+  // 👆 ------------------------------------------------- 👆
 
   if (!user) return null;
   if (loading) return <div className="p-8 text-center text-gray-500">Memuat data dashboard...</div>;
@@ -82,8 +118,6 @@ export default function DashboardPage() {
     { name: 'Puas', value: data.pengaduan?.kepuasan?.puas || 0, color: '#10b981' },
     { name: 'Tidak Puas', value: data.pengaduan?.kepuasan?.tidak_puas || 0, color: '#ef4444' },
   ];
-
-  const pengaduanKategoriData = data.pengaduan_per_kategori || [];
 
   return (
     <div className="space-y-6 pb-12">

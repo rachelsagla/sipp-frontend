@@ -44,8 +44,8 @@ export default function CtaSection() {
           <p className="text-gray-500 mb-6">Sampaikan keluhan, saran, atau laporan terkait pelayanan BKPSDM secara anonim.</p>
         </div>
         <div className="flex gap-3">
-          <Link href="/pengaduan" className="bg-[#0088cc] text-white px-5 py-2.5 rounded-lg font-bold hover:bg-[#0077b3] transition-colors">Buat Pengaduan</Link>
-          <Link href="/pengaduan" className="border border-[#0088cc] text-[#0088cc] px-5 py-2.5 rounded-lg font-bold hover:bg-blue-50 transition-colors">Cek Status Tiket</Link>
+          <Link href="/pengaduan" className="bg-[#1d4ed8] text-white px-5 py-2.5 rounded-lg font-bold hover:bg-[#0077b3] transition-colors">Buat Pengaduan</Link>
+          <Link href="/pengaduan" className="border border-[#1d4ed8] text-[#1d4ed8] px-5 py-2.5 rounded-lg font-bold hover:bg-blue-50 transition-colors">Cek Status Tiket</Link>
         </div>
       </div>
     </div>

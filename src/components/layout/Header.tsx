@@ -5,6 +5,11 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
+// [PERUBAHAN 1]: Tambahkan interface untuk menerima props logo
+interface HeaderProps {
+  logo?: string;
+}
+
 const menuItems = [
   { label: 'Beranda', href: '/' },
   { label: 'Informasi Pelayanan', href: '/informasi-pelayanan' },
@@ -13,7 +18,8 @@ const menuItems = [
   { label: 'Pengaduan', href: '/pengaduan' },
 ];
 
-export default function Header() {
+// [PERUBAHAN 2]: Tambahkan parameter { logo } di dalam kurung
+export default function Header({ logo }: HeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -22,10 +28,11 @@ export default function Header() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
         {/* Logo + Nama */}
         <Link href="/" className="flex items-center gap-3 shrink-0">
+          {/* [PERUBAHAN 3]: Ubah src agar mengambil dari props, dengan fallback placeholder */}
           <img
-            src="/logo-placeholder.svg"
+            src={logo || "/logo-placeholder.svg"}
             alt="Logo BKPSDM"
-            className="w-10 h-10"
+            className="w-10 h-10 rounded-full object-cover"
           />
           <div className="leading-tight">
             <p className="font-bold text-blue-700 text-base sm:text-lg">

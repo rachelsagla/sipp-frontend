@@ -1,12 +1,65 @@
 "use client";
+import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { FileText, Eye, Trash2, RotateCcw, AlertOctagon, Inbox } from "lucide-react";
 import api from "@/lib/axios";
 import toast from "react-hot-toast";
+import { getTrashedResponden, restoreResponden, forceDeleteResponden } from "@/lib/api/survey";
 
 const COLORS = ["#1e3a8a", "#3b82f6", "#93c5fd"];
 
-export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode, periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick, onRestoreClick, onForceDeleteClick, showTrash, setShowTrash }: any) {
+export default function TabHasil({ 
+  dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode, 
+  periodeList, isSuperAdmin, onDetailClick, 
+  onSoftDeleteClick, showTrash, setShowTrash, fetchDataParent 
+}: any) {
+  
+  const [trashedData, setTrashedData] = useState<any[]>([]);
+  const [isFetchingTrash, setIsFetchingTrash] = useState(false);
+  const [localForceDelete, setLocalForceDelete] = useState<{ id: string, nama: string } | null>(null);
+
+  const fetchTrashData = async () => {
+    setIsFetchingTrash(true);
+    try {
+      const res = await getTrashedResponden(selectedPeriode);
+      setTrashedData(res?.responden || res || []);
+    } catch (error) {
+      toast.error("Gagal memuat tempat sampah");
+    } finally {
+      setIsFetchingTrash(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showTrash) fetchTrashData();
+  }, [showTrash, selectedPeriode]);
+
+  const confirmForceDelete = async () => {
+    if (!localForceDelete) return;
+    try {
+      await forceDeleteResponden(localForceDelete.id);
+      toast.success("Responden berhasil dihapus permanen");
+      setLocalForceDelete(null);
+      fetchTrashData();
+      if (fetchDataParent) fetchDataParent();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Gagal menghapus permanen");
+    }
+  };
+
+  const handleRestore = async (id: string) => {
+    try {
+      await restoreResponden(id);
+      toast.success("Responden berhasil dipulihkan");
+      fetchTrashData();
+      if (fetchDataParent) fetchDataParent();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Gagal memulihkan data");
+    }
+  };
+
+  const displayData = showTrash ? trashedData : dataResponden;
+
   const chartTren = (dataTren?.labels || []).map((l: string, i: number) => {
     let val = dataTren?.ikm?.[i];
     if (typeof val === 'object' && val !== null) val = val.skor || 0;
@@ -14,13 +67,38 @@ export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedP
   });
 
   const handleExport = async (type: string) => {
-    const tid = toast.loading(`Menyiapkan ${type}...`);
+    const tid = toast.loading(`Menyiapkan file ${type.toUpperCase()}...`);
     try {
-      const res = await api.get(`/admin/survei/export/${type}?periode_id=${selectedPeriode}&jenis=IKM`, { responseType: "blob" });
+      const res = await api.get(`/admin/survei/export/${type}?periode_id=${selectedPeriode}&jenis=IKM`, { 
+        responseType: "blob",
+        headers: {
+          'Accept': type === 'excel' 
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+            : 'application/pdf'
+        }
+      });
+      
       const url = window.URL.createObjectURL(new Blob([res.data]));
-      const a = document.createElement("a"); a.href = url; a.download = `survei-ikm-${selectedPeriode}.${type === "excel" ? "xlsx" : "pdf"}`;
-      a.click(); window.URL.revokeObjectURL(url); toast.success("Berhasil diunduh", { id: tid });
-    } catch { toast.error(`Gagal mengunduh`, { id: tid }); }
+      const a = document.createElement("a"); 
+      a.href = url; 
+      a.download = `survei-ikm-${selectedPeriode}.${type === "excel" ? "xlsx" : "pdf"}`;
+      a.click(); 
+      window.URL.revokeObjectURL(url); 
+      toast.success("Berhasil diunduh", { id: tid });
+    } catch (error: any) { 
+      // Handle error JSON dari Backend yang terbungkus Blob
+      let msg = `Gagal mengunduh file ${type.toUpperCase()}. Cek kembali data atau hubungi admin.`;
+      if (error.response?.data instanceof Blob) {
+        try {
+          const text = await error.response.data.text();
+          const json = JSON.parse(text);
+          msg = json.message || msg;
+        } catch (e) {}
+      } else if (error.response?.data?.message) {
+        msg = error.response.data.message;
+      }
+      toast.error(msg, { id: tid }); 
+    }
   };
 
   const renderDonut = (data: any[], title: string) => {
@@ -42,13 +120,12 @@ export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedP
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       <div className="bg-white p-4 rounded-xl border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4 shadow-sm">
         <div className="flex items-center gap-3 w-full md:w-auto"><span className="text-sm font-medium text-gray-600">Periode:</span><select className="border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold outline-none" value={selectedPeriode} onChange={(e) => setSelectedPeriode(e.target.value)}>{periodeList.map((p: any) => <option key={p.id} value={p.id}>{p.nama} ({p.status})</option>)}</select></div>
         <div className="flex gap-2"><button onClick={() => handleExport("excel")} className="flex items-center gap-2 border border-gray-300 bg-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50"><FileText size={16} /> Excel</button><button onClick={() => handleExport("pdf")} className="flex items-center gap-2 border border-gray-300 bg-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50"><FileText size={16} /> PDF</button></div>
       </div>
 
-      {/* Konten Grafik disembunyikan saat melihat Tempat Sampah */}
       {!showTrash && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -78,7 +155,7 @@ export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedP
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {(() => {
                 let L=0, P=0, u30=0, u39=0, u40=0, s1=0, sma=0, lainnya=0;
-                dataResponden.forEach((r: any) => { if (r.jenis_kelamin === 'L') L++; else if (r.jenis_kelamin === 'P') P++; const umur = parseInt(r.umur); if (umur < 30) u30++; else if (umur >= 30 && umur <= 39) u39++; else u40++; if (r.pendidikan === 'S1') s1++; else if (r.pendidikan === 'SMA/SMK') sma++; else lainnya++; });
+                (dataResponden || []).forEach((r: any) => { if (r.jenis_kelamin === 'L') L++; else if (r.jenis_kelamin === 'P') P++; const umur = parseInt(r.umur); if (umur < 30) u30++; else if (umur >= 30 && umur <= 39) u39++; else u40++; if (r.pendidikan === 'S1') s1++; else if (r.pendidikan === 'SMA/SMK') sma++; else lainnya++; });
                 return (<>{renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}{renderDonut([{ name: "<30", value: u30 }, { name: "30-39", value: u39 }, { name: "40-49", value: u40 }], "Kelompok Umur")}{renderDonut([{ name: "S1", value: s1 }, { name: "SMA/SMK", value: sma }, { name: "Lainnya", value: lainnya }], "Pendidikan")}</>)
               })()}
             </div>
@@ -87,15 +164,31 @@ export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedP
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan IKM</h3>
             <div className="space-y-4">
-              {(dataHasil?.statistik_per_pertanyaan || []).map((q: any, i: number) => (
-                <div key={i}><div className="flex justify-between text-xs mb-1.5 font-medium"><span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span><span className="text-green-600 font-bold">{q.avg_skala_100 || 0}</span></div><div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden"><div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${q.avg_skala_100 || 0}%` }}></div></div></div>
-              ))}
+              {/* SESUAI PANDUAN POIN 4: Baca per_jenis.IKM.avg_skala_100 & Filter nilai 0 */}
+              {(dataHasil?.statistik_per_pertanyaan || [])
+                .filter((q: any) => {
+                  const skor = q.per_jenis?.IKM?.avg_skala_100 ?? q.avg_skala_100 ?? 0;
+                  return Number(skor) > 0;
+                })
+                .map((q: any, i: number) => {
+                  const skorIkm = q.per_jenis?.IKM?.avg_skala_100 ?? q.avg_skala_100 ?? 0; 
+                  return (
+                    <div key={i}>
+                      <div className="flex justify-between text-xs mb-1.5 font-medium">
+                        <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
+                        <span className="text-green-600 font-bold">{skorIkm}</span>
+                      </div>
+                      <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${skorIkm}%` }}></div>
+                      </div>
+                    </div>
+                  );
+              })}
             </div>
           </div>
         </>
       )}
 
-      {/* Tabel Responden / Tempat Sampah */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
@@ -113,31 +206,50 @@ export default function TabHasil({ dataHasil, dataTren, dataResponden, selectedP
         <table className="w-full text-left text-sm border-collapse">
           <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Nama</th><th className="p-3 border-b border-gray-200">JK</th><th className="p-3 border-b border-gray-200">Umur</th><th className="p-3 border-b border-gray-200">Pendidikan</th><th className="p-3 border-b border-gray-200">Layanan</th><th className="p-3 border-b border-gray-200">Waktu Submit</th><th className="p-3 border-b border-gray-200 text-center">Aksi</th></tr></thead>
           <tbody>
-            {dataResponden.map((r: any) => (
-              <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
-                <td className="p-3 font-medium">{r.nama}</td><td className="p-3">{r.jenis_kelamin}</td><td className="p-3">{r.umur}</td><td className="p-3">{r.pendidikan}</td><td className="p-3">{r.jenis_layanan}</td><td className="p-3 text-gray-500">{r.submitted_at}</td>
-                <td className="p-3 text-center flex items-center justify-center gap-2">
-                  
-                  {!showTrash ? (
-                    // Aksi untuk responden aktif
-                    <>
-                      <button onClick={() => onDetailClick(r.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
-                      {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id)} className="text-orange-500 hover:text-orange-700 bg-orange-50 p-1.5 rounded-md transition-colors" title="Pindah ke Tempat Sampah"><Trash2 size={16} /></button>)}
-                    </>
-                  ) : (
-                    // Aksi untuk tempat sampah (Restore & Force Delete)
-                    <>
-                      <button onClick={() => onRestoreClick(r.id)} className="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
-                      <button onClick={() => onForceDeleteClick(r.id, r.nama)} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><AlertOctagon size={16} /></button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {dataResponden.length === 0 && <tr><td colSpan={7} className="text-center p-6 text-gray-500">{showTrash ? "Tempat sampah kosong. Tidak ada data yang perlu dihapus permanen." : "Belum ada responden aktif."}</td></tr>}
+            {isFetchingTrash ? (
+              <tr><td colSpan={7} className="text-center p-6 text-gray-500">Memuat tempat sampah...</td></tr>
+            ) : displayData.length === 0 ? (
+              <tr><td colSpan={7} className="text-center p-6 text-gray-500">{showTrash ? "Tempat sampah kosong." : "Belum ada responden aktif."}</td></tr>
+            ) : (
+              displayData.map((r: any) => (
+                <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <td className="p-3 font-medium">{r.nama || r.nama_pengisi}</td>
+                  <td className="p-3">{r.jenis_kelamin}</td><td className="p-3">{r.umur}</td><td className="p-3">{r.pendidikan || r.pendidikan_terakhir}</td><td className="p-3">{r.jenis_layanan}</td><td className="p-3 text-gray-500">{r.submitted_at}</td>
+                  <td className="p-3 text-center flex items-center justify-center gap-2">
+                    {!showTrash ? (
+                      <>
+                        <button onClick={() => onDetailClick(r.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
+                        {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-orange-500 hover:text-orange-700 bg-orange-50 p-1.5 rounded-md transition-colors" title="Pindah ke Tempat Sampah"><Trash2 size={16} /></button>)}
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => handleRestore(r.id)} className="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
+                        <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><AlertOctagon size={16} /></button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
+
+      {/* MODAL KONFIRMASI HAPUS PERMANEN (PENGGANTI WINDOW.CONFIRM) */}
+      {localForceDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <h4 className="text-lg font-bold text-gray-900 mb-2">Hapus Permanen?</h4>
+            <p className="text-sm text-gray-600 mb-4">
+              Yakin ingin menghapus permanen responden <strong>{localForceDelete.nama}</strong>? Data yang sudah dihapus permanen tidak bisa dikembalikan.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setLocalForceDelete(null)} className="px-4 py-2 rounded bg-gray-100 text-gray-800 text-sm font-medium hover:bg-gray-200">Batal</button>
+              <button onClick={confirmForceDelete} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-medium hover:bg-red-700">Ya, Hapus Permanen</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

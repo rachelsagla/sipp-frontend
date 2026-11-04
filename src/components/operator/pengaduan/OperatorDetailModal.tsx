@@ -1,0 +1,306 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { 
+  X, User, Shield, Send, CheckCircle, RotateCcw, AlertTriangle, 
+  Paperclip, MessageSquare, Calendar, FolderOpen, Clock 
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import { 
+  getDetailPengaduanOperator, 
+  balasPengaduanOperator, 
+  updateStatusPengaduanOperator, 
+  reopenPengaduanOperator
+} from '@/lib/api/pengaduan';
+
+export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRefresh }: any) {
+  const [data, setData] = useState<any>(null);
+  const [balasan, setBalasan] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReopenMode, setIsReopenMode] = useState(false);
+  const [alasanReopen, setAlasanReopen] = useState('');
+
+  const fetchDetail = async () => {
+    try {
+      const res = await getDetailPengaduanOperator(pengaduanId);
+      setData(res?.data || res);
+    } catch (error) {
+      toast.error('Gagal memuat detail.');
+      onClose();
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && pengaduanId) fetchDetail();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, pengaduanId]);
+
+  const handleBalas = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!balasan.trim()) return toast.error('Balasan tidak boleh kosong.');
+    setIsSubmitting(true);
+    try {
+      await balasPengaduanOperator(pengaduanId, balasan);
+      toast.success('Balasan terkirim!');
+      setBalasan('');
+      fetchDetail(); 
+      onRefresh();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Gagal membalas.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUpdateStatus = async (status: string) => {
+    try {
+      await updateStatusPengaduanOperator(pengaduanId, status);
+      toast.success(`Status diubah menjadi ${status.replace('_', ' ')}`);
+      fetchDetail();
+      onRefresh();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Gagal mengubah status.');
+    }
+  };
+
+  const handleReopen = async () => {
+    if (!alasanReopen.trim()) return toast.error('Alasan wajib diisi.');
+    try {
+      await reopenPengaduanOperator(pengaduanId, alasanReopen);
+      toast.success('Pengaduan berhasil dibatalkan selesainya.');
+      setIsReopenMode(false);
+      setAlasanReopen('');
+      fetchDetail();
+      onRefresh();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Gagal reopen.');
+    }
+  };
+
+  if (!isOpen) return null;
+
+  const status = data?.status?.toLowerCase();
+  const hasFeedback = data?.status_kepuasan === 'puas' || data?.status_kepuasan === 'tidak_puas';
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      {/* MODAL LEBAR (max-w-6xl) */}
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+        
+        {/* HEADER */}
+        <div className="flex justify-between items-start p-6 border-b border-gray-100">
+          <div>
+            <h3 className="text-xl font-bold text-gray-900">Detail Pengaduan</h3>
+            <p className="text-sm text-gray-500 mt-1">{data?.kode_tiket}</p>
+          </div>
+          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* BODY (2 Kolom) */}
+        <div className="p-6 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-6 bg-gray-50/50">
+          
+          {/* KOLOM KIRI (Wide) */}
+          <div className="flex-1 flex flex-col gap-6">
+            
+            {/* Top Grid 4 Kotak */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Kategori</p>
+                <p className="text-sm font-medium text-gray-800">{data?.kategori?.nama_kategori || '-'}</p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Bidang</p>
+                <p className="text-sm font-medium text-gray-800">{data?.kategori?.bidang?.nama_bidang || '-'}</p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Masuk</p>
+                <p className="text-sm font-medium text-gray-800">
+                  {data?.created_at ? new Date(data.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}
+                </p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Diteruskan</p>
+                <p className="text-sm font-medium text-gray-800">
+                  {data?.forwarded_at ? new Date(data.forwarded_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}
+                </p>
+              </div>
+            </div>
+
+            {/* Isi Pengaduan */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-3 text-gray-700 font-semibold text-sm">
+                <MessageSquare size={16} /> ISI PENGADUAN
+              </div>
+              <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                {data?.isi_pengaduan}
+              </p>
+              {data?.lampiran && (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                  <a href={data.lampiran} target="_blank" rel="noreferrer" className="text-sm text-[#0088cc] hover:underline inline-flex items-center gap-1 font-medium">
+                    <Paperclip size={14} /> Lihat Lampiran Pendukung
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Thread Percakapan */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col flex-1 min-h-[300px]">
+              <div className="flex items-center gap-2 mb-4 text-gray-700 font-semibold text-sm">
+                <MessageSquare size={16} /> PERCAKAPAN ({data?.thread?.length || 0})
+              </div>
+              
+              <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-2">
+                {data?.thread?.map((chat: any, i: number) => {
+                  const isOp = chat?.penulis_tipe === 'operator';
+                  return (
+                    <div key={i} className={`flex flex-col ${isOp ? 'items-end' : 'items-start'}`}>
+                      <div className="flex items-center gap-2 mb-1 px-1">
+                        {isOp ? <Shield size={12} className="text-blue-500" /> : <User size={12} className="text-gray-500" />}
+                        <span className="text-xs font-semibold text-gray-600">{chat?.penulis_nama || (isOp ? 'Operator' : 'Pengadu')}</span>
+                        <span className="text-[10px] text-gray-400">
+                          {chat?.created_at ? new Date(chat.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : ''}
+                        </span>
+                      </div>
+                      <div className={`max-w-[85%] p-3 rounded-lg text-sm ${isOp ? 'bg-blue-50 text-blue-900 border border-blue-100 rounded-tr-none' : 'bg-gray-100 text-gray-800 rounded-tl-none'}`}>
+                        {chat?.isi_balasan}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {status !== 'selesai' && (
+                <form onSubmit={handleBalas} className="mt-auto pt-4 border-t border-gray-100">
+                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-2">Balas Sebagai Operator</label>
+                  <div className="flex flex-col gap-2">
+                    <textarea
+                      rows={3} value={balasan} onChange={(e) => setBalasan(e.target.value)}
+                      placeholder="Tulis tanggapan..."
+                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] text-sm resize-none"
+                    />
+                    <div className="flex justify-end">
+                      <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-[#0088cc] text-white rounded-lg font-medium hover:bg-[#0077b3] disabled:opacity-50 flex items-center gap-2 text-sm transition-colors">
+                        <Send size={16} /> Kirim
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+
+          {/* KOLOM KANAN (Sidebar Aksi) */}
+          <div className="w-full lg:w-80 flex flex-col gap-4">
+            
+            {/* Status & Aksi */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Status</p>
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                  status === 'menunggu_konfirmasi' ? 'bg-orange-100 text-orange-700' :
+                  status === 'selesai' ? 'bg-green-100 text-green-700' :
+                  status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                }`}>
+                  {status?.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Baru'}
+                </span>
+              </div>
+
+              <div className="space-y-2 pt-2">
+                {status === 'menunggu_konfirmasi' && (
+                  <>
+                    <button 
+                      onClick={() => handleUpdateStatus('selesai')} 
+                      disabled={!hasFeedback}
+                      className="w-full px-4 py-2.5 bg-gray-200 text-gray-500 text-sm font-medium rounded-lg disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle size={16} /> Selesai
+                    </button>
+                    {!hasFeedback && <p className="text-xs text-red-500 text-center italic">Menunggu feedback pengadu</p>}
+                    
+                    <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
+                      <RotateCcw size={16} /> Batalkan Selesai Ditangani
+                    </button>
+                  </>
+                )}
+
+                {(status === 'baru_diteruskan' || status === 'diproses') && (
+                  <button onClick={() => handleUpdateStatus('menunggu_konfirmasi')} className="w-full px-4 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors">
+                    Selesai Ditangani
+                  </button>
+                )}
+
+                {status === 'selesai' && (
+                  <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-blue-300 text-white-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
+                    <RotateCcw size={16} /> Reopen Pengaduan
+                  </button>
+                )}
+              </div>
+
+              {/* Form Alasan Reopen */}
+              {isReopenMode && (
+                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
+                  <textarea
+                    rows={2} value={alasanReopen} onChange={(e) => setAlasanReopen(e.target.value)}
+                    placeholder="Alasan pembatalan..."
+                    className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-[#0088cc]"
+                  />
+                  <div className="flex gap-2">
+                    <button onClick={() => setIsReopenMode(false)} className="flex-1 py-1.5 text-xs border border-gray-300 rounded bg-white hover:bg-gray-50">Batal</button>
+                    <button onClick={handleReopen} className="flex-1 py-1.5 text-xs bg-[#0088cc] text-white rounded hover:bg-[#0077b3]">Simpan</button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Info Operator */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Operator</p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                  {data?.operator?.name?.charAt(0) || 'O'}
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-800">{data?.operator?.name || 'Operator PKAP'}</p>
+                  <p className="text-xs text-gray-500">{data?.operator?.bidang?.nama_bidang || 'Bidang Terkait'}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Info Tambahan */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Info Tambahan</p>
+              <div className="space-y-3 text-sm text-gray-600">
+                <div className="flex justify-between">
+                  <span>Terakhir diubah</span>
+                  <span className="font-medium text-gray-800">
+                    {data?.updated_at ? new Date(data.updated_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Sisa auto-selesai</span>
+                  <span className="font-medium text-orange-600">5 hari</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Feedback Badge (Jika Ada) */}
+            {hasFeedback && (
+              <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Feedback Pengadu</p>
+                <div className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold ${
+                  data?.status_kepuasan === 'puas' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'
+                }`}>
+                  {data?.status_kepuasan === 'puas' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
+                  {data?.status_kepuasan === 'puas' ? 'Puas' : 'Tidak Puas'}
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

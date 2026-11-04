@@ -24,18 +24,34 @@ export default function LoginForm() {
     try {
       // 1. Tembak API Backend (Login)
       const data = await loginApi(email, password);
-      
-      // 2. Simpan Token ke Store & localStorage
+    
+      localStorage.removeItem('sipp_token');
+      localStorage.removeItem('sipp_user');
+
+      localStorage.setItem('sipp_token', data.token);
+      localStorage.setItem('sipp_user', JSON.stringify(data.user));
+
       login(data.token);
       
-      // 3. Validasi Token & Ambil Data User (Sesuai panduan backend No. 5)
-      await useAuthStore.getState().fetchUser();
+      // 5. Validasi Token (Sekarang Axios pasti mengirim token yang baru karena sudah ada di localStorage)
+      try {
+        await useAuthStore.getState().fetchUser();
+      } catch (fetchErr) {
+        console.warn("Gagal fetch user, tapi lanjut redirect", fetchErr);
+      }
       
-      // 4. Notifikasi Sukses
+    
       toast.success(`Selamat datang, ${data.user.name}!`);
       
-      // 5. Pindah Halaman
-      router.push('/admin/dashboard');
+    
+      if (data.user.role === 'operator') {
+        router.push('/operator/pengaduan');
+      } else if (data.user.role === 'admin' || data.user.role === 'superadmin') {
+        router.push('/admin/dashboard'); 
+      } else {
+        router.push('/');
+      }
+
     } catch (err: any) {
       const message = err.response?.data?.message || 'Email atau password salah.';
       setError(message);

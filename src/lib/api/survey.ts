@@ -43,3 +43,35 @@ export async function submitSurvei(payload: any) {
   const res = await api.post('/public/survei/submit', payload);
   return res.data;
 }
+
+// --- Manajemen Responden (Trash & Force Delete) ---
+
+//  Ambil data responden aktif
+export async function getRespondenSurvei(periodeId: string) {
+  const res = await api.get(`/admin/survei/responden?periode_id=${periodeId}`);
+  return res.data.data;
+}
+
+//  Ambil data responden di tempat sampah (trashed)
+export async function getTrashedResponden(periodeId: string) {
+  const res = await api.get(`/admin/survei/responden/trashed?periode_id=${periodeId}`);
+  return res.data.data; // Sesuaikan jika bentuk responsenya dibungkus .data lagi
+}
+
+// Soft Delete (Pindah ke sampah)
+export async function softDeleteResponden(id: string) {
+  const res = await api.delete(`/admin/survei/responden/${id}`);
+  return res.data;
+}
+
+//  Restore (Pulihkan dari sampah)
+export async function restoreResponden(id: string) {
+  const res = await api.post(`/admin/survei/responden/${id}/restore`);
+  return res.data;
+}
+
+// Force Delete (Hapus Permanen)
+export async function forceDeleteResponden(id: string) {
+  const res = await api.delete(`/admin/survei/responden/${id}/force-delete`);
+  return res.data;
+}

@@ -1,5 +1,6 @@
 'use client';
 
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -16,7 +17,7 @@ const menuItems = [
   { label: 'Survei', href: '/admin/survei', icon: BarChart3, roles: ['superadmin', 'admin'] },
   { label: 'Pengaduan', href: '/admin/pengaduan', icon: MessageSquare, roles: ['superadmin', 'admin', 'operator'] },
   { label: 'Log Aktivitas', href: '/admin/log-aktivitas', icon: ClipboardList, roles: ['superadmin', 'admin'] },
-  { label: 'Manajemen Akun', href: '/admin/pengguna', icon: Users, roles: ['superadmin'] },
+  { label: 'Manajemen Akun', href: '/admin/user', icon: Users, roles: ['superadmin', 'admin'] },
   { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings, roles: ['superadmin', 'admin', 'operator'] },
 ];
 
@@ -37,13 +38,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [mounted, fetchUser]);
 
-  // 👇 PERBAIKAN: Pindahkan router.push ke dalam useEffect 👇
   useEffect(() => {
     if (mounted && !isLoading && !user && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
   }, [mounted, isLoading, user, pathname, router]);
-  // 👆 -------------------------------------------------- 👆
 
   const handleLogout = () => {
     logout();
@@ -60,12 +59,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // Jika di halaman login, langsung tampilkan form login
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  // Jika belum login, cuma tampilkan layar kosong sebentar (karena useEffect di atas bakal nendang ke login)
   if (!user) {
     return null; 
   }
@@ -75,7 +72,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      {/* SIDEBAR KIRI */}
       <aside className="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 z-10">
         <div className="p-5 border-b border-gray-100 flex items-center gap-3">
           <img src="/logo-placeholder.svg" alt="Logo" className="w-8 h-8" />
@@ -123,11 +119,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
 
-      {/* KONTEN KANAN */}
       <div className="flex-1 ml-64 flex flex-col min-h-screen">
         <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 sticky top-0 z-10">
-          
-          {/* 👇 Teks dinamis berdasarkan Role 👇 */}
           <div className="flex items-center gap-2 text-sm">
             <span className="font-bold text-gray-800">
               {user.role === 'superadmin' ? 'SIPP Superadmin' : 'SIPP Admin'}
@@ -135,7 +128,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span className="text-gray-400">/</span>
             <span className="text-gray-500 font-medium">{currentMenu?.label || 'Dashboard'}</span>
           </div>
-          {/* 👆 ------------------------------ 👆 */}
 
           <div className="flex items-center gap-6">
             <button className="relative text-gray-400 hover:text-gray-600">
