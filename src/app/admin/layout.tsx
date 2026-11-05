@@ -1,6 +1,5 @@
 'use client';
 
-
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -49,23 +48,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push('/admin/login');
   };
 
-  if (!mounted) return null;
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-gray-500 animate-pulse">Memvalidasi sesi login...</p>
-      </div>
-    );
-  }
-
+  // JIKA DI HALAMAN LOGIN, LANGSUNG TAMPILKAN FORM (Tanpa loading)
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  if (!user) {
-    return null; 
+  // 👇 PERBAIKAN DI SINI: Ganti `return null` jadi Tampilan Loading 👇
+  // Ini mencegah Next.js "membuang" halaman dan menyebabkan loading 30 detik
+  if (!mounted || isLoading || !user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
+        <div className="w-10 h-10 border-4 border-[#005b9f] border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-gray-500 font-medium animate-pulse">Memvalidasi sesi login...</p>
+      </div>
+    );
   }
+  // 👆 SAMPAI SINI 👆
 
   const visibleMenu = menuItems.filter((item) => item.roles.includes(user.role));
   const currentMenu = menuItems.find((item) => pathname.startsWith(item.href));

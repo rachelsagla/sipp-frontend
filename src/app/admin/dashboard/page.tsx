@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react'; // useMemo di sini
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
@@ -56,7 +56,6 @@ export default function DashboardPage() {
     }
   }, [user]);
 
-  // 👇 USE EFFECT UNTUK NARIK DATA PENGADUAN 👇
   useEffect(() => {
     if (user) {
       getDaftarPengaduanAdmin()
@@ -71,7 +70,6 @@ export default function DashboardPage() {
     }
   }, [user]);
 
-  // 👇 USE MEMO DIPINDAH KE SINI (DI ATAS RETURN) 👇
   const pengaduanKategoriData = useMemo(() => {
     if (!pengaduanList || pengaduanList.length === 0) return [];
     const map: Record<string, any> = {};
@@ -88,7 +86,6 @@ export default function DashboardPage() {
       .sort((a: any, b: any) => (b.puas + b.tidakPuas + b.belum) - (a.puas + a.tidakPuas + a.belum))
       .slice(0, 5);
   }, [pengaduanList]);
-  // 👆 ------------------------------------------------- 👆
 
   if (!user) return null;
   if (loading) return <div className="p-8 text-center text-gray-500">Memuat data dashboard...</div>;
@@ -292,7 +289,7 @@ export default function DashboardPage() {
       {/* PENGADUAN TERBARU & AKTIVITAS TERBARU */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pengaduan Terbaru */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-4 border-b pb-2">
             <div className="flex items-center gap-2">
                <MessageSquare size={18} className="text-blue-600" />
@@ -304,7 +301,8 @@ export default function DashboardPage() {
             {data.pengaduan_terbaru?.length > 0 ? (
               data.pengaduan_terbaru.map((item: any, idx: number) => (
                 <div key={idx} className="py-3 flex justify-between items-start gap-4">
-                  <div>
+                  {/* 👇 TAMBAHKAN 'flex-1 min-w-0' DI SINI 👇 */}
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
@@ -312,9 +310,10 @@ export default function DashboardPage() {
                         item.status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
                       }`}>{item.status}</span>
                     </div>
-                    <p className="text-sm text-gray-800 line-clamp-1">{item.isi_pengaduan || item.text}</p>
+                    {/* 👇 TAMBAHKAN 'break-all' DI SINI 👇 */}
+                    <p className="text-sm text-gray-800 line-clamp-1 break-all">{item.isi_pengaduan || item.text}</p>
                   </div>
-                  <span className="text-xs text-gray-400 whitespace-nowrap">{formatDate(item.created_at)}</span>
+                  <span className="text-xs text-gray-400 whitespace-nowrap shrink-0">{formatDate(item.created_at)}</span>
                 </div>
               ))
             ) : (
@@ -324,7 +323,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Aktivitas Terbaru */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-4 border-b pb-2">
             <div className="flex items-center gap-2">
                <Activity size={18} className="text-blue-600" />
@@ -339,9 +338,10 @@ export default function DashboardPage() {
                   <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1 shrink-0">
                      <Activity size={14} />
                   </div>
-                  <div>
+                  {/* 👇 TAMBAHKAN 'flex-1 min-w-0' DI SINI JUGA 👇 */}
+                  <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900">{item.admin_name || item.admin || 'Admin'}</p>
-                    <p className="text-xs text-gray-600">{item.description || item.action || item.aksi}</p>
+                    <p className="text-xs text-gray-600 break-words">{item.description || item.action || item.aksi}</p>
                     <p className="text-[10px] text-gray-400 mt-1">{formatDate(item.created_at)}</p>
                   </div>
                 </div>
