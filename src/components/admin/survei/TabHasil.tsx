@@ -14,6 +14,9 @@ export default function TabHasil({
   onSoftDeleteClick, showTrash, setShowTrash, fetchDataParent 
 }: any) {
   
+  // 👇 TAMBAHAN STATE UNTUK MENYIMPAN CARD YANG AKTIF 👇
+  const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
+  
   const [trashedData, setTrashedData] = useState<any[]>([]);
   const [isFetchingTrash, setIsFetchingTrash] = useState(false);
   const [localForceDelete, setLocalForceDelete] = useState<{ id: string, nama: string } | null>(null);
@@ -60,16 +63,19 @@ export default function TabHasil({
 
   const displayData = showTrash ? trashedData : dataResponden;
 
+  // 👇 MODIFIKASI CHART TREN AGAR DINAMIS 👇
   const chartTren = (dataTren?.labels || []).map((l: string, i: number) => {
-    let val = dataTren?.ikm?.[i];
+    const typeKey = activeType.toLowerCase(); // 'ikm', 'ipkp', 'ipak'
+    let val = dataTren?.[typeKey]?.[i]; 
     if (typeof val === 'object' && val !== null) val = val.skor || 0;
-    return { name: l, IKM: parseFloat(val) || 0 };
+    return { name: l, Skor: parseFloat(val) || 0 };
   });
 
+  // 👇 MODIFIKASI EXPORT AGAR DINAMIS 👇
   const handleExport = async (type: string) => {
-    const tid = toast.loading(`Menyiapkan file ${type.toUpperCase()}...`);
+    const tid = toast.loading(`Menyiapkan file ${type.toUpperCase()} (${activeType})...`);
     try {
-      const res = await api.get(`/admin/survei/export/${type}?periode_id=${selectedPeriode}&jenis=IKM`, { 
+      const res = await api.get(`/admin/survei/export/${type}?periode_id=${selectedPeriode}&jenis=${activeType}`, { 
         responseType: "blob",
         headers: {
           'Accept': type === 'excel' 
@@ -81,12 +87,11 @@ export default function TabHasil({
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement("a"); 
       a.href = url; 
-      a.download = `survei-ikm-${selectedPeriode}.${type === "excel" ? "xlsx" : "pdf"}`;
+      a.download = `survei-${activeType.toLowerCase()}-${selectedPeriode}.${type === "excel" ? "xlsx" : "pdf"}`;
       a.click(); 
       window.URL.revokeObjectURL(url); 
       toast.success("Berhasil diunduh", { id: tid });
     } catch (error: any) { 
-      // Handle error JSON dari Backend yang terbungkus Blob
       let msg = `Gagal mengunduh file ${type.toUpperCase()}. Cek kembali data atau hubungi admin.`;
       if (error.response?.data instanceof Blob) {
         try {
@@ -128,25 +133,59 @@ export default function TabHasil({
 
       {!showTrash && (
         <>
+          {/* 👇 CARD YANG BISA DIKLIK 👇 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {["ikm", "ipkp", "ipak"].map(key => (
-              <div key={key} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                <div className="flex justify-between items-start mb-2"><h3 className="text-blue-700 font-bold uppercase text-lg">{key}</h3><div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-sm">{dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}</div></div>
-                <div className="mt-4 flex items-baseline gap-2"><span className="text-3xl font-extrabold text-gray-900">{dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}</span><span className="text-xs text-gray-500">skala 100</span></div>
-              </div>
-            ))}
+            {["IKM", "IPKP", "IPAK"].map(type => {
+              const isActive = activeType === type;
+              const key = type.toLowerCase();
+              return (
+                <div 
+                  key={type} 
+                  onClick={() => setActiveType(type as any)}
+                  className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
+                    isActive 
+                      ? 'border-blue-600 ring-2 ring-blue-100 transform scale-[1.02]' 
+                      : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className={`font-bold uppercase text-lg ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>{type}</h3>
+                    <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-blue-600' : 'bg-green-500'}`}>
+                      {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-2">
+                    <span className={`text-3xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
+                      {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
+                    </span>
+                    <span className="text-xs text-gray-500">skala 100</span>
+                  </div>
+                </div>
+              )
+            })}
           </div>
 
+          {/* 👇 CHART DINAMIS 👇 */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan IKM Antar Triwulan</h3>
+            <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
             <div className="h-64 mb-6">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartTren} barSize={60}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip cursor={{fill: 'transparent'}} /><Bar dataKey="IKM" radius={[4, 4, 0, 0]}>{chartTren.map((entry: any, index: number) => (<Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />))}</Bar></BarChart>
+                <BarChart data={chartTren} barSize={60}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{fill: 'transparent'}} />
+                  <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
+                    {chartTren.map((entry: any, index: number) => (
+                      <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
+                    ))}
+                  </Bar>
+                </BarChart>
               </ResponsiveContainer>
             </div>
             <table className="w-full text-left text-sm border-collapse">
               <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
-              <tbody>{chartTren.map((row: any, i: number) => (<tr key={i} className="border-b border-gray-100"><td className="p-3 font-medium">{row.name}</td><td className="p-3 font-bold">{row.IKM}</td><td className="p-3"><span className="bg-green-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">A</span></td></tr>))}</tbody>
+              <tbody>{chartTren.map((row: any, i: number) => (<tr key={i} className="border-b border-gray-100"><td className="p-3 font-medium">{row.name}</td><td className="p-3 font-bold">{row.Skor}</td><td className="p-3"><span className="bg-green-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">A</span></td></tr>))}</tbody>
             </table>
           </div>
 
@@ -161,34 +200,39 @@ export default function TabHasil({
             </div>
           </div>
 
+          {/* 👇 LIST PERTANYAAN DINAMIS 👇 */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan IKM</h3>
+            <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan {activeType}</h3>
             <div className="space-y-4">
-              {/* SESUAI PANDUAN POIN 4: Baca per_jenis.IKM.avg_skala_100 & Filter nilai 0 */}
               {(dataHasil?.statistik_per_pertanyaan || [])
                 .filter((q: any) => {
-                  const skor = q.per_jenis?.IKM?.avg_skala_100 ?? q.avg_skala_100 ?? 0;
-                  return Number(skor) > 0;
+                  const isUsed = q.dipakai_untuk?.includes(activeType);
+                  const skor = q.per_jenis?.[activeType]?.avg_skala_100 ?? q.avg_skala_100 ?? 0;
+                  return isUsed && Number(skor) > 0;
                 })
                 .map((q: any, i: number) => {
-                  const skorIkm = q.per_jenis?.IKM?.avg_skala_100 ?? q.avg_skala_100 ?? 0; 
+                  const skor = q.per_jenis?.[activeType]?.avg_skala_100 ?? q.avg_skala_100 ?? 0; 
                   return (
                     <div key={i}>
                       <div className="flex justify-between text-xs mb-1.5 font-medium">
                         <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
-                        <span className="text-green-600 font-bold">{skorIkm}</span>
+                        <span className="text-green-600 font-bold">{skor}</span>
                       </div>
                       <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${skorIkm}%` }}></div>
+                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${skor}%` }}></div>
                       </div>
                     </div>
                   );
               })}
+              {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => q.dipakai_untuk?.includes(activeType) && (q.per_jenis?.[activeType]?.avg_skala_100 ?? 0) > 0).length === 0 && (
+                <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
+              )}
             </div>
           </div>
         </>
       )}
 
+      {/* TABEL TEMPAT SAMPAH / RESPONDEN (TETAP ASLI) */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
@@ -235,7 +279,7 @@ export default function TabHasil({
         </table>
       </div>
 
-      {/* MODAL KONFIRMASI HAPUS PERMANEN (PENGGANTI WINDOW.CONFIRM) */}
+      {/* MODAL KONFIRMASI HAPUS PERMANEN (TETAP ASLI) */}
       {localForceDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">

@@ -35,6 +35,7 @@ export default function SurveiPublikPage() {
     setStep(step + 1); window.scrollTo(0, 0);
   };
 
+  // 👇 PERBAIKAN PADA HANDLE SUBMIT UNTUK MENANGKAP ERROR DUPLIKAT 👇
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
@@ -42,6 +43,8 @@ export default function SurveiPublikPage() {
         ...form, umur: parseInt(form.umur),
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
       };
+      
+      // Kode CSRF kamu tetap dipertahankan
       await fetch("http://localhost:8000/sanctum/csrf-cookie", { credentials: "include" });
       const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
       const csrfToken = match ? decodeURIComponent(match[2]) : "";
@@ -55,28 +58,42 @@ export default function SurveiPublikPage() {
       const json = await res.json();
       
       if (!res.ok) {
+        // 1. Cek apakah ini error DUPLIKAT (Nama, HP, Kategori sama)
+        if (res.status === 422) {
+          const msg = json.message || "";
+          if (msg.includes("sudah mengisi survei") || msg.includes("sudah pernah tercatat")) {
+            // Tampilkan pesan duplikat panjang dari backend
+            throw new Error(msg);
+          }
+        }
+
+        // 2. Error validasi biasa (umur salah, HP salah, dll)
         if (json.errors) {
           const firstErrorKey = Object.keys(json.errors)[0];
           throw new Error(json.errors[firstErrorKey][0]);
         }
+        
+        // 3. Error umum lainnya
         throw new Error(json.message || "Gagal mengirim survei.");
       }
 
       setStep(4);
     } catch (err: any) { 
-      toast.error(err.message || "Gagal mengirim survei."); 
+      // Tampilkan toast error (durasi lebih lama biar user baca pesan duplikatnya)
+      toast.error(err.message || "Gagal mengirim survei.", {
+        duration: 6000, 
+      }); 
     } finally { 
       setSubmitting(false); 
     }
   };
+  // 👆 --------------------------------------------------- 👆
 
   if (loading) return <div className="text-center py-20 font-medium">Memuat data...</div>;
   if (!data) return <div className="text-center py-20 text-red-500 font-medium">Survei sedang tidak dibuka.</div>;
 
   const renderQ = (type: string, color: string) => data.pertanyaan.filter((q: any) => q.dipakai_untuk.includes(type)).map((q: any, i: number) => (
     <div key={q.id} className="border border-gray-200 rounded-xl p-6 bg-white mb-5 shadow-sm">
-      
-      {/* Nomor Pertanyaan Berwarna */}
       <div className="flex items-start gap-3 mb-5">
         <span className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0 transition-colors ${
           form.jawaban[q.id] !== undefined ? `${color} text-white shadow-sm` : "bg-gray-100 text-gray-500"
@@ -88,7 +105,6 @@ export default function SurveiPublikPage() {
         </p>
       </div>
 
-      {/* Skala 1-6 */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
         {SCALE.map((opt) => (
           <button 
@@ -113,10 +129,7 @@ export default function SurveiPublikPage() {
   ));
 
   return (
-    // 👇 CONTAINER DILEBARKAN MENJADI MAX-W-5XL 👇
     <div className="container mx-auto px-4 py-12 max-w-5xl">
-      
-      {/* ================= STEP 0: PENGANTAR ================= */}
       {step === 0 && (
         <div className="animate-fadeIn">
           <div className="text-center mb-10">
@@ -168,11 +181,9 @@ export default function SurveiPublikPage() {
         </div>
       )}
 
-      {/* ================= STEP 1-4: FORM SURVEI ================= */}
       {step > 0 && (
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-10 animate-fadeIn">
           
-          {/* STEPPER HEADER */}
           {step < 4 && (
             <div className="mb-10 flex items-center justify-between relative max-w-lg mx-auto">
               <div className="absolute left-0 top-1/2 w-full h-1 bg-gray-100 -z-10"></div>
@@ -185,7 +196,6 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 1: DATA DIRI (Dilebarkan tanpa max-w-3xl) */}
           {step === 1 && (
             <div className="space-y-5">
               <div className="text-center mb-8">
@@ -246,7 +256,6 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 2: PERTANYAAN */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
@@ -288,7 +297,6 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 3: KONFIRMASI */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
@@ -331,7 +339,6 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 4: SUKSES */}
           {step === 4 && (
             <div className="text-center py-16 space-y-4 max-w-md mx-auto animate-fadeIn">
               <div className="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">

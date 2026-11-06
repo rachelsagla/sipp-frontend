@@ -59,16 +59,24 @@ export default function AdminSurvei() {
           setDataHasil(resH.data?.data || null);
           setDataResponden(resR.data?.data?.responden || []); 
 
-          const last5 = periodeList.slice(-5);
+          const last5 = [...periodeList].slice(-5).reverse();
           const hasilPromises = last5.map(p => api.get(`/admin/survei/hasil?periode_id=${p.id}`).catch(() => null));
           const hasilResults = await Promise.all(hasilPromises);
-          
+      
           const manualTren = hasilResults.map((res, i) => {
             const p = last5[i];
             const ikm = res?.data?.data?.ringkasan?.ikm?.avg_skala_100 || 0;
-            return { name: p.nama, IKM: parseFloat(ikm) };
+            const ipkp = res?.data?.data?.ringkasan?.ipkp?.avg_skala_100 || 0;
+            const ipak = res?.data?.data?.ringkasan?.ipak?.avg_skala_100 || 0;
+            return { name: p.nama, IKM: parseFloat(ikm), IPKP: parseFloat(ipkp), IPAK: parseFloat(ipak) };
           });
-          setDataTren({ labels: last5.map(p => p.nama), ikm: manualTren.map(t => t.IKM) });
+          setDataTren({ 
+            labels: last5.map(p => p.nama), 
+            ikm: manualTren.map(t => t.IKM),
+            ipkp: manualTren.map(t => t.IPKP),
+            ipak: manualTren.map(t => t.IPAK)
+          });
+          
 
         } else if (activeTab === 2) {
           const res = await api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`);
@@ -115,7 +123,7 @@ export default function AdminSurvei() {
     }
   };
 
-  // 👇 FUNGSI BARU UNTUK HAPUS SEMUA PERTANYAAN 👇
+ 
   const handleDeleteAllPertanyaan = async () => {
     if (!window.confirm("Yakin ingin menghapus SEMUA pertanyaan di periode ini? Tindakan ini tidak dapat dibatalkan.")) return;
     if (!pertanyaanList || pertanyaanList.length === 0) return;
@@ -123,7 +131,6 @@ export default function AdminSurvei() {
     const tid = toast.loading(`Menghapus ${pertanyaanList.length} pertanyaan...`);
 
     try {
-      // Looping hapus satu per satu secara otomatis
       await Promise.all(
         pertanyaanList.map((item: any) => 
           api.delete(`/admin/survei/pertanyaan/${item.id}`)
@@ -132,17 +139,14 @@ export default function AdminSurvei() {
 
       toast.success("Semua pertanyaan berhasil dihapus!", { id: tid });
       
-      // Ambil ulang data pertanyaan untuk me-refresh tabel
       const res = await api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`);
       setPertanyaanList(res.data?.data || []);
       
-      // Refresh data periode (jika perlu)
       fetchPeriode(); 
     } catch (error) {
       toast.error("Gagal menghapus beberapa pertanyaan. Coba lagi.", { id: tid });
     }
   };
-  // 👆 --------------------------------------------------- 👆
 
   const handleToggle = async (type: string, id: string, endpoint: string) => {
     try {
@@ -238,7 +242,7 @@ export default function AdminSurvei() {
           setShowClone={setShowClone} 
           handleToggle={handleToggle} 
           onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'pertanyaan', id, name })} 
-          onDeleteAllClick={handleDeleteAllPertanyaan} // <-- TAMBAHKAN PROP INI
+          onDeleteAllClick={handleDeleteAllPertanyaan} 
         />
       )}
 
