@@ -17,11 +17,13 @@ export default function FormPengaduan() {
   const [isChecked, setIsChecked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // State Modal Sukses & Konfirmasi
+  // State Modal Sukses
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [kodeTiket, setKodeTiket] = useState('');
   const [isCopied, setIsCopied] = useState(false);
-  const [isConfirmed, setIsConfirmed] = useState(false); // Wajib Poin 3.1.C
+  
+  // STATE WAJIB SESUAI API: Checkbox Konfirmasi
+  const [isConfirmed, setIsConfirmed] = useState(false);
 
   useEffect(() => {
     const fetchKategori = async () => {
@@ -29,7 +31,6 @@ export default function FormPengaduan() {
         const res = await getKategoriPengaduan();
         setKategoriList(res?.data?.data || res?.data || res || []);
       } catch (error) {
-        // PERBAIKAN: Dummy data dihapus, ganti dengan array kosong & notifikasi error
         console.warn('Gagal memuat kategori dari server:', error);
         setKategoriList([]); 
         toast.error('Gagal memuat kategori. Pastikan server backend menyala.');
@@ -63,7 +64,7 @@ export default function FormPengaduan() {
         setKodeTiket(newTiket);
         setIsSuccessModalOpen(true);
         
-        // Poin 3.1.A: Auto-Save localStorage
+        // Auto-save ke localStorage (Sesuai API Poin 3.1.A)
         const savedComplaints = JSON.parse(localStorage.getItem('sipp_pengaduan') || '[]');
         savedComplaints.push({ kode_tiket: newTiket, tanggal: new Date().toISOString(), status_terakhir: 'baru' });
         localStorage.setItem('sipp_pengaduan', JSON.stringify(savedComplaints));
@@ -82,7 +83,7 @@ export default function FormPengaduan() {
     setTimeout(() => setIsCopied(false), 3000);
   };
 
-  // Fungsi Download TXT (Poin 3.1.C)
+  // Fungsi Download TXT (Sesuai API Poin 3.1.C)
   const downloadTxt = () => {
     const element = document.createElement("a");
     const file = new Blob([`Kode Tiket Pengaduan SIPP BKPSDM:\n\n${kodeTiket}\n\nSimpan kode ini. Tidak dapat dipulihkan jika hilang.`], {type: 'text/plain'});
@@ -161,56 +162,100 @@ export default function FormPengaduan() {
         </form>
       </div>
 
-      {/* MODAL SUKSES DENGAN CHECKBOX & DOWNLOAD (.txt) */}
+      
       {isSuccessModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-8 text-center">
-            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 size={32} />
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Pengaduan Berhasil Dikirim</h3>
-            <p className="text-gray-500 text-sm mb-6">Simpan kode tiket di bawah ini untuk melacak status pengaduan Anda.</p>
-            
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6 flex items-center justify-between">
-              <span className="text-xl font-mono font-bold tracking-widest text-[#1d4ed8]">{kodeTiket}</span>
-              <div className="flex gap-2">
-                <button onClick={downloadTxt} className="p-2 bg-white rounded-lg border border-gray-200 text-gray-600 hover:text-[#1d4ed8]" title="Download TXT">
-                  <Download size={20} />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm p-4 sm:p-6">
+          <div className="flex min-h-full items-center justify-center">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl p-6 sm:p-8 text-center relative animate-in fade-in zoom-in duration-300">
+              
+              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 size={32} />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">Pengaduan Berhasil Dikirim</h3>
+              <p className="text-gray-500 text-sm mb-6">Terima kasih atas laporan Anda. Pengaduan akan segera ditindaklanjuti oleh admin BKPSDM.</p>
+              
+              {/* Kotak Kode Tiket */}
+              <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 mb-5 bg-gray-50/50">
+                <p className="text-sm text-gray-500 mb-2">Kode Tiket Anda</p>
+                <span className="text-2xl font-mono font-bold tracking-widest text-[#1d4ed8] block mb-3">{kodeTiket}</span>
+                <div className="flex justify-center gap-3">
+                  <button 
+                    onClick={copyToClipboard} 
+                    className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+                  >
+                    {isCopied ? <CheckCircle2 size={16} className="text-green-500" /> : <Copy size={16} />}
+                    Salin Kode
+                  </button>
+                  <button 
+                    onClick={downloadTxt} 
+                    className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+                  >
+                    <Download size={16} /> Download
+                  </button>
+                </div>
+              </div>
+
+              {/* Grid 2 Kolom */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-left">
+                
+                {/* Peringatan Merah */}
+                <div className="bg-red-50 border border-red-100 rounded-lg p-4 h-full">
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={20} />
+                    <div>
+                      <p className="text-sm font-semibold text-red-700 mb-1">Penting — Simpan Kode Ini</p>
+                      <p className="text-sm text-red-600 leading-relaxed">
+                        Karena pengaduan bersifat anonim, sistem tidak menyimpan identitas Anda. <strong>Kode tiket ini satu-satunya cara</strong> untuk memeriksa status dan melihat balasan dari admin. Kode <strong>tidak dapat dipulihkan</strong> jika hilang.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Langkah Selanjutnya */}
+                <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 h-full">
+                  <p className="text-sm font-semibold text-[#1d4ed8] mb-2">Langkah Selanjutnya</p>
+                  <ol className="text-sm text-gray-700 space-y-1.5 list-decimal list-inside ml-1">
+                    <li>Simpan kode tiket di tempat yang aman.</li>
+                    <li>Buka halaman <strong>Cek Status Pengaduan</strong> dan masukkan kode tiket.</li>
+                    <li>Anda bisa melihat riwayat balasan dari admin kapan saja.</li>
+                    <li>Pengaduan yang sudah selesai akan berstatus "Selesai".</li>
+                  </ol>
+                </div>
+
+              </div>
+
+       
+              <label className="flex items-start gap-3 text-left mb-6 p-4 bg-gray-50 rounded-lg cursor-pointer border border-gray-200">
+                <input 
+                  type="checkbox" 
+                  checked={isConfirmed} 
+                  onChange={(e) => setIsConfirmed(e.target.checked)} 
+                  className="mt-1 w-4 h-4 text-[#1d4ed8] rounded focus:ring-[#1d4ed8]" 
+                />
+                <span className="text-sm text-gray-700">
+                  Saya mengerti dan menyimpan kode tiket ini. Saya sadar bahwa kode tiket <strong>TIDAK DAPAT DIPULIHKAN</strong> jika hilang karena pengaduan ini bersifat anonim.
+                </span>
+              </label>
+
+              {/* Tombol Navigasi Bawah (Disabled jika belum dicentang) */}
+              <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
+                <button 
+                  onClick={() => router.push('/pengaduan/cek')} 
+                  disabled={!isConfirmed} 
+                  className="flex-1 px-4 py-2.5 bg-[#1d4ed8] text-white rounded-lg font-medium hover:bg-[#1e40af] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Cek Status Pengaduan
                 </button>
-                <button onClick={copyToClipboard} className="p-2 bg-white rounded-lg border border-gray-200 text-gray-600 hover:text-[#1d4ed8]" title="Salin Kode">
-                  {isCopied ? <CheckCircle2 size={20} className="text-green-500" /> : <Copy size={20} />}
+                <button 
+                  onClick={() => router.push('/')} 
+                  disabled={!isConfirmed} 
+                  className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Kembali ke Beranda
                 </button>
               </div>
-            </div>
-
-            <div className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-start gap-3 text-left mb-6">
-              <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={20} />
-              <p className="text-sm text-red-700">Karena anonim, <strong>kode tiket tidak dapat dipulihkan jika hilang</strong>. Harap screenshot atau catat kode ini.</p>
-            </div>
-
-            {/* Checkbox Wajib Sesuai Poin 3.1.C */}
-            <label className="flex items-start gap-3 text-left mb-6 p-4 bg-gray-50 rounded-lg cursor-pointer border border-gray-200">
-              <input type="checkbox" checked={isConfirmed} onChange={(e) => setIsConfirmed(e.target.checked)} className="mt-1 w-4 h-4 text-[#1d4ed8] rounded focus:ring-[#1d4ed8]" />
-              <span className="text-sm text-gray-700">
-                Saya mengerti dan menyimpan kode tiket ini. Saya sadar bahwa kode tiket <strong>TIDAK DAPAT DIPULIHKAN</strong> jika hilang karena pengaduan ini bersifat anonim.
-              </span>
-            </label>
-
-            <div className="flex gap-3">
-              <button 
-                onClick={() => router.push('/pengaduan-saya')} 
-                disabled={!isConfirmed} 
-                className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Pengaduan Saya
-              </button>
-              <button 
-                onClick={() => router.push('/pengaduan/cek')} 
-                disabled={!isConfirmed} 
-                className="flex-1 px-4 py-2.5 bg-[#1d4ed8] text-white rounded-lg font-medium hover:bg-[#1e40af] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Cek Status
-              </button>
+              
             </div>
           </div>
         </div>

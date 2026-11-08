@@ -17,7 +17,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const [jenis, setJenis] = useState('SOP');
+  const [jenis, setJenis] = useState('SOP'); 
   const [file, setFile] = useState<File | null>(null);
 
   const fetchDokumen = async () => {

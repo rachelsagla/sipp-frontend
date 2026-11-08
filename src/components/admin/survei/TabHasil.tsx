@@ -165,7 +165,7 @@ export default function TabHasil({
             })}
           </div>
 
-          {/* 👇 CHART DINAMIS 👇 */}
+          {/*CHART DINAMIS */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
             <div className="h-64 mb-6">
@@ -173,7 +173,7 @@ export default function TabHasil({
                 <BarChart data={chartTren} barSize={60}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{fill: 'transparent'}} />
                   <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
                     {chartTren.map((entry: any, index: number) => (

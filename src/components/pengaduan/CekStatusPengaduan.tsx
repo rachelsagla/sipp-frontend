@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, ShieldCheck } from 'lucide-react';
+// PERUBAHAN 1: Hapus import ShieldCheck
+import { Search, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cekStatusPengaduan } from '@/lib/api/pengaduan';
 import DetailPengaduanPublik from './DetailPengaduanPublik';
@@ -35,7 +36,6 @@ export default function CekStatusPengaduan() {
     }
   };
 
-  // FUNGSI UNTUK TOMBOL "CEK KODE LAIN" (Sesuai Prototype)
   const handleReset = () => {
     setDataPengaduan(null);
     setKodeTiket('');
@@ -43,15 +43,11 @@ export default function CekStatusPengaduan() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-8 sm:py-12 px-4">
+    // PERUBAHAN 2: Padding atas dikurangi (pt-4) agar tulisan naik
+    <div className="max-w-4xl mx-auto pt-4 pb-12 px-4">
       
-      {/* 1. Badge & Header Section */}
+      {/* 1. Header Section (Badge ShieldCheck dihapus) */}
       <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-[#1d4ed8] rounded-full text-sm font-medium mb-6 border border-blue-200">
-          <ShieldCheck size={16} />
-          <span>Layanan Pengaduan Resmi</span>
-        </div>
-        
         <h1 className="text-3xl sm:text-4xl font-bold text-[#1d4ed8] mb-4">
           Cek Status Pengaduan
         </h1>
@@ -90,8 +86,8 @@ export default function CekStatusPengaduan() {
       {dataPengaduan ? (
         <DetailPengaduanPublik 
           data={dataPengaduan} 
-          onRefresh={() => handleCek(new Event('submit') as any)} // Untuk refresh chat
-          onReset={handleReset} // Untuk tombol "Cek Kode Lain"
+          onRefresh={() => handleCek(new Event('submit') as any)} 
+          onReset={handleReset} 
         />
       ) : (
         hasSearched === false && (

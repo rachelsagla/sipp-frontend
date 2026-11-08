@@ -86,7 +86,7 @@ export default function InformasiPelayananPage() {
     try {
       await toggleStatusLayanan(id);
       const isPublished = currentStatus === 'published';
-      toast(isPublished ? 'Layanan dipindah ke Draft' : 'Layanan berhasil Diterbitkan', { icon: isPublished ? '🙈' : '👁️' });
+      toast(isPublished ? 'Layanan dipindah ke Draft' : 'Layanan berhasil Diterbitkan', { icon: isPublished ? '' : '' });
       fetchData(currentPage);
     } catch (error) {
       toast.error('Gagal mengubah status');

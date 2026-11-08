@@ -59,7 +59,7 @@ export default function PengaduanLanding() {
       </div>
 
       {/* 3. Warning Banner Section */}
-      <div className="mt-12 max-w-4xl mx-auto bg-blue-50 border border-blue-100 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      {/* <div className="mt-12 max-w-4xl mx-auto bg-blue-50 border border-blue-100 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <ShieldCheck className="text-blue-600 shrink-0" size={28} />
         <div>
           <h3 className="text-sm font-bold text-blue-900">
@@ -69,7 +69,7 @@ export default function PengaduanLanding() {
             Identitas Anda tidak akan diminta maupun disimpan (Full Anonim). Setelah dikirim, Anda akan menerima <strong>Kode Tiket</strong>. Simpan kode tiket Anda — <span className="font-semibold underline">kode tidak dapat dipulihkan jika hilang.</span>
           </p>
         </div>
-      </div>
+      </div> */}
     </>
   );
 }

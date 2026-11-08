@@ -6,6 +6,7 @@ import DaftarPengaduanTab from './DaftarPengaduanTab';
 import StatistikTab from './StatistikTab';
 import KategoriTab from './KategoriTab';
 
+
 export default function AdminPengaduanMain() {
   const [activeTab, setActiveTab] = useState<'daftar' | 'statistik' | 'kategori'>('daftar');
 

@@ -102,14 +102,14 @@ export default function InformasiPelayananPublikPage() {
                 <Link 
                   href={`/informasi-pelayanan/${item.id}`} 
                   key={item.id}
-                  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition group flex items-start gap-4"
+                  className="bg-white p-6 rounded-  xl shadow-sm border border-gray-100 hover:shadow-md transition group flex items-start gap-4"
                 >
                   <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FileText size={24} />
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition">{item.judul}</h3>
-                    <p className="text-sm text-gray-600 mt-1 line-clamp-2">{item.deskripsi}</p>
+                    <p className="text-sm text-gray-600 mt-1 line-clamp break-all">{item.deskripsi}</p>
                     <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
                       <span className="flex items-center gap-1">⏱️ {item.estimasi_waktu}</span>
                     </div>

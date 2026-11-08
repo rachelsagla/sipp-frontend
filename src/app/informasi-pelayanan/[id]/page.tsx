@@ -37,17 +37,17 @@ export default async function DetailLayananPage({ params }: { params: { id: stri
                 {layanan.kategori?.nama_kategori || 'Umum'}
               </span>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">{layanan.judul}</h1>
-              <p className="text-gray-600">{layanan.deskripsi}</p>
+              <p className="text-gray-600 line-clamp break-words ">{layanan.deskripsi}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="md:col-span-2 space-y-6">
                 <div>
                   <h3 className="font-bold text-lg text-gray-900 mb-3">Penjelasan Layanan</h3>
-                  <p className="text-gray-700 leading-relaxed whitespace-pre-line">{layanan.isi}</p>
+                  <p className="text-gray-700 leading-relaxed whitespace-pre-line  line-clamp break-words">{layanan.isi}</p>
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-3">Persyaratan</h3>
+                  <h3 className="font-bold text-lg text-gray-900 mb-3 ">Persyaratan</h3>
                   <ul className="space-y-2">
                     {layanan.syarat?.map((s: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-2 text-gray-700">

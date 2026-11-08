@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { 
   X, User, Shield, Send, CheckCircle, RotateCcw, AlertTriangle, 
-  Paperclip, MessageSquare, Calendar, FolderOpen, Clock 
+  Paperclip, MessageSquare
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { 
@@ -15,10 +15,21 @@ import {
 
 export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRefresh }: any) {
   const [data, setData] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [balasan, setBalasan] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReopenMode, setIsReopenMode] = useState(false);
   const [alasanReopen, setAlasanReopen] = useState('');
+
+  useEffect(() => {
+    const rawData = localStorage.getItem('sipp_user') || localStorage.getItem('user');
+    if (rawData) {
+      try {
+        const parsed = JSON.parse(rawData);
+        setCurrentUser(parsed?.data?.user || parsed?.user || parsed);
+      } catch (e) {}
+    }
+  }, []);
 
   const fetchDetail = async () => {
     try {
@@ -77,17 +88,39 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
     }
   };
 
+  // FUNGSI MENGHITUNG SISA HARI OTOMATIS
+  const getSisaAutoSelesai = () => {
+    if (data?.status === 'selesai') return 'Selesai';
+    const tanggalPatokan = data?.menunggu_konfirmasi_sejak || data?.diteruskan_pada || data?.created_at;
+    if (!tanggalPatokan) return '-';
+    const SLA_HARI = 5; 
+    const deadline = new Date(tanggalPatokan).getTime() + (SLA_HARI * 24 * 60 * 60 * 1000);
+    const now = new Date().getTime();
+    const selisih = deadline - now;
+    if (selisih < 0) return 'Waktu Habis';
+    const sisaHari = Math.ceil(selisih / (1000 * 60 * 60 * 24));
+    return `${sisaHari} hari`;
+  };
+
   if (!isOpen) return null;
 
   const status = data?.status?.toLowerCase();
   const hasFeedback = data?.status_kepuasan === 'puas' || data?.status_kepuasan === 'tidak_puas';
+  const namaOperator = currentUser?.name || currentUser?.nama || 'Operator';
+  
+  const bidangOperator = 
+    data?.bidang?.nama_bidang || 
+    data?.kategori?.bidang?.nama_bidang || 
+    currentUser?.bidang?.nama_bidang || 
+    '-';
+
+  const fileUrl = data?.lampiran_url || data?.lampiran || '';
+  const isImage = fileUrl.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/i);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      {/* MODAL LEBAR (max-w-6xl) */}
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
         
-        {/* HEADER */}
         <div className="flex justify-between items-start p-6 border-b border-gray-100">
           <div>
             <h3 className="text-xl font-bold text-gray-900">Detail Pengaduan</h3>
@@ -98,13 +131,11 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
           </button>
         </div>
 
-        {/* BODY (2 Kolom) */}
+        {/* BODY MODAL: Ini yang akan scroll jika isinya terlalu panjang */}
         <div className="p-6 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-6 bg-gray-50/50">
           
-          {/* KOLOM KIRI (Wide) */}
           <div className="flex-1 flex flex-col gap-6">
             
-            {/* Top Grid 4 Kotak */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Kategori</p>
@@ -112,7 +143,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               </div>
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Bidang</p>
-                <p className="text-sm font-medium text-gray-800">{data?.kategori?.bidang?.nama_bidang || '-'}</p>
+                <p className="text-sm font-medium text-gray-800">{bidangOperator}</p>
               </div>
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Masuk</p>
@@ -123,35 +154,48 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <p className="text-[11px] font-semibold text-gray-500 uppercase mb-1">Diteruskan</p>
                 <p className="text-sm font-medium text-gray-800">
-                  {data?.forwarded_at ? new Date(data.forwarded_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}
+                  {data?.diteruskan_pada ? new Date(data.diteruskan_pada).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}
                 </p>
               </div>
             </div>
 
-            {/* Isi Pengaduan */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
               <div className="flex items-center gap-2 mb-3 text-gray-700 font-semibold text-sm">
                 <MessageSquare size={16} /> ISI PENGADUAN
               </div>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed mb-4">
                 {data?.isi_pengaduan}
               </p>
-              {data?.lampiran && (
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <a href={data.lampiran} target="_blank" rel="noreferrer" className="text-sm text-[#0088cc] hover:underline inline-flex items-center gap-1 font-medium">
-                    <Paperclip size={14} /> Lihat Lampiran Pendukung
-                  </a>
+              
+              {fileUrl ? (
+                <div className="pt-4 border-t border-gray-100">
+                  <p className="text-xs font-semibold text-gray-500 mb-2">Lampiran Pendukung:</p>
+                  {isImage ? (
+                    <div className="border border-gray-200 rounded-lg overflow-hidden max-w-md bg-gray-50">
+                      {/* object-contain agar gambar tidak terlalu tinggi */}
+                      <img src={fileUrl} alt="Lampiran Pengaduan" className="w-full h-auto object-contain max-h-[300px]" />
+                    </div>
+                  ) : (
+                    <a href={fileUrl} target="_blank" rel="noreferrer" className="text-sm text-[#0088cc] hover:underline inline-flex items-center gap-2 font-medium bg-blue-50 px-4 py-2 rounded-lg">
+                      <Paperclip size={16} /> Buka Lampiran (PDF/Dokumen)
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div className="pt-4 border-t border-gray-100">
+                  <p className="text-xs text-gray-400 italic">Tidak ada lampiran.</p>
                 </div>
               )}
             </div>
 
-            {/* Thread Percakapan */}
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col flex-1 min-h-[300px]">
+            {/* KOTAK PERCAKAPAN (SUDAH TERBUKA TANPA SCROLL KECIL) */}
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col">
               <div className="flex items-center gap-2 mb-4 text-gray-700 font-semibold text-sm">
                 <MessageSquare size={16} /> PERCAKAPAN ({data?.thread?.length || 0})
               </div>
               
-              <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-2">
+              {/* HAPUS flex-1 dan overflow-y-auto, biarkan memanjang ke bawah */}
+              <div className="space-y-4 mb-4 pr-2">
                 {data?.thread?.map((chat: any, i: number) => {
                   const isOp = chat?.penulis_tipe === 'operator';
                   return (
@@ -191,10 +235,8 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
             </div>
           </div>
 
-          {/* KOLOM KANAN (Sidebar Aksi) */}
           <div className="w-full lg:w-80 flex flex-col gap-4">
             
-            {/* Status & Aksi */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Status</p>
@@ -213,7 +255,9 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                     <button 
                       onClick={() => handleUpdateStatus('selesai')} 
                       disabled={!hasFeedback}
-                      className="w-full px-4 py-2.5 bg-gray-200 text-gray-500 text-sm font-medium rounded-lg disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className={`w-full px-4 py-2.5 text-sm font-medium rounded-lg disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
+                        hasFeedback ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-500'
+                      }`}
                     >
                       <CheckCircle size={16} /> Selesai
                     </button>
@@ -232,13 +276,12 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                 )}
 
                 {status === 'selesai' && (
-                  <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-blue-300 text-white-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
+                  <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-blue-300 text-blue-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
                     <RotateCcw size={16} /> Reopen Pengaduan
                   </button>
                 )}
               </div>
 
-              {/* Form Alasan Reopen */}
               {isReopenMode && (
                 <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
                   <textarea
@@ -254,21 +297,19 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               )}
             </div>
 
-            {/* Info Operator */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
               <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Operator</p>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
-                  {data?.operator?.name?.charAt(0) || 'O'}
+                  {namaOperator.charAt(0)}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-gray-800">{data?.operator?.name || 'Operator PKAP'}</p>
-                  <p className="text-xs text-gray-500">{data?.operator?.bidang?.nama_bidang || 'Bidang Terkait'}</p>
+                  <p className="text-sm font-bold text-gray-800">{namaOperator}</p>
+                  <p className="text-xs text-gray-500">{bidangOperator}</p>
                 </div>
               </div>
             </div>
 
-            {/* Info Tambahan */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
               <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Info Tambahan</p>
               <div className="space-y-3 text-sm text-gray-600">
@@ -280,12 +321,13 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                 </div>
                 <div className="flex justify-between">
                   <span>Sisa auto-selesai</span>
-                  <span className="font-medium text-orange-600">5 hari</span>
+                  <span className="font-medium text-orange-600">
+                    {getSisaAutoSelesai()}
+                  </span>
                 </div>
               </div>
             </div>
             
-            {/* Feedback Badge (Jika Ada) */}
             {hasFeedback && (
               <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Feedback Pengadu</p>
@@ -295,6 +337,14 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                   {data?.status_kepuasan === 'puas' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
                   {data?.status_kepuasan === 'puas' ? 'Puas' : 'Tidak Puas'}
                 </div>
+                
+                {data?.status_kepuasan === 'tidak_puas' && data?.alasan_tidak_puas && (
+                  <div className="mt-3 bg-red-50 border border-red-100 p-3 rounded-lg">
+                    <p className="text-xs text-red-600 italic leading-relaxed">
+                      "{data.alasan_tidak_puas}"
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
