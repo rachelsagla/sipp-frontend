@@ -15,7 +15,18 @@ export default function SurveiPublikPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState<any>(null);
-  const [form, setForm] = useState({ nama_pengisi: "", no_hp: "", jenis_kelamin: "", umur: "", pendidikan_terakhir: "", jenis_layanan_survei_id: "", saran: "", jawaban: {} as Record<string, number> });
+  
+  // State form yang menyimpan semua data
+  const [form, setForm] = useState({ 
+    nama_pengisi: "", 
+    no_hp: "", 
+    jenis_kelamin: "", 
+    umur: "", 
+    pendidikan_terakhir: "", 
+    jenis_layanan_survei_id: "", 
+    saran: "", 
+    jawaban: {} as Record<string, number> 
+  });
 
   useEffect(() => {
     api.get("/public/survei/form")
@@ -32,10 +43,10 @@ export default function SurveiPublikPage() {
       if (!/^[0-9+\-\s]{8,20}$/.test(no_hp)) return toast.error("Format HP tidak valid.");
     }
     if (step === 2 && Object.keys(form.jawaban).length < data.pertanyaan.length) return toast.error("Masih ada pertanyaan kosong.");
-    setStep(step + 1); window.scrollTo(0, 0);
+    setStep(step + 1); 
+    window.scrollTo(0, 0);
   };
 
-  // 👇 PERBAIKAN PADA HANDLE SUBMIT UNTUK MENANGKAP ERROR DUPLIKAT 👇
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
@@ -44,7 +55,6 @@ export default function SurveiPublikPage() {
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
       };
       
-      // Kode CSRF kamu tetap dipertahankan
       await fetch("http://localhost:8000/sanctum/csrf-cookie", { credentials: "include" });
       const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
       const csrfToken = match ? decodeURIComponent(match[2]) : "";
@@ -58,36 +68,26 @@ export default function SurveiPublikPage() {
       const json = await res.json();
       
       if (!res.ok) {
-        // 1. Cek apakah ini error DUPLIKAT (Nama, HP, Kategori sama)
         if (res.status === 422) {
           const msg = json.message || "";
           if (msg.includes("sudah mengisi survei") || msg.includes("sudah pernah tercatat")) {
-            // Tampilkan pesan duplikat panjang dari backend
             throw new Error(msg);
           }
         }
-
-        // 2. Error validasi biasa (umur salah, HP salah, dll)
         if (json.errors) {
           const firstErrorKey = Object.keys(json.errors)[0];
           throw new Error(json.errors[firstErrorKey][0]);
         }
-        
-        // 3. Error umum lainnya
         throw new Error(json.message || "Gagal mengirim survei.");
       }
 
       setStep(4);
     } catch (err: any) { 
-      // Tampilkan toast error (durasi lebih lama biar user baca pesan duplikatnya)
-      toast.error(err.message || "Gagal mengirim survei.", {
-        duration: 6000, 
-      }); 
+      toast.error(err.message || "Gagal mengirim survei.", { duration: 6000 }); 
     } finally { 
       setSubmitting(false); 
     }
   };
-  // 👆 --------------------------------------------------- 👆
 
   if (loading) return <div className="text-center py-20 font-medium">Memuat data...</div>;
   if (!data) return <div className="text-center py-20 text-red-500 font-medium">Survei sedang tidak dibuka.</div>;
@@ -108,6 +108,7 @@ export default function SurveiPublikPage() {
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
         {SCALE.map((opt) => (
           <button 
+            type="button"
             key={opt.v} 
             onClick={() => setForm({ ...form, jawaban: { ...form.jawaban, [q.id]: opt.v } })} 
             className={`flex flex-col items-center justify-center py-3 px-1 rounded-lg border-2 transition-all duration-200 ${
@@ -174,7 +175,7 @@ export default function SurveiPublikPage() {
               <h3 className="font-bold text-gray-800 mb-1">Mulai survei</h3>
               <p className="text-sm text-gray-500">Dengan melanjutkan, Anda menyetujui kebijakan privasi kami.</p>
             </div>
-            <button onClick={() => setStep(1)} className="bg-[#005b9f] hover:bg-[#0077b3] text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 w-full sm:w-auto justify-center transition-all shadow-md">
+            <button type="button" onClick={() => setStep(1)} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 w-full sm:w-auto justify-center transition-all shadow-md">
               Mulai Survei <ArrowRight size={18} />
             </button>
           </div>
@@ -189,13 +190,14 @@ export default function SurveiPublikPage() {
               <div className="absolute left-0 top-1/2 w-full h-1 bg-gray-100 -z-10"></div>
               {["Data Diri", "Pertanyaan", "Konfirmasi"].map((l, i) => (
                 <div key={i} className="flex flex-col items-center bg-white px-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mb-2 transition-colors ${step >= i + 1 ? 'bg-[#005b9f] text-white shadow-md' : 'bg-gray-100 text-gray-400'}`}>{i + 1}</div>
-                  <span className={`text-xs font-semibold ${step >= i + 1 ? 'text-[#005b9f]' : 'text-gray-400'}`}>{l}</span>
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mb-2 transition-colors ${step >= i + 1 ? 'bg-blue-700 text-white shadow-md' : 'bg-gray-100 text-gray-400'}`}>{i + 1}</div>
+                  <span className={`text-xs font-semibold ${step >= i + 1 ? 'text-blue-700' : 'text-gray-400'}`}>{l}</span>
                 </div>
               ))}
             </div>
           )}
 
+          {/* STEP 1: DATA DIRI */}
           {step === 1 && (
             <div className="space-y-5">
               <div className="text-center mb-8">
@@ -205,17 +207,33 @@ export default function SurveiPublikPage() {
               
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Nama <span className="text-red-500">*</span></label>
-                <input type="text" placeholder="Nama lengkap" className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, nama_pengisi: e.target.value})} />
+                <input 
+                  type="text" 
+                  placeholder="Nama lengkap" 
+                  value={form.nama_pengisi}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                  onChange={(e) => setForm({...form, nama_pengisi: e.target.value})} 
+                />
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">No. HP <span className="text-red-500">*</span></label>
-                  <input type="text" placeholder="08xxxxxxxxxx" className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, no_hp: e.target.value})} />
+                  <input 
+                    type="text" 
+                    placeholder="08xxxxxxxxxx" 
+                    value={form.no_hp}
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    onChange={(e) => setForm({...form, no_hp: e.target.value})} 
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Kelamin <span className="text-red-500">*</span></label>
-                  <select className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, jenis_kelamin: e.target.value})}>
+                  <select 
+                    value={form.jenis_kelamin}
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    onChange={(e) => setForm({...form, jenis_kelamin: e.target.value})}
+                  >
                     <option value="">— Pilih —</option>
                     <option value="L">Laki-laki</option>
                     <option value="P">Perempuan</option>
@@ -223,11 +241,21 @@ export default function SurveiPublikPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Umur <span className="text-red-500">*</span></label>
-                  <input type="number" placeholder="Contoh: 35" className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, umur: e.target.value})} />
+                  <input 
+                    type="number" 
+                    placeholder="Contoh: 35" 
+                    value={form.umur}
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    onChange={(e) => setForm({...form, umur: e.target.value})} 
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Pendidikan Terakhir <span className="text-red-500">*</span></label>
-                  <select className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, pendidikan_terakhir: e.target.value})}>
+                  <select 
+                    value={form.pendidikan_terakhir}
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    onChange={(e) => setForm({...form, pendidikan_terakhir: e.target.value})}
+                  >
                     <option value="">— Pilih —</option>
                     {["SD", "SMP", "SMA/SMK", "D3", "S1", "S2", "S3"].map(v => <option key={v} value={v}>{v}</option>)}
                   </select>
@@ -236,7 +264,11 @@ export default function SurveiPublikPage() {
               
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Layanan yang Anda Terima <span className="text-red-500">*</span></label>
-                <select className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#005b9f] focus:border-[#005b9f] outline-none transition" onChange={(e) => setForm({...form, jenis_layanan_survei_id: e.target.value})}>
+                <select 
+                  value={form.jenis_layanan_survei_id}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                  onChange={(e) => setForm({...form, jenis_layanan_survei_id: e.target.value})}
+                >
                   <option value="">— Pilih jenis layanan —</option>
                   {data.jenis_layanan.map((jl: any) => <option key={jl.id} value={jl.id}>{jl.nama_jenis}</option>)}
                 </select>
@@ -249,13 +281,14 @@ export default function SurveiPublikPage() {
               </div>
               
               <div className="flex justify-end pt-6 border-t mt-8">
-                <button onClick={handleNext} className="bg-[#005b9f] hover:bg-[#0077b3] text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md">
+                <button type="button" onClick={handleNext} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md">
                   Lanjut <ChevronRight size={18} />
                 </button>
               </div>
             </div>
           )}
 
+          {/* STEP 2: PERTANYAAN */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
@@ -268,35 +301,42 @@ export default function SurveiPublikPage() {
               </div>
               
               <div className="space-y-4">
-                <h3 className="text-lg font-bold text-[#005b9f] flex items-center gap-2 pb-2">
-                  <div className="w-1.5 h-6 bg-[#005b9f] rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
+                <h3 className="text-lg font-bold text-blue-700 flex items-center gap-2 pb-2">
+                  <div className="w-1.5 h-6 bg-blue-700 rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
                 </h3>
-                {renderQ("IKM", "bg-[#005b9f]")}
+                {renderQ("IKM", "bg-blue-700")}
               </div>
               
               <div className="space-y-4 pt-8 border-t-2 border-dashed border-gray-200">
                 <h3 className="text-lg font-bold text-emerald-600 flex items-center gap-2 pb-2">
                   <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div> Anti Korupsi (IPAK)
                 </h3>
-                {renderQ("IPAK", "bg-emerald-500")}
+                {renderQ("IPAK", "bg-emerald-600")}
               </div>
               
               <div className="pt-4">
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Saran / Masukan (Opsional)</label>
-                <textarea className="w-full border border-gray-300 p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#005b9f]" rows={3} placeholder="Sampaikan saran atau masukan Anda..." onChange={(e) => setForm({...form, saran: e.target.value})} />
+                <textarea 
+                  value={form.saran}
+                  className="w-full border border-gray-300 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" 
+                  rows={3} 
+                  placeholder="Sampaikan saran atau masukan Anda..." 
+                  onChange={(e) => setForm({...form, saran: e.target.value})} 
+                />
               </div>
               
               <div className="flex justify-between pt-6 border-t mt-8">
-                <button onClick={() => setStep(1)} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
+                <button type="button" onClick={() => setStep(1)} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
                   <ChevronLeft size={18} /> Kembali
                 </button>
-                <button onClick={handleNext} className="bg-[#005b9f] hover:bg-[#0077b3] text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md">
+                <button type="button" onClick={handleNext} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md">
                   Lanjut <ChevronRight size={18} />
                 </button>
               </div>
             </div>
           )}
 
+          {/* STEP 3: KONFIRMASI */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
@@ -322,23 +362,24 @@ export default function SurveiPublikPage() {
                   {data.pertanyaan.map((q: any, idx: number) => (
                     <div key={q.id} className="flex justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0 items-start gap-4">
                       <span className="text-sm text-gray-700 leading-relaxed"><span className="font-bold text-gray-400 mr-1">{idx + 1}.</span> {q.teks_pertanyaan}</span>
-                      <span className="font-bold text-[#005b9f] bg-blue-50 px-3 py-1 rounded-lg shrink-0">{form.jawaban[q.id]}</span>
+                      <span className="font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-lg shrink-0">{form.jawaban[q.id]}</span>
                     </div>
                   ))}
                 </div>
               </div>
               
               <div className="flex justify-between pt-6 border-t mt-8">
-                <button onClick={() => setStep(2)} disabled={submitting} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
+                <button type="button" onClick={() => setStep(2)} disabled={submitting} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
                   <ChevronLeft size={18} /> Kembali
                 </button>
-                <button onClick={handleSubmit} disabled={submitting} className="bg-[#005b9f] hover:bg-[#0077b3] text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md disabled:opacity-50">
+                <button type="button" onClick={handleSubmit} disabled={submitting} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md disabled:opacity-50">
                   {submitting ? "Mengirim..." : "Kirim Survei"}
                 </button>
               </div>
             </div>
           )}
 
+          {/* STEP 4: SUKSES */}
           {step === 4 && (
             <div className="text-center py-16 space-y-4 max-w-md mx-auto animate-fadeIn">
               <div className="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
@@ -347,7 +388,7 @@ export default function SurveiPublikPage() {
               <h2 className="text-2xl font-bold text-gray-800">Terima Kasih atas Partisipasi Anda</h2>
               <p className="text-gray-600 leading-relaxed">Jawaban Anda telah berhasil kami terima. Masukan Anda sangat berarti untuk peningkatan kualitas pelayanan BKPSDM Kabupaten Buleleng.</p>
               <div className="pt-8">
-                <button onClick={() => window.location.href = '/'} className="bg-[#005b9f] hover:bg-[#0077b3] text-white px-8 py-3 rounded-lg font-bold transition-all shadow-md">
+                <button type="button" onClick={() => window.location.href = '/'} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-md">
                   Kembali ke Beranda
                 </button>
               </div>

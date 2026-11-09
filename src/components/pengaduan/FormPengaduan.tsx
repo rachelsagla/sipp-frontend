@@ -21,9 +21,19 @@ export default function FormPengaduan() {
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [kodeTiket, setKodeTiket] = useState('');
   const [isCopied, setIsCopied] = useState(false);
-  
-  // STATE WAJIB SESUAI API: Checkbox Konfirmasi
   const [isConfirmed, setIsConfirmed] = useState(false);
+
+  // 🔥 KUNCI PERBAIKAN: Paksa state kembali kosong saat halaman dirender ulang
+  useEffect(() => {
+    setIsSuccessModalOpen(false);
+    setKodeTiket('');
+    setIsConfirmed(false);
+    setKategoriId('');
+    setIsiPengaduan('');
+    setLampiran(null);
+    setIsChecked(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }, []);
 
   useEffect(() => {
     const fetchKategori = async () => {
@@ -64,7 +74,6 @@ export default function FormPengaduan() {
         setKodeTiket(newTiket);
         setIsSuccessModalOpen(true);
         
-        // Auto-save ke localStorage (Sesuai API Poin 3.1.A)
         const savedComplaints = JSON.parse(localStorage.getItem('sipp_pengaduan') || '[]');
         savedComplaints.push({ kode_tiket: newTiket, tanggal: new Date().toISOString(), status_terakhir: 'baru' });
         localStorage.setItem('sipp_pengaduan', JSON.stringify(savedComplaints));
@@ -83,7 +92,6 @@ export default function FormPengaduan() {
     setTimeout(() => setIsCopied(false), 3000);
   };
 
-  // Fungsi Download TXT (Sesuai API Poin 3.1.C)
   const downloadTxt = () => {
     const element = document.createElement("a");
     const file = new Blob([`Kode Tiket Pengaduan SIPP BKPSDM:\n\n${kodeTiket}\n\nSimpan kode ini. Tidak dapat dipulihkan jika hilang.`], {type: 'text/plain'});
@@ -92,6 +100,12 @@ export default function FormPengaduan() {
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+  };
+
+  // 🔥 KUNCI PERBAIKAN 2: Gunakan window.location.href agar cache Next.js hancur total
+  const handleNavigasi = (path: string) => {
+    setIsSuccessModalOpen(false);
+    window.location.href = path; // Memaksa browser reload, bukan pakai router.push
   };
 
   return (
@@ -162,7 +176,6 @@ export default function FormPengaduan() {
         </form>
       </div>
 
-      
       {isSuccessModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm p-4 sm:p-6">
           <div className="flex min-h-full items-center justify-center">
@@ -175,7 +188,6 @@ export default function FormPengaduan() {
               <h3 className="text-2xl font-bold text-gray-900 mb-2">Pengaduan Berhasil Dikirim</h3>
               <p className="text-gray-500 text-sm mb-6">Terima kasih atas laporan Anda. Pengaduan akan segera ditindaklanjuti oleh admin BKPSDM.</p>
               
-              {/* Kotak Kode Tiket */}
               <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 mb-5 bg-gray-50/50">
                 <p className="text-sm text-gray-500 mb-2">Kode Tiket Anda</p>
                 <span className="text-2xl font-mono font-bold tracking-widest text-[#1d4ed8] block mb-3">{kodeTiket}</span>
@@ -196,10 +208,7 @@ export default function FormPengaduan() {
                 </div>
               </div>
 
-              {/* Grid 2 Kolom */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-left">
-                
-                {/* Peringatan Merah */}
                 <div className="bg-red-50 border border-red-100 rounded-lg p-4 h-full">
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={20} />
@@ -212,7 +221,6 @@ export default function FormPengaduan() {
                   </div>
                 </div>
 
-                {/* Langkah Selanjutnya */}
                 <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 h-full">
                   <p className="text-sm font-semibold text-[#1d4ed8] mb-2">Langkah Selanjutnya</p>
                   <ol className="text-sm text-gray-700 space-y-1.5 list-decimal list-inside ml-1">
@@ -222,10 +230,8 @@ export default function FormPengaduan() {
                     <li>Pengaduan yang sudah selesai akan berstatus "Selesai".</li>
                   </ol>
                 </div>
-
               </div>
 
-       
               <label className="flex items-start gap-3 text-left mb-6 p-4 bg-gray-50 rounded-lg cursor-pointer border border-gray-200">
                 <input 
                   type="checkbox" 
@@ -238,17 +244,17 @@ export default function FormPengaduan() {
                 </span>
               </label>
 
-              {/* Tombol Navigasi Bawah (Disabled jika belum dicentang) */}
               <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
+                {/* TOMBOL NAVIGASI SUDAH DIGANTI KE WINDOW.LOCATION.HREF */}
                 <button 
-                  onClick={() => router.push('/pengaduan/cek')} 
+                  onClick={() => handleNavigasi('/pengaduan/cek')} 
                   disabled={!isConfirmed} 
                   className="flex-1 px-4 py-2.5 bg-[#1d4ed8] text-white rounded-lg font-medium hover:bg-[#1e40af] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cek Status Pengaduan
                 </button>
                 <button 
-                  onClick={() => router.push('/')} 
+                  onClick={() => handleNavigasi('/')} 
                   disabled={!isConfirmed} 
                   className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >

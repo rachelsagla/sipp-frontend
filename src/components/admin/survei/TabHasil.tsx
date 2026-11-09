@@ -14,9 +14,11 @@ export default function TabHasil({
   onSoftDeleteClick, showTrash, setShowTrash, fetchDataParent 
 }: any) {
   
-  // 👇 TAMBAHAN STATE UNTUK MENYIMPAN CARD YANG AKTIF 👇
+  // STATE TAMBAHAN UNTUK FITUR DINAMIS
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
-  
+  const [isForceDeleting, setIsForceDeleting] = useState(false);
+
+  // STATE ASLI KAMU
   const [trashedData, setTrashedData] = useState<any[]>([]);
   const [isFetchingTrash, setIsFetchingTrash] = useState(false);
   const [localForceDelete, setLocalForceDelete] = useState<{ id: string, nama: string } | null>(null);
@@ -39,6 +41,7 @@ export default function TabHasil({
 
   const confirmForceDelete = async () => {
     if (!localForceDelete) return;
+    setIsForceDeleting(true); // Tambah loading
     try {
       await forceDeleteResponden(localForceDelete.id);
       toast.success("Responden berhasil dihapus permanen");
@@ -47,6 +50,8 @@ export default function TabHasil({
       if (fetchDataParent) fetchDataParent();
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Gagal menghapus permanen");
+    } finally {
+      setIsForceDeleting(false); // Selesai loading
     }
   };
 
@@ -63,15 +68,21 @@ export default function TabHasil({
 
   const displayData = showTrash ? trashedData : dataResponden;
 
-  // 👇 MODIFIKASI CHART TREN AGAR DINAMIS 👇
+  // FUNGSI BANTUAN DINAMIS
+  const getMutu = (skor: number) => {
+    if (skor >= 88.31) return { huruf: "A", warna: "bg-green-500" };
+    if (skor >= 76.61) return { huruf: "B", warna: "bg-blue-500" };
+    if (skor >= 65.00) return { huruf: "C", warna: "bg-yellow-500" };
+    return { huruf: "D", warna: "bg-red-500" };
+  };
+
   const chartTren = (dataTren?.labels || []).map((l: string, i: number) => {
-    const typeKey = activeType.toLowerCase(); // 'ikm', 'ipkp', 'ipak'
+    const typeKey = activeType.toLowerCase(); 
     let val = dataTren?.[typeKey]?.[i]; 
     if (typeof val === 'object' && val !== null) val = val.skor || 0;
     return { name: l, Skor: parseFloat(val) || 0 };
   });
 
-  // 👇 MODIFIKASI EXPORT AGAR DINAMIS 👇
   const handleExport = async (type: string) => {
     const tid = toast.loading(`Menyiapkan file ${type.toUpperCase()} (${activeType})...`);
     try {
@@ -133,7 +144,6 @@ export default function TabHasil({
 
       {!showTrash && (
         <>
-          {/* 👇 CARD YANG BISA DIKLIK 👇 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {["IKM", "IPKP", "IPAK"].map(type => {
               const isActive = activeType === type;
@@ -165,7 +175,6 @@ export default function TabHasil({
             })}
           </div>
 
-          {/*CHART DINAMIS */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
             <div className="h-64 mb-6">
@@ -174,7 +183,7 @@ export default function TabHasil({
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip cursor={{fill: 'transparent'}} />
+                  <Tooltip cursor={{fill: 'transparent'}} formatter={(value: any) => value === 0 ? "-" : value} />
                   <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
                     {chartTren.map((entry: any, index: number) => (
                       <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
@@ -185,7 +194,33 @@ export default function TabHasil({
             </div>
             <table className="w-full text-left text-sm border-collapse">
               <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
-              <tbody>{chartTren.map((row: any, i: number) => (<tr key={i} className="border-b border-gray-100"><td className="p-3 font-medium">{row.name}</td><td className="p-3 font-bold">{row.Skor}</td><td className="p-3"><span className="bg-green-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">A</span></td></tr>))}</tbody>
+              <tbody>
+                {chartTren.map((row: any, i: number) => {
+                  const hasData = row.Skor > 0; 
+                  const mutu = getMutu(row.Skor);
+                  return (
+                    <tr key={i} className="border-b border-gray-100">
+                      <td className="p-3 font-medium">{row.name}</td>
+                      
+                      {/* Angka 0 tetap muncul */}
+                      <td className="p-3 font-bold">{row.Skor}</td>
+                      
+                      {/* Mutu: Jika 0, tampilkan bulatan abu-abu dengan strip (-) */}
+                      <td className="p-3">
+                        {hasData ? (
+                          <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
+                            {mutu.huruf}
+                          </span>
+                        ) : (
+                          <span className="bg-gray-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">
+                            -
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
             </table>
           </div>
 
@@ -200,31 +235,44 @@ export default function TabHasil({
             </div>
           </div>
 
-          {/* 👇 LIST PERTANYAAN DINAMIS 👇 */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan {activeType}</h3>
             <div className="space-y-4">
               {(dataHasil?.statistik_per_pertanyaan || [])
-                .filter((q: any) => {
-                  const isUsed = q.dipakai_untuk?.includes(activeType);
-                  const skor = q.per_jenis?.[activeType]?.avg_skala_100 ?? q.avg_skala_100 ?? 0;
-                  return isUsed && Number(skor) > 0;
-                })
+                .filter((q: any) => q.dipakai_untuk?.includes(activeType))
                 .map((q: any, i: number) => {
-                  const skor = q.per_jenis?.[activeType]?.avg_skala_100 ?? q.avg_skala_100 ?? 0; 
+                  const isIkm = activeType === 'IKM';
+                  const skorSpesifik = isIkm 
+                    ? q.per_jenis?.[activeType]?.avg_skala_4 
+                    : q.per_jenis?.[activeType]?.avg_skala_6;
+                  
+                  const skor = skorSpesifik ?? 0; 
+                  const maxSkala = isIkm ? 4 : 6;
+                  
+                  if (skor === 0) return null;
+
+                  const persentase = (skor / maxSkala) * 100;
+
                   return (
-                    <div key={i}>
-                      <div className="flex justify-between text-xs mb-1.5 font-medium">
+                    <div key={q.pertanyaan_id || i}>
+                      <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
                         <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
-                        <span className="text-green-600 font-bold">{skor}</span>
+                        <span className="text-green-600 font-bold bg-green-50 px-2.5 py-1 rounded-md">
+                          {Number(skor).toFixed(2)} <span className="text-[10px] text-green-500 font-normal">/ {maxSkala}</span>
+                        </span>
                       </div>
                       <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${skor}%` }}></div>
+                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
                       </div>
                     </div>
                   );
               })}
-              {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => q.dipakai_untuk?.includes(activeType) && (q.per_jenis?.[activeType]?.avg_skala_100 ?? 0) > 0).length === 0 && (
+              
+              {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => {
+                const isUsed = q.dipakai_untuk?.includes(activeType);
+                const skor = activeType === 'IKM' ? q.per_jenis?.IKM?.avg_skala_4 : q.per_jenis?.[activeType]?.avg_skala_6;
+                return isUsed && Number(skor ?? 0) > 0;
+              }).length === 0 && (
                 <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
               )}
             </div>
@@ -232,7 +280,6 @@ export default function TabHasil({
         </>
       )}
 
-      {/* TABEL TEMPAT SAMPAH / RESPONDEN (TETAP ASLI) */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
@@ -268,7 +315,8 @@ export default function TabHasil({
                     ) : (
                       <>
                         <button onClick={() => handleRestore(r.id)} className="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
-                        <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><AlertOctagon size={16} /></button>
+                        {/* 👇 INI DIA IKON TONG SAMPAH UNTUK HAPUS PERMANEN 👇 */}
+                        <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><Trash2 size={16} /></button>
                       </>
                     )}
                   </td>
@@ -279,21 +327,30 @@ export default function TabHasil({
         </table>
       </div>
 
-      {/* MODAL KONFIRMASI HAPUS PERMANEN (TETAP ASLI) */}
+      {/* 👇 MODAL HAPUS PERMANEN DENGAN IKON TONG SAMPAH 👇 */}
       {localForceDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <h4 className="text-lg font-bold text-gray-900 mb-2">Hapus Permanen?</h4>
-            <p className="text-sm text-gray-600 mb-4">
-              Yakin ingin menghapus permanen responden <strong>{localForceDelete.nama}</strong>? Data yang sudah dihapus permanen tidak bisa dikembalikan.
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
+                <Trash2 size={24} />
+              </div>
+              <h4 className="text-lg font-bold text-gray-900">Hapus Permanen?</h4>
+            </div>
+            
+            <p className="text-sm text-gray-600 mb-6 leading-relaxed">
+              Yakin ingin menghapus permanen responden <strong>{localForceDelete.nama}</strong>? Data yang sudah dihapus permanen <span className="text-red-600 font-semibold">tidak bisa dikembalikan</span>.
             </p>
+            
             <div className="flex justify-end gap-2">
-              <button onClick={() => setLocalForceDelete(null)} className="px-4 py-2 rounded bg-gray-100 text-gray-800 text-sm font-medium hover:bg-gray-200">Batal</button>
-              <button onClick={confirmForceDelete} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-medium hover:bg-red-700">Ya, Hapus Permanen</button>
+              <button type="button" onClick={() => setLocalForceDelete(null)} disabled={isForceDeleting} className="px-4 py-2 rounded bg-gray-100 text-gray-800 text-sm font-medium hover:bg-gray-200 disabled:opacity-50">Batal</button>
+              <button type="button" onClick={confirmForceDelete} disabled={isForceDeleting} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-50">
+                {isForceDeleting ? "Menghapus..." : "Ya, Hapus Permanen"}
+              </button>
             </div>
           </div>
         </div>
       )}
     </div>
   );
-}
+} 

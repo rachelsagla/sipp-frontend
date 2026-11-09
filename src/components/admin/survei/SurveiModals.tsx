@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X, Check, Copy, AlertTriangle } from "lucide-react";
+import { X, Check, Copy, AlertTriangle, Trash2, AlertOctagon } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
 
@@ -54,33 +54,84 @@ export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
   );
 }
 
+// 👇 MODIFIKASI: HANYA FUNGSI INI YANG SAYA UBAH (Tambah Ikon & Loading) 👇
 export function DeleteRespondenModal({ deleteTarget, setDeleteTarget, onConfirm }: any) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   if (!deleteTarget) return null;
+
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
+    await onConfirm();
+    setIsSubmitting(false);
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-4"><h3 className="font-bold text-lg text-gray-900">Pindah ke Tempat Sampah?</h3><button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-red-500"><X size={20} /></button></div>
-        <div className="flex items-start gap-3 bg-orange-50 text-orange-700 p-4 rounded-lg mb-6"><AlertTriangle size={24} className="shrink-0 mt-0.5" /><p className="text-sm leading-relaxed">Data survei dari <b>"{deleteTarget.nama}"</b> akan dipindahkan ke tempat sampah.</p></div>
-        <div className="flex justify-end gap-3"><button onClick={() => setDeleteTarget(null)} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50">Batal</button><button onClick={onConfirm} className="px-5 py-2.5 bg-orange-600 text-white rounded-lg font-semibold hover:bg-orange-700">Pindah ke Sampah</button></div>
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center shrink-0">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="font-bold text-lg text-gray-900">Pindah ke Tempat Sampah?</h3>
+          </div>
+          <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-red-500" disabled={isSubmitting}><X size={20} /></button>
+        </div>
+        
+        <div className="flex items-start gap-3 bg-orange-50 text-orange-700 p-4 rounded-lg mb-6">
+          <p className="text-sm leading-relaxed">Data survei dari <b>"{deleteTarget.nama}"</b> akan dipindahkan ke tempat sampah. Anda masih bisa memulihkannya nanti.</p>
+        </div>
+        
+        <div className="flex justify-end gap-3">
+          <button onClick={() => setDeleteTarget(null)} disabled={isSubmitting} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Batal</button>
+          <button onClick={handleConfirm} disabled={isSubmitting} className="px-5 py-2.5 bg-orange-600 text-white rounded-lg font-semibold hover:bg-orange-700 disabled:opacity-50">
+            {isSubmitting ? "Memproses..." : "Pindah ke Sampah"}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
+// 👇 MODIFIKASI: HANYA FUNGSI INI YANG SAYA UBAH (Tambah Ikon & Loading) 👇
 export function ForceDeleteRespondenModal({ target, setTarget, onConfirm }: any) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   if (!target) return null;
+
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
+    await onConfirm();
+    setIsSubmitting(false);
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-4"><h3 className="font-bold text-lg text-red-600 flex items-center gap-2"><AlertTriangle size={20}/> Hapus Permanen?</h3><button onClick={() => setTarget(null)} className="text-gray-400 hover:text-red-500"><X size={20} /></button></div>
-        <div className="flex items-start gap-3 bg-red-50 text-red-700 p-4 rounded-lg mb-6"><p className="text-sm leading-relaxed">Data survei dari <b>"{target.nama}"</b> akan <b>DIHAPUS PERMANEN</b> dari database dan tidak bisa dikembalikan.</p></div>
-        <div className="flex justify-end gap-3"><button onClick={() => setTarget(null)} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50">Batal</button><button onClick={onConfirm} className="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700">Hapus Permanen</button></div>
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
+              <AlertOctagon size={24} />
+            </div>
+            <h3 className="font-bold text-lg text-red-600">Hapus Permanen?</h3>
+          </div>
+          <button onClick={() => setTarget(null)} className="text-gray-400 hover:text-red-500" disabled={isSubmitting}><X size={20} /></button>
+        </div>
+        
+        <div className="flex items-start gap-3 bg-red-50 text-red-700 p-4 rounded-lg mb-6">
+          <p className="text-sm leading-relaxed">Data survei dari <b>"{target.nama}"</b> akan <b>DIHAPUS PERMANEN</b> dari database dan tidak bisa dikembalikan.</p>
+        </div>
+        
+        <div className="flex justify-end gap-3">
+          <button onClick={() => setTarget(null)} disabled={isSubmitting} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Batal</button>
+          <button onClick={handleConfirm} disabled={isSubmitting} className="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 disabled:opacity-50">
+            {isSubmitting ? "Menghapus..." : "Hapus Permanen"}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-// 👇 ADA PARAMETER isDeleting DI SINI 👇
 export function DeleteEntityModal({ target, setTarget, onConfirm, isDeleting }: any) {
   if (!target) return null;
   return (

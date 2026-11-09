@@ -17,7 +17,7 @@ export default function TombolDownload({ dokumenId, namaFile }: { dokumenId: str
     try {
       const response = await unduhDokumen(dokumenId);
       
-      // SKENARIO 1: Jika backend langsung mengirim file (Blob / Binary)
+      // SKENARIO 1: Jika backend langsung mengirim file (Blob)
       if (response.data instanceof Blob) {
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
@@ -30,21 +30,25 @@ export default function TombolDownload({ dokumenId, namaFile }: { dokumenId: str
         
         toast.success(`Berhasil mengunduh ${namaFile}`, { id: toastId });
       } 
-      // SKENARIO 2: Jika backend ternyata mengirim JSON berisi URL
+      // SKENARIO 2: Jika backend mengirim JSON berisi URL
       else if (response.data && (response.data.url || response.data.link || response.data.file_url)) {
         const fileUrl = response.data.url || response.data.link || response.data.file_url;
         window.open(fileUrl, '_blank');
         toast.success(`Berhasil mengunduh ${namaFile}`, { id: toastId });
       } 
-      // Jika format tidak dikenali
       else {
-        console.error("Format response tidak dikenali oleh Frontend:", response.data);
-        throw new Error('Format response tidak valid');
+        toast.error('Format file tidak dikenali.', { id: toastId });
       }
       
-    } catch (error) {
-      console.error("Error Download Lengkap:", error);
-      toast.error('Gagal mengunduh dokumen', { id: toastId });
+    } catch (error: any) {
+      // KITA HAPUS console.error AGAR TIDAK MUNCUL LAYAR MERAH DI NEXT.JS
+      
+      if (error?.response?.status === 429) {
+        // Pesan khusus jika backend memblokir (Rate Limit)
+        toast.error('Server sibuk. Harap tunggu 1 menit sebelum mengunduh lagi.', { id: toastId, duration: 4000 });
+      } else {
+        toast.error('Gagal mengunduh dokumen. Periksa koneksi Anda.', { id: toastId });
+      }
     } finally {
       setIsLoading(false);
     }

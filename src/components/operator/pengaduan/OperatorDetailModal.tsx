@@ -20,6 +20,9 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReopenMode, setIsReopenMode] = useState(false);
   const [alasanReopen, setAlasanReopen] = useState('');
+  
+  // STATE UNTUK LIGHTBOX PREVIEW GAMBAR
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   useEffect(() => {
     const rawData = localStorage.getItem('sipp_user') || localStorage.getItem('user');
@@ -88,7 +91,6 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
     }
   };
 
-  // FUNGSI MENGHITUNG SISA HARI OTOMATIS
   const getSisaAutoSelesai = () => {
     if (data?.status === 'selesai') return 'Selesai';
     const tanggalPatokan = data?.menunggu_konfirmasi_sejak || data?.diteruskan_pada || data?.created_at;
@@ -131,7 +133,6 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
           </button>
         </div>
 
-        {/* BODY MODAL: Ini yang akan scroll jika isinya terlalu panjang */}
         <div className="p-6 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-6 bg-gray-50/50">
           
           <div className="flex-1 flex flex-col gap-6">
@@ -169,11 +170,20 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               
               {fileUrl ? (
                 <div className="pt-4 border-t border-gray-100">
-                  <p className="text-xs font-semibold text-gray-500 mb-2">Lampiran Pendukung:</p>
+                  <p className="text-xs font-semibold text-gray-500 mb-2">Lampiran Pendukung (Klik untuk memperbesar):</p>
                   {isImage ? (
-                    <div className="border border-gray-200 rounded-lg overflow-hidden max-w-md bg-gray-50">
-                      {/* object-contain agar gambar tidak terlalu tinggi */}
-                      <img src={fileUrl} alt="Lampiran Pengaduan" className="w-full h-auto object-contain max-h-[300px]" />
+                    <div 
+                      onClick={() => setPreviewImage(fileUrl)} 
+                      className="inline-block border border-gray-200 rounded-lg overflow-hidden max-w-lg bg-gray-50 hover:opacity-90 transition-opacity cursor-pointer relative group"
+                    >
+                      <img 
+                        src={fileUrl} 
+                        alt="Lampiran Pengaduan" 
+                        className="w-full h-auto object-contain max-h-[400px]" 
+                      />
+                      <div className="absolute inset-0 bg-black/30 hidden group-hover:flex items-center justify-center">
+                        <span className="text-white font-medium bg-black/50 px-3 py-1.5 rounded-lg text-sm">Perbesar Gambar</span>
+                      </div>
                     </div>
                   ) : (
                     <a href={fileUrl} target="_blank" rel="noreferrer" className="text-sm text-[#0088cc] hover:underline inline-flex items-center gap-2 font-medium bg-blue-50 px-4 py-2 rounded-lg">
@@ -188,13 +198,11 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               )}
             </div>
 
-            {/* KOTAK PERCAKAPAN (SUDAH TERBUKA TANPA SCROLL KECIL) */}
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col">
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col flex-1">
               <div className="flex items-center gap-2 mb-4 text-gray-700 font-semibold text-sm">
                 <MessageSquare size={16} /> PERCAKAPAN ({data?.thread?.length || 0})
               </div>
               
-              {/* HAPUS flex-1 dan overflow-y-auto, biarkan memanjang ke bawah */}
               <div className="space-y-4 mb-4 pr-2">
                 {data?.thread?.map((chat: any, i: number) => {
                   const isOp = chat?.penulis_tipe === 'operator';
@@ -351,6 +359,30 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
           </div>
         </div>
       </div>
+
+      {/* MODAL LIGHTBOX GAMBAR (OPERATOR) */}
+            {/* MODAL LIGHTBOX GAMBAR */}
+      {previewImage && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
+          onClick={() => setPreviewImage(null)} // <-- KETIKA AREA GELAP DIKLIK, TUTUP MODAL
+        >
+          <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
+            <button 
+              onClick={() => setPreviewImage(null)} 
+              className="absolute -top-12 right-0 md:-right-12 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full transition-colors"
+            >
+              <X size={24} />
+            </button>
+            <img 
+              src={previewImage} 
+              alt="Preview Lampiran" 
+              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl cursor-default" 
+              onClick={(e) => e.stopPropagation()} // <-- MENCEGAH GAMBAR TERTUTUP SAAT DIKLIK
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
