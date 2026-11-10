@@ -369,7 +369,7 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
       {previewImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
-          onClick={() => setPreviewImage(null)} // <-- KETIKA AREA GELAP DIKLIK, TUTUP MODAL
+          onClick={() => setPreviewImage(null)} 
         >
           <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
             <button 

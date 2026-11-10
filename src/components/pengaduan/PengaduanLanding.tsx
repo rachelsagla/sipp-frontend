@@ -13,12 +13,8 @@ export default function PengaduanLanding() {
           Sampaikan keluhan, aspirasi, atau permintaan informasi Anda. Kami berkomitmen untuk memberikan pelayanan yang responsif dan transparan.
         </p>
       </div>
-
-      {/* 2. Menu Cards Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        
-        {/* Card 1: Kirim Pengaduan Baru (Biru Cerah seperti Card Survei) */}
-        <div className="bg-blue-600 rounded-2xl p-8 flex flex-col items-start shadow-lg">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div className="bg-blue-600 rounded-2xl p-8 flex flex-col items-start shadow-lg">
           <div className="w-12 h-12 bg-white/20 text-white rounded-xl flex items-center justify-center mb-6">
             <MessageSquarePlus size={24} />
           </div>

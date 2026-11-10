@@ -32,12 +32,30 @@ export default function BerandaPage() {
         const rootData = resBeranda?.data?.data || resBeranda?.data || resBeranda; 
         const surveiData = resSurvei?.data?.data;
 
+        // 👇 PERHITUNGAN PENGADUAN YANG DIPERBAIKI 👇
+        const totalPengaduan = rootData?.statistik?.pengaduan?.total || 0;
+        const baru = rootData?.statistik?.pengaduan?.per_status?.baru?.count || 0;
+        const selesai = rootData?.statistik?.pengaduan?.per_status?.selesai?.count || 0;
+        
+        // Ambil nilai asli dari API (jika suatu saat backend mengirimnya)
+        const diprosesAPI = 
+          (rootData?.statistik?.pengaduan?.per_status?.diproses?.count || 0) + 
+          (rootData?.statistik?.pengaduan?.per_status?.menunggu_konfirmasi?.count || 0) + 
+          (rootData?.statistik?.pengaduan?.per_status?.diteruskan?.count || 0);
+          
+        // Hitung sisa (jika backend tidak mengirim data menunggu/diteruskan)
+        const sisa = totalPengaduan - baru - selesai;
+        
+        // Gunakan angka yang paling besar antara data API atau data sisa
+        const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
+        // 👆 --------------------------------------------------- 👆
+
         const mappedData = {
           pengaduan: { 
-            total: rootData?.statistik?.pengaduan?.total || 0, 
-            baru: rootData?.statistik?.pengaduan?.per_status?.baru?.count || 0, 
-            diproses: rootData?.statistik?.pengaduan?.per_status?.diproses?.count || 0, 
-            selesai: rootData?.statistik?.pengaduan?.per_status?.selesai?.count || 0 
+            total: totalPengaduan, 
+            baru: baru, 
+            diproses: diprosesFinal, // <-- Ini hasil akhirnya (7)
+            selesai: selesai 
           },
           survei: { 
             responden: surveiData?.total_responden || 0, 
@@ -52,7 +70,6 @@ export default function BerandaPage() {
             //hari: 'Senin-Jumat',
           },
           running_text: rootData?.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
-          // 👇 TAMBAHKAN BARIS INI 👇
           running_text_aktif: rootData?.running_text?.aktif ?? true, 
           
           logo_url: rootData?.pengaturan?.logo_url || '',
@@ -86,7 +103,6 @@ export default function BerandaPage() {
       <>
         <TopBar />
         <Header logo="" />
-        {/* 👇 Ubah di sini, tambahkan aktif={true} 👇 */}
         <RunningText text="Memuat beranda..." aktif={true} />
         
         <main className="min-h-screen bg-gray-50 pb-12">
@@ -136,7 +152,6 @@ export default function BerandaPage() {
       <TopBar telepon={data.kontak.telepon} email={data.kontak.email} />
       <Header logo={data.logo_url} />
       
-      {/* 👇 Ubah di sini, kirim props aktif dari data 👇 */}
       <RunningText text={data.running_text} aktif={data.running_text_aktif} />
       
       <main>

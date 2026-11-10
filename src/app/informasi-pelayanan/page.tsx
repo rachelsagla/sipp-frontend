@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getLayananPublik, getKategoriPublik } from '@/lib/api/layananPublik';
-import { Search, FileText, ChevronRight } from 'lucide-react';
+import { Search, FileText, ChevronRight, Clock } from 'lucide-react';
 
 import TopBar from '@/components/layout/TopBar';
 import Header from '@/components/layout/Header';
@@ -20,7 +20,7 @@ export default function InformasiPelayananPublikPage() {
   const [selectedKategori, setSelectedKategori] = useState('');
 
   useEffect(() => {
-    getKategoriPublik().then(setKategori).catch(console.error);
+    getKategoriPublik().then((res) => setKategori(Array.isArray(res) ? res : res?.data || [])).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function InformasiPelayananPublikPage() {
       setLoading(true);
       try {
         const data = await getLayananPublik({ search: debouncedSearch, kategori_id: selectedKategori });
-        if (isMounted) setLayanan(data);
+        if (isMounted) setLayanan(Array.isArray(data) ? data : data?.data || []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -61,28 +61,27 @@ export default function InformasiPelayananPublikPage() {
 
           <div className="flex flex-col md:flex-row gap-4 mb-8">
             <div className="relative flex-1">
-              <Search size={20} className="absolute left-4 top-3 text-gray-400" />
+              <Search size={20} className="absolute left-4 top-3.5 text-gray-400" />
               <input 
                 type="text" 
                 placeholder="Cari layanan berdasarkan judul atau deskripsi..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 shadow-sm"
+                className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 shadow-sm outline-none"
               />
             </div>
             <select 
               value={selectedKategori}
               onChange={(e) => setSelectedKategori(e.target.value)}
-              className="px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+              className="px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
             >
               <option value="">Semua Kategori</option>
-              {kategori.map((k) => (
-                <option key={k.id} value={k.id}>{k.nama_kategori}</option>
+              {kategori?.map((k: any) => (
+                <option key={k?.id} value={k?.id}>{k?.nama_kategori}</option>
               ))}
             </select>
           </div>
 
-          {/* SKELETON LOADING */}
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2, 3, 4].map((i) => (
@@ -100,27 +99,38 @@ export default function InformasiPelayananPublikPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {layanan.map((item) => (
                 <Link 
-                  href={`/informasi-pelayanan/${item.id}`} 
-                  key={item.id}
-                  className="bg-white p-6 rounded-  xl shadow-sm border border-gray-100 hover:shadow-md transition group flex items-start gap-4"
+                  href={`/informasi-pelayanan/${item?.id}`} 
+                  key={item?.id}
+                  // 👇 PERBAIKAN LAYOUT: items-center, overflow-hidden, dan min-w-0 👇
+                  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition group flex items-center gap-4 overflow-hidden"
                 >
                   <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FileText size={24} />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition">{item.judul}</h3>
-                    <p className="text-sm text-gray-600 mt-1 line-clamp break-all">{item.deskripsi}</p>
-                    <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
-                      <span className="flex items-center gap-1">⏱️ {item.estimasi_waktu}</span>
+                  
+                  {/* 👇 min-w-0 mencegah teks panjang merusak layout 👇 */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition truncate">
+                      {item?.judul}
+                    </h3>
+                    {/* 👇 break-words & line-clamp-2 membuat teks "ttttt" turun ke bawah dengan rapi 👇 */}
+                    <p className="text-sm text-gray-600 mt-1 line-clamp-2 break-words">
+                      {item?.deskripsi}
+                    </p>
+                    <div className="mt-3 flex items-center gap-4 text-xs text-gray-500 font-medium">
+                      <span className="flex items-center gap-1">
+                        <Clock size={14} /> {item?.estimasi_waktu || '-'}
+                      </span>
                     </div>
                   </div>
-                  <ChevronRight className="text-gray-300 group-hover:text-blue-600 transition mt-3" />
+                  
+                  <ChevronRight className="text-gray-300 group-hover:text-blue-600 transition shrink-0" size={20} />
                 </Link>
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-white rounded-xl border">
-              <p className="text-gray-500">Tidak ada layanan yang cocok dengan pencarian Anda.</p>
+            <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+              <p className="text-gray-500 font-medium">Tidak ada layanan yang cocok dengan pencarian Anda.</p>
             </div>
           )}
         </div>

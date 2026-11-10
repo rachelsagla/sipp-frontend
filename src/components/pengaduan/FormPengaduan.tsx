@@ -23,7 +23,6 @@ export default function FormPengaduan() {
   const [isCopied, setIsCopied] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
-  // 🔥 KUNCI PERBAIKAN: Paksa state kembali kosong saat halaman dirender ulang
   useEffect(() => {
     setIsSuccessModalOpen(false);
     setKodeTiket('');
@@ -102,10 +101,9 @@ export default function FormPengaduan() {
     document.body.removeChild(element);
   };
 
-  // 🔥 KUNCI PERBAIKAN 2: Gunakan window.location.href agar cache Next.js hancur total
   const handleNavigasi = (path: string) => {
     setIsSuccessModalOpen(false);
-    window.location.href = path; // Memaksa browser reload, bukan pakai router.push
+    window.location.href = path;
   };
 
   return (
