@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import {
   Home, FileText, Globe, MessageSquare, BarChart3, 
-  ClipboardList, Users, Settings, LogOut, Bell,
+  ClipboardList, Users, Settings, LogOut, Loader2
 } from 'lucide-react';
 
 const menuItems = [
@@ -26,6 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const [mounted, setMounted] = useState(false);
   const { user, isLoading, logout, fetchUser } = useAuthStore();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -43,19 +44,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [mounted, isLoading, user, pathname, router]);
 
-  const handleLogout = () => {
-    logout();
-    router.push('/admin/login');
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout(); 
+      router.push('/admin/login');
+    } catch (error) {
+      console.error("Gagal logout:", error);
+      router.push('/admin/login');
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
-  // JIKA DI HALAMAN LOGIN, LANGSUNG TAMPILKAN FORM (Tanpa loading)
-  if (pathname === '/admin/login') {
+ if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  // 👇 PERBAIKAN DI SINI: Ganti `return null` jadi Tampilan Loading 👇
-  // Ini mencegah Next.js "membuang" halaman dan menyebabkan loading 30 detik
-  if (!mounted || isLoading || !user) {
+ if (!mounted || isLoading || !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
         <div className="w-10 h-10 border-4 border-[#005b9f] border-t-transparent rounded-full animate-spin mb-4"></div>
@@ -63,8 +69,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
     );
   }
-  // 👆 SAMPAI SINI 👆
-
+  
   const visibleMenu = menuItems.filter((item) => item.roles.includes(user.role));
   const currentMenu = menuItems.find((item) => pathname.startsWith(item.href));
 
@@ -75,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <img src="/logo-placeholder.svg" alt="Logo" className="w-8 h-8" />
           <div>
             <p className="font-bold text-gray-900 text-sm leading-tight">SIPP BKPSDM</p>
-            <p className="text-[10px] text-gray-500">Admin</p>
+            <p className="text-[10px] text-gray-500 capitalize">{user.role}</p>
           </div>
         </div>
 
@@ -102,7 +107,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         <div className="p-4 border-t border-gray-100">
-          <div className="flex items-center gap-3 mb-4">
+          
+          <Link 
+            href="/admin/profile"
+            className="flex items-center gap-3 mb-4 hover:opacity-80 transition-opacity cursor-pointer"
+            title="Buka Profil Saya"
+          >
             <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs">
               {user.name.charAt(0)}
             </div>
@@ -110,9 +120,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <p className="text-xs font-semibold text-gray-900 truncate">{user.name}</p>
               <p className="text-[10px] text-gray-500 truncate">{user.email}</p>
             </div>
-          </div>
-          <button onClick={handleLogout} className="flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 transition">
-            <LogOut size={16} /> Keluar
+          </Link>
+          
+          <button 
+            onClick={handleLogout} 
+            disabled={isLoggingOut}
+            className="flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 transition disabled:opacity-50"
+          >
+            {isLoggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
+            {isLoggingOut ? 'Memproses...' : 'Keluar'}
           </button>
         </div>
       </aside>
@@ -128,12 +144,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-6">
-            <button className="relative text-gray-400 hover:text-gray-600">
-              <Bell size={20} />
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full">1</span>
-            </button>
 
-            <div className="flex items-center gap-3 border-l border-gray-200 pl-6">
+            <Link 
+              href="/admin/profile"
+              className="flex items-center gap-3 border-l border-gray-200 pl-6 hover:opacity-80 transition-opacity cursor-pointer"
+              title="Buka Profil Saya"
+            >
               <div className="text-right hidden sm:block">
                 <p className="text-sm font-bold text-gray-900 leading-tight">{user.name}</p>
                 <p className="text-xs text-gray-500">{user.email}</p>
@@ -144,7 +160,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 rounded-md capitalize">
                 {user.role}
               </span>
-            </div>
+            </Link>
+
           </div>
         </header>
 

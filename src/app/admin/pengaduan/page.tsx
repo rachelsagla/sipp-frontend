@@ -1,5 +1,4 @@
 import AdminPengaduanMain from '@/components/admin/pengaduan/AdminPengaduanMain';
-import PengaduanBaruPopup from '@/components/pengaduan/PengaduanBaruPopup';
 
 //export const dynamic = 'force-dynamic'; 
 

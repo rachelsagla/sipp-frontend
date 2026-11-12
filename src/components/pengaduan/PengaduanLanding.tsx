@@ -13,8 +13,10 @@ export default function PengaduanLanding() {
           Sampaikan keluhan, aspirasi, atau permintaan informasi Anda. Kami berkomitmen untuk memberikan pelayanan yang responsif dan transparan.
         </p>
       </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                <div className="bg-blue-600 rounded-2xl p-8 flex flex-col items-start shadow-lg">
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        {/* Card 1: Kirim Pengaduan Baru */}
+        <div className="bg-blue-600 rounded-2xl p-8 flex flex-col items-start shadow-lg">
           <div className="w-12 h-12 bg-white/20 text-white rounded-xl flex items-center justify-center mb-6">
             <MessageSquarePlus size={24} />
           </div>
@@ -45,7 +47,7 @@ export default function PengaduanLanding() {
             Masukkan kode tiket Anda untuk melihat status, balasan, dan berinteraksi lebih lanjut dengan tim kami.
           </p>
           <Link
-            href="/pengaduan/cek"
+            href="/pengaduan/cek" // INI SUDAH BENAR 100%
             className="mt-auto inline-flex items-center justify-center px-6 py-2.5 text-sm font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors"
           >
             Cek Status
@@ -54,7 +56,7 @@ export default function PengaduanLanding() {
         </div>
       </div>
 
-      {/* 3. Warning Banner Section */}
+      {/* 3. Warning Banner Section (Di-comment sesuai kodemu) */}
       {/* <div className="mt-12 max-w-4xl mx-auto bg-blue-50 border border-blue-100 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <ShieldCheck className="text-blue-600 shrink-0" size={28} />
         <div>

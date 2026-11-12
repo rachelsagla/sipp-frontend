@@ -8,22 +8,28 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  withCredentials: true, // Wajib untuk CSRF
+  withCredentials: true,
 });
 
 api.interceptors.request.use(async (config) => {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('sipp_token');
+    
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Ambil XSRF-TOKEN untuk request POST/PUT/DELETE
-    if (config.method !== 'get') {
-      await axios.get('http://localhost:8000/sanctum/csrf-cookie', { withCredentials: true });
-      const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
-      if (match) {
-        config.headers['X-XSRF-TOKEN'] = decodeURIComponent(match[2]);
+    // Ambil CSRF hanya untuk request ubah data (POST/PUT/DELETE)
+    if (config.method?.toLowerCase() !== 'get') {
+      try {
+        const baseUrl = API_URL.replace('/api', ''); // Hapus /api agar dinamis
+        await axios.get(`${baseUrl}/sanctum/csrf-cookie`, { withCredentials: true });
+        const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
+        if (match) {
+          config.headers['X-XSRF-TOKEN'] = decodeURIComponent(match[2]);
+        }
+      } catch (error) {
+        console.error("Gagal CSRF:", error);
       }
     }
   }
@@ -35,8 +41,9 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401 && typeof window !== 'undefined') {
       localStorage.removeItem('sipp_token');
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.href = '/admin/login';
+      localStorage.removeItem('sipp_user');
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/admin/login?expired=1';
       }
     }
     if (err.response?.status === 403) {

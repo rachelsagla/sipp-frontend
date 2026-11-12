@@ -36,3 +36,26 @@ export async function restoreLayanan(id: string) {
   const res = await api.post(`/admin/layanan/${id}/restore`);
   return res.data;
 }
+//  Kategori Layanan
+export async function createKategori(data: { nama_kategori: string; urutan: number }) {
+  const res = await api.post('/admin/kategori-layanan', data);
+  return res.data;
+}
+
+// 4. Update Kategori Layanan
+export async function updateKategori(id: string, data: { nama_kategori: string; urutan: number }) {
+  const res = await api.put(`/admin/kategori-layanan/${id}`, data);
+  return res.data;
+}
+
+// 5. Hapus Kategori Layanan (Soft Delete)
+export async function deleteKategori(id: string) {
+  const res = await api.delete(`/admin/kategori-layanan/${id}`);
+  return res.data;
+}
+
+// 6. Force Delete Layanan (Hapus Permanen)
+export async function forceDeleteLayanan(id: string) {
+  const res = await api.delete(`/admin/layanan/${id}/force-delete`);
+  return res.data;
+}

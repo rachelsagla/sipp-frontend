@@ -17,8 +17,35 @@ export async function loginApi(email: string, password: string) {
   return response.data.data as LoginResponse;
 }
 
-// Tambahan: Fungsi untuk mengambil data user terbaru
-export async function getMeApi() {
+// me 
+export async function getProfile() {
   const response = await api.get('/auth/me');
-  return response.data.data as User;
+  // Mengembalikan object user langsung (sesuai response "data": { ... })
+  return response.data.data as User; 
+}
+
+// profile 
+export async function updateProfile(data: { name: string; email: string }) {
+  const response = await api.put('/auth/profile', data);
+  return response.data;
+}
+
+// forgot-password 
+export async function forgotPassword(email: string) {
+  const response = await api.post('/auth/forgot-password', { 
+    email: email.toLowerCase().trim() 
+  });
+  return response.data;
+}
+
+// reset-password 
+export async function resetPassword(data: any) {
+  const response = await api.post('/auth/reset-password', data);
+  return response.data;
+}
+
+// Fungsi Ganti Password
+export async function changePassword(data: any) {
+  const response = await api.put('/auth/change-password', data);
+  return response.data;
 }

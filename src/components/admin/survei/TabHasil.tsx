@@ -6,7 +6,7 @@ import api from "@/lib/axios";
 import toast from "react-hot-toast";
 import { getTrashedResponden, restoreResponden, forceDeleteResponden } from "@/lib/api/survey";
 
-const COLORS = ["#1e3a8a", "#3b82f6", "#93c5fd"];
+const COLORS = ["#1e3a8a", "#3b82f6", "#93c5fd", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
 export default function TabHasil({ 
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode, 
@@ -14,11 +14,8 @@ export default function TabHasil({
   onSoftDeleteClick, showTrash, setShowTrash, fetchDataParent 
 }: any) {
   
-  // STATE TAMBAHAN UNTUK FITUR DINAMIS
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
   const [isForceDeleting, setIsForceDeleting] = useState(false);
-
-  // STATE ASLI KAMU
   const [trashedData, setTrashedData] = useState<any[]>([]);
   const [isFetchingTrash, setIsFetchingTrash] = useState(false);
   const [localForceDelete, setLocalForceDelete] = useState<{ id: string, nama: string } | null>(null);
@@ -124,12 +121,29 @@ export default function TabHasil({
         <h4 className="text-sm font-semibold text-gray-700 mb-4">{title}</h4>
         <div className="relative w-40 h-40">
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart><Pie data={data.filter(d=>d.value > 0)} innerRadius={55} outerRadius={75} dataKey="value" stroke="none">{data.filter(d=>d.value > 0).map((e, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip /></PieChart>
+            <PieChart>
+              <Pie data={data.filter(d=>d.value > 0)} innerRadius={55} outerRadius={75} dataKey="value" stroke="none">
+                {data.filter(d=>d.value > 0).map((e, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+              </Pie>
+              <Tooltip />
+            </PieChart>
           </ResponsiveContainer>
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-2xl font-bold text-gray-900">{total}</span><span className="text-[10px] text-gray-500 uppercase">Total</span></div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span className="text-2xl font-bold text-gray-900">{total}</span>
+            <span className="text-[10px] text-gray-500 uppercase">Total</span>
+          </div>
         </div>
-        <div className="mt-4 text-xs space-y-1 w-full max-w-[150px]">
-          {data.map((d, i) => (<div key={i} className="flex justify-between w-full"><div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full" style={{ background: d.value > 0 ? COLORS[i % COLORS.length] : '#e5e7eb' }}></div><span className="text-gray-600">{d.name}</span></div><span className="font-semibold text-gray-800">{d.value}</span></div>))}
+        
+        <div className="mt-5 text-xs w-full max-w-[220px] space-y-2">
+          {data.map((d, i) => (
+            <div key={i} className="flex items-center justify-between w-full gap-3">
+              <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.value > 0 ? COLORS[i % COLORS.length] : '#e5e7eb' }}></div>
+                <span className="text-gray-600 truncate">{d.name}</span>
+              </div>
+              <span className="font-semibold text-gray-800 tabular-nums text-right">{d.value}</span>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -201,11 +215,7 @@ export default function TabHasil({
                   return (
                     <tr key={i} className="border-b border-gray-100">
                       <td className="p-3 font-medium">{row.name}</td>
-                      
-                      {/* Angka 0 tetap muncul */}
                       <td className="p-3 font-bold">{row.Skor}</td>
-                      
-                      {/* Mutu: Jika 0, tampilkan bulatan abu-abu dengan strip (-) */}
                       <td className="p-3">
                         {hasData ? (
                           <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
@@ -228,9 +238,39 @@ export default function TabHasil({
             <h3 className="font-bold text-gray-800 text-lg mb-6">Demografi Responden</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {(() => {
-                let L=0, P=0, u30=0, u39=0, u40=0, s1=0, sma=0, lainnya=0;
-                (dataResponden || []).forEach((r: any) => { if (r.jenis_kelamin === 'L') L++; else if (r.jenis_kelamin === 'P') P++; const umur = parseInt(r.umur); if (umur < 30) u30++; else if (umur >= 30 && umur <= 39) u39++; else u40++; if (r.pendidikan === 'S1') s1++; else if (r.pendidikan === 'SMA/SMK') sma++; else lainnya++; });
-                return (<>{renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}{renderDonut([{ name: "<30", value: u30 }, { name: "30-39", value: u39 }, { name: "40-49", value: u40 }], "Kelompok Umur")}{renderDonut([{ name: "S1", value: s1 }, { name: "SMA/SMK", value: sma }, { name: "Lainnya", value: lainnya }], "Pendidikan")}</>)
+                let L=0, P=0;
+                let u2035=0, u3650=0, u5165=0;
+                let sd=0, smp=0, sma=0, d3=0, s1=0, s2=0, s3=0;
+
+                (dataResponden || []).forEach((r: any) => { 
+                  // Hitung JK
+                  if (r.jenis_kelamin === 'L') L++; 
+                  else if (r.jenis_kelamin === 'P') P++; 
+                  
+                  // Hitung Umur (Sesuai PDF)
+                  const umur = parseInt(r.umur); 
+                  if (umur >= 20 && umur <= 35) u2035++; 
+                  else if (umur >= 36 && umur <= 50) u3650++; 
+                  else if (umur >= 51 && umur <= 65) u5165++; 
+
+                  // Hitung Pendidikan (Sesuai PDF)
+                  const pend = r.pendidikan || r.pendidikan_terakhir;
+                  if (pend === 'SD') sd++;
+                  else if (pend === 'SMP') smp++;
+                  else if (pend === 'SMA/SMK' || pend === 'SMA') sma++;
+                  else if (pend === 'D3' || pend === 'DIII') d3++;
+                  else if (pend === 'S1') s1++;
+                  else if (pend === 'S2') s2++;
+                  else if (pend === 'S3') s3++;
+                });
+
+                return (
+                  <>
+                    {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
+                    {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
+                    {renderDonut([{ name: "SD", value: sd }, { name: "SMP", value: smp }, { name: "SMA", value: sma }, { name: "DIII", value: d3 }, { name: "S1", value: s1 }, { name: "S2", value: s2 }, { name: "S3", value: s3 }], "Pendidikan")}
+                  </>
+                )
               })()}
             </div>
           </div>
@@ -315,8 +355,7 @@ export default function TabHasil({
                     ) : (
                       <>
                         <button onClick={() => handleRestore(r.id)} className="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
-                        {/* 👇 INI DIA IKON TONG SAMPAH UNTUK HAPUS PERMANEN 👇 */}
-                        <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><Trash2 size={16} /></button>
+                      <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><Trash2 size={16} /></button>
                       </>
                     )}
                   </td>
@@ -327,8 +366,7 @@ export default function TabHasil({
         </table>
       </div>
 
-      {/* 👇 MODAL HAPUS PERMANEN DENGAN IKON TONG SAMPAH 👇 */}
-      {localForceDelete && (
+   {localForceDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
@@ -353,4 +391,4 @@ export default function TabHasil({
       )}
     </div>
   );
-} 
+}

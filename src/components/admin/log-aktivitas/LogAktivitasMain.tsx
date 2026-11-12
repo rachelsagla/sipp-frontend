@@ -1,57 +1,89 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Activity, Users, Archive, ShieldAlert, AlertCircle } from 'lucide-react';
+import { Activity, Users, Archive, ShieldAlert } from 'lucide-react';
 import LogTable from './LogTable';
 import MetaLogTable from './MetaLogTable';
+import { getLogAktivitas, getArsipLog } from '@/lib/api/log-aktivitas';
+import { useAuthStore } from '@/store/authStore';
 
 export default function LogAktivitasMain() {
   const [activeTab, setActiveTab] = useState<'aktif' | 'arsip' | 'meta'>('aktif');
-  const [isSuperadmin, setIsSuperadmin] = useState(false);
+  const { user } = useAuthStore();
+  
+  const isSuperadmin = user?.role === 'superadmin';
+
+  // State untuk menyimpan angka statistik
+  const [stats, setStats] = useState({
+    logAktif: 0,
+    hariIni: 0,
+    adminTerlibat: 0,
+    arsipTerhapus: 0,
+  });
 
   useEffect(() => {
-    const u = localStorage.getItem('sipp_user');
-    if (u) {
-      const parsedUser = JSON.parse(u);
-      if (parsedUser.role === 'superadmin') setIsSuperadmin(true);
-    }
+    const fetchStats = async () => {
+      try {
+        // Ambil total data dari meta pagination
+        const resAktif = await getLogAktivitas({ per_page: 1 });
+        const resArsip = await getArsipLog({ per_page: 1 }).catch(() => null);
+
+        // Ambil 100 data terakhir untuk dihitung manual (Hari Ini & Admin Terlibat)
+        const resRecent = await getLogAktivitas({ per_page: 100 });
+        const recentLogs = resRecent?.data || [];
+
+        // Hitung "Hari Ini" (zona waktu WITA)
+        const today = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar' });
+        const logsToday = recentLogs.filter((log: any) => {
+          if (!log.created_at) return false;
+          const logDate = new Date(log.created_at).toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar' });
+          return logDate === today;
+        });
+
+        // Hitung Admin unik
+        const uniqueAdmins = new Set(recentLogs.map((log: any) => log.admin_id || log.admin_name).filter(Boolean));
+
+        setStats({
+          logAktif: resAktif?.meta?.total || recentLogs.length || 0,
+          hariIni: logsToday.length,
+          adminTerlibat: uniqueAdmins.size,
+          arsipTerhapus: resArsip?.meta?.total || 0,
+        });
+      } catch (error) {
+        console.error("Gagal memuat statistik", error);
+      }
+    };
+
+    fetchStats();
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-4">
       {/* Header & Subtitle */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Log Aktivitas Admin</h1>
-        <p className="text-sm text-gray-500 mt-1">Jejak audit lengkap — Super Admin dapat hapus & restore</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Log Aktivitas {isSuperadmin ? 'Superadmin' : 'Admin'}
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">Jejak audit lengkap aktivitas admin di sistem SIPP BKPSDM.</p>
       </div>
 
-      {/* Banner Kuning (Hanya untuk Admin) */}
-      {!isSuperadmin && (
-        <div className="bg-[#fff9e6] border border-[#ffe58f] rounded-lg p-4 flex items-start sm:items-center gap-3">
-          <AlertCircle className="text-[#faad14] shrink-0" size={20} />
-          <p className="text-sm text-gray-800">
-            Anda login sebagai <strong>Admin</strong>. Anda dapat melihat & export log, tapi tidak dapat menghapusnya. Hanya <strong>Super Admin</strong> yang memiliki akses hapus.
-          </p>
-        </div>
-      )}
-
-      {/* Stats Cards */}
+      {/* Stats Cards (Sekarang Angkanya Dinamis) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-gray-200 flex items-center gap-4 shadow-sm">
           <div className="p-3 bg-blue-50 text-blue-600 rounded-lg"><Activity size={24}/></div>
-          <div><p className="text-xs text-gray-500">Log Aktif</p><p className="text-xl font-bold">13</p></div>
+          <div><p className="text-xs text-gray-500">Log Aktif</p><p className="text-xl font-bold">{stats.logAktif}</p></div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-gray-200 flex items-center gap-4 shadow-sm">
           <div className="p-3 bg-green-50 text-green-600 rounded-lg"><Activity size={24}/></div>
-          <div><p className="text-xs text-gray-500">Hari Ini</p><p className="text-xl font-bold">0</p></div>
+          <div><p className="text-xs text-gray-500">Hari Ini</p><p className="text-xl font-bold">{stats.hariIni}</p></div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-gray-200 flex items-center gap-4 shadow-sm">
           <div className="p-3 bg-purple-50 text-purple-600 rounded-lg"><Users size={24}/></div>
-          <div><p className="text-xs text-gray-500">Admin Terlibat</p><p className="text-xl font-bold">3</p></div>
+          <div><p className="text-xs text-gray-500">Admin Terlibat</p><p className="text-xl font-bold">{stats.adminTerlibat}</p></div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-gray-200 flex items-center gap-4 shadow-sm">
           <div className="p-3 bg-gray-50 text-gray-600 rounded-lg"><Archive size={24}/></div>
-          <div><p className="text-xs text-gray-500">Arsip Terhapus</p><p className="text-xl font-bold">0</p></div>
+          <div><p className="text-xs text-gray-500">Arsip Terhapus</p><p className="text-xl font-bold">{stats.arsipTerhapus}</p></div>
         </div>
       </div>
 
@@ -72,7 +104,7 @@ export default function LogAktivitasMain() {
         )}
       </div>
 
-      <div className="mt-4">
+      <div>
         {activeTab === 'aktif' && <LogTable type="aktif" isSuperadmin={isSuperadmin} />}
         {activeTab === 'arsip' && isSuperadmin && <LogTable type="arsip" isSuperadmin={isSuperadmin} />}
         {activeTab === 'meta' && isSuperadmin && <MetaLogTable />}

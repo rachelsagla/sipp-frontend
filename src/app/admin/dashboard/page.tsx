@@ -105,11 +105,21 @@ export default function DashboardPage() {
     { name: 'IPAK', value: Number(data.survei?.indeks?.ipak) || 0, color: '#93c5fd' },
   ];
 
+  // 👇 PERBAIKAN 1: MERETAS/MENJUMLAHKAN STATUS YANG HILANG AGAR TOTALNYA PAS 👇
+  const totalPengaduan = data.pengaduan?.total || 0;
+  const baru = data.pengaduan?.per_status?.baru || 0;
+  const selesai = data.pengaduan?.per_status?.selesai || 0;
+  const diprosesAPI = data.pengaduan?.per_status?.diproses || 0;
+  
+  const sisa = totalPengaduan - baru - selesai;
+  const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
+
   const pengaduanStatusData = [
-    { name: 'Baru', value: data.pengaduan?.per_status?.baru || 0, color: '#93c5fd' },
-    { name: 'Diproses', value: data.pengaduan?.per_status?.diproses || 0, color: '#3b82f6' },
-    { name: 'Selesai', value: data.pengaduan?.per_status?.selesai || 0, color: '#1e40af' },
+    { name: 'Baru', value: baru, color: '#93c5fd' },
+    { name: 'Diproses', value: diprosesFinal, color: '#3b82f6' },
+    { name: 'Selesai', value: selesai, color: '#1e40af' },
   ];
+  // 👆 ---------------------------------------------------------------------- 👆
 
   const tingkatKepuasanData = [
     { name: 'Puas', value: data.pengaduan?.kepuasan?.puas || 0, color: '#10b981' },
@@ -169,7 +179,18 @@ export default function DashboardPage() {
             {ikmData.map((item, index) => (
               <div key={index} className="text-center">
                 <p className="text-xl font-bold text-gray-900">{item.value.toFixed(2)}</p>
-                <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">Mutu A</span>
+                
+                {/* 👇 PERBAIKAN 2: JIKA SKOR 0, MUTU JADI STRIP (-) 👇 */}
+                {item.value > 0 ? (
+                  <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                    Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
+                  </span>
+                ) : (
+                  <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                    -
+                  </span>
+                )}
+                {/* 👆 --------------------------------------------------- 👆 */}
               </div>
             ))}
           </div>
@@ -301,7 +322,7 @@ export default function DashboardPage() {
             {data.pengaduan_terbaru?.length > 0 ? (
               data.pengaduan_terbaru.map((item: any, idx: number) => (
                 <div key={idx} className="py-3 flex justify-between items-start gap-4">
-                  {/* 👇 TAMBAHKAN 'flex-1 min-w-0' DI SINI 👇 */}
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
@@ -310,7 +331,6 @@ export default function DashboardPage() {
                         item.status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
                       }`}>{item.status}</span>
                     </div>
-                    {/* 👇 TAMBAHKAN 'break-all' DI SINI 👇 */}
                     <p className="text-sm text-gray-800 line-clamp-1 break-all">{item.isi_pengaduan || item.text}</p>
                   </div>
                   <span className="text-xs text-gray-400 whitespace-nowrap shrink-0">{formatDate(item.created_at)}</span>
@@ -338,7 +358,6 @@ export default function DashboardPage() {
                   <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1 shrink-0">
                      <Activity size={14} />
                   </div>
-                  {/* 👇 TAMBAHKAN 'flex-1 min-w-0' DI SINI JUGA 👇 */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900">{item.admin_name || item.admin || 'Admin'}</p>
                     <p className="text-xs text-gray-600 break-words">{item.description || item.action || item.aksi}</p>
@@ -379,4 +398,4 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-} 
+}

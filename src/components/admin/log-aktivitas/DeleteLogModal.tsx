@@ -17,7 +17,7 @@ export default function DeleteLogModal({ isOpen, onClose, logId, onSuccess }: an
     setIsLoading(true);
     try {
       await deleteLog(logId, reason);
-      toast.success('Log berhasil dihapus (Soft Delete)');
+      toast.success('Log berhasil dihapus ke Arsip');
       setReason('');
       onSuccess();
       onClose();
@@ -55,7 +55,7 @@ export default function DeleteLogModal({ isOpen, onClose, logId, onSuccess }: an
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Batal</button>
             <button type="submit" disabled={isLoading} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50">
-              {isLoading ? 'Memproses...' : 'Hapus Log'}
+              {isLoading ? 'Memproses...' : 'Hapus ke Arsip'}
             </button>
           </div>
         </form>

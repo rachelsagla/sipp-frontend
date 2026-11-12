@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import TopBar from '@/components/layout/TopBar';
 import Header from '@/components/layout/Header';
 import RunningText from '@/components/layout/RunningText';
@@ -19,95 +19,97 @@ import api from '@/lib/axios';
 import Skeleton from '@/components/ui/Skeleton';
 
 export default function BerandaPage() {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [dataBeranda, setDataBeranda] = useState<any>(null);
+  const [dataSurvei, setDataSurvei] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // 1. API BERANDA (Kunci utama penentu loading)
   useEffect(() => {
-    Promise.all([
-      getBerandaPublic(),
-      api.get('/public/survei/hasil-publik').catch(() => ({ data: null }))
-    ])
-      .then(([resBeranda, resSurvei]) => {
-        // Antisipasi struktur response Axios vs Fetch biasa
-        const rootData = resBeranda?.data?.data || resBeranda?.data || resBeranda; 
-        const surveiData = resSurvei?.data?.data;
-
-        // 👇 PERHITUNGAN PENGADUAN YANG DIPERBAIKI 👇
-        const totalPengaduan = rootData?.statistik?.pengaduan?.total || 0;
-        const baru = rootData?.statistik?.pengaduan?.per_status?.baru?.count || 0;
-        const selesai = rootData?.statistik?.pengaduan?.per_status?.selesai?.count || 0;
-        
-        // Ambil nilai asli dari API (jika suatu saat backend mengirimnya)
-        const diprosesAPI = 
-          (rootData?.statistik?.pengaduan?.per_status?.diproses?.count || 0) + 
-          (rootData?.statistik?.pengaduan?.per_status?.menunggu_konfirmasi?.count || 0) + 
-          (rootData?.statistik?.pengaduan?.per_status?.diteruskan?.count || 0);
-          
-        // Hitung sisa (jika backend tidak mengirim data menunggu/diteruskan)
-        const sisa = totalPengaduan - baru - selesai;
-        
-        // Gunakan angka yang paling besar antara data API atau data sisa
-        const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
-        // 👆 --------------------------------------------------- 👆
-
-        const mappedData = {
-          pengaduan: { 
-            total: totalPengaduan, 
-            baru: baru, 
-            diproses: diprosesFinal, // <-- Ini hasil akhirnya (7)
-            selesai: selesai 
-          },
-          survei: { 
-            responden: surveiData?.total_responden || 0, 
-            periode: surveiData?.periode?.nama || 'Belum Ada Periode' 
-          },
-          pegawai: { jumlah: rootData?.pengaturan?.beranda?.jumlah_pegawai || 0 },
-          kontak: {
-            telepon: rootData?.pengaturan?.kontak?.telepon || '(0362) 1234567',
-            email: rootData?.pengaturan?.kontak?.email || 'bkpsdm@example.com',
-            alamat: rootData?.pengaturan?.kontak?.alamat || 'Baktiseraga, Buleleng',
-            jam_layanan: rootData?.pengaturan?.kontak?.jam || '08.00-15.30',
-            //hari: 'Senin-Jumat',
-          },
-          running_text: rootData?.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
-          running_text_aktif: rootData?.running_text?.aktif ?? true, 
-          
-          logo_url: rootData?.pengaturan?.logo_url || '',
-          kartu_pengaduan: resBeranda?.pengaturan?.beranda?.kartu_pengaduan ?? true,
-          kartu_survei: resBeranda?.pengaturan?.beranda?.kartu_survei ?? true,
-          kartu_pegawai: resBeranda?.pengaturan?.beranda?.kartu_pegawai ?? true,
-          kartu_kontak: resBeranda?.pengaturan?.beranda?.kartu_kontak ?? true,
-          
-          ikm: { 
-            nilai: surveiData?.ikm?.avg_skala_100 || 0, 
-            mutu: surveiData?.ikm?.mutu?.huruf || '-' 
-          },
-          ipkp: { 
-            nilai: surveiData?.ipkp?.avg_skala_100 || 0, 
-            mutu: surveiData?.ipkp?.mutu?.huruf || '-' 
-          },
-          ipak: { 
-            nilai: surveiData?.ipak?.avg_skala_100 || 0, 
-            mutu: surveiData?.ipak?.mutu?.huruf || '-' 
-          },
-        };
-        setData(mappedData);
-      })
-      .catch((err) => console.error("Gagal load data:", err))
-      .finally(() => setLoading(false));
+    let isMounted = true;
+    const fetchBeranda = async () => {
+      try {
+        const res = await getBerandaPublic();
+        const rootData = res?.data?.data || res?.data || res;
+        if (isMounted) setDataBeranda(rootData);
+      } catch (error) {
+        console.error('Gagal load data beranda:', error);
+      } finally {
+        // Mematikan loading HANYA SETELAH API beranda selesai/gagal
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    fetchBeranda();
+    return () => { isMounted = false; };
   }, []);
 
-  // TAMPILAN SKELETON
-  if (loading) {
+  // 2. API SURVEI (Berjalan di belakang layar)
+  useEffect(() => {
+    let isMounted = true;
+    const fetchSurvei = async () => {
+      try {
+        const res = await api.get('/public/survei/hasil-publik');
+        if (isMounted) setDataSurvei(res?.data?.data || null);
+      } catch (error) {
+        console.error('Gagal load data survei:', error);
+      }
+      // setIsLoading TIDAK DIPAKAI DI SINI AGAR TIDAK BENTROK
+    };
+    fetchSurvei();
+    return () => { isMounted = false; };
+  }, []);
+
+  // 3. MAPPING DATA
+  const data: any = useMemo(() => {
+    if (!dataBeranda) return null;
+
+    const totalPengaduan = dataBeranda?.statistik?.pengaduan?.total || 0;
+    const baru = dataBeranda?.statistik?.pengaduan?.per_status?.baru?.count || 0;
+    const selesai = dataBeranda?.statistik?.pengaduan?.per_status?.selesai?.count || 0;
+    
+    const diprosesAPI = 
+      (dataBeranda?.statistik?.pengaduan?.per_status?.diproses?.count || 0) + 
+      (dataBeranda?.statistik?.pengaduan?.per_status?.menunggu_konfirmasi?.count || 0) + 
+      (dataBeranda?.statistik?.pengaduan?.per_status?.diteruskan?.count || 0);
+
+    const sisa = totalPengaduan - baru - selesai;
+    const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
+
+    return {
+      pengaduan: { total: totalPengaduan, baru, diproses: diprosesFinal, selesai },
+      survei: { 
+        responden: dataSurvei?.total_responden || 0, 
+        periode: dataSurvei?.periode?.nama || 'Belum Ada Periode' 
+      },
+      pegawai: { jumlah: dataBeranda?.pengaturan?.beranda?.jumlah_pegawai || 0 },
+      kontak: {
+        telepon: dataBeranda?.pengaturan?.kontak?.telepon || '',
+        email: dataBeranda?.pengaturan?.kontak?.email || '',
+        alamat: dataBeranda?.pengaturan?.kontak?.alamat || '',
+        jam_layanan: dataBeranda?.pengaturan?.kontak?.jam || '',
+      },
+      running_text: dataBeranda?.running_text?.teks || 'Selamat datang di SIPP BKPSDM',
+      running_text_aktif: dataBeranda?.running_text?.aktif ?? true, 
+      logo_url: dataBeranda?.pengaturan?.logo_url || '',
+      kartu_pengaduan: dataBeranda?.pengaturan?.beranda?.kartu_pengaduan ?? true,
+      kartu_survei: dataBeranda?.pengaturan?.beranda?.kartu_survei ?? true,
+      kartu_pegawai: dataBeranda?.pengaturan?.beranda?.kartu_pegawai ?? true,
+      kartu_kontak: dataBeranda?.pengaturan?.beranda?.kartu_kontak ?? true,
+      ikm: { nilai: dataSurvei?.ikm?.avg_skala_100 || 0, mutu: dataSurvei?.ikm?.mutu?.huruf || '-' },
+      ipkp: { nilai: dataSurvei?.ipkp?.avg_skala_100 || 0, mutu: dataSurvei?.ipkp?.mutu?.huruf || '-' },
+      ipak: { nilai: dataSurvei?.ipak?.avg_skala_100 || 0, mutu: dataSurvei?.ipak?.mutu?.huruf || '-' },
+    };
+  }, [dataBeranda, dataSurvei]);
+
+  // TAMPILAN SKELETON (Akan tampil sampai API beranda selesai)
+  if (isLoading) {
     return (
       <>
         <TopBar />
-        <Header logo="" />
+        <Header />
         <RunningText text="Memuat beranda..." aktif={true} />
         
         <main className="min-h-screen bg-gray-50 pb-12">
           <div className="h-[280px] bg-gradient-to-b from-slate-200/70 to-slate-100/30 w-full" />
-          
           <div className="container mx-auto px-4 -mt-12 relative z-10 space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
@@ -120,7 +122,6 @@ export default function BerandaPage() {
                 </div>
               ))}
             </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-50 h-72 flex flex-col">
                 <Skeleton className="h-6 w-1/3 mb-6" />
@@ -139,6 +140,7 @@ export default function BerandaPage() {
     );
   }
 
+  // JIKA API BERANDA GAGAL TOTAL
   if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -147,10 +149,11 @@ export default function BerandaPage() {
     );
   }
 
+  // TAMPILAN UTAMA
   return (
     <>
-      <TopBar telepon={data.kontak.telepon} email={data.kontak.email} />
-      <Header logo={data.logo_url} />
+      <TopBar />
+      <Header />
       
       <RunningText text={data.running_text} aktif={data.running_text_aktif} />
       

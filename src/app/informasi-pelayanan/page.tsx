@@ -18,6 +18,7 @@ export default function InformasiPelayananPublikPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedKategori, setSelectedKategori] = useState('');
+  
 
   useEffect(() => {
     getKategoriPublik().then((res) => setKategori(Array.isArray(res) ? res : res?.data || [])).catch(console.error);
@@ -45,6 +46,7 @@ export default function InformasiPelayananPublikPage() {
     fetchLayanan();
     return () => { isMounted = false; };
   }, [debouncedSearch, selectedKategori]);
+  
 
   return (
     <>
@@ -101,19 +103,16 @@ export default function InformasiPelayananPublikPage() {
                 <Link 
                   href={`/informasi-pelayanan/${item?.id}`} 
                   key={item?.id}
-                  // 👇 PERBAIKAN LAYOUT: items-center, overflow-hidden, dan min-w-0 👇
                   className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition group flex items-center gap-4 overflow-hidden"
                 >
                   <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FileText size={24} />
                   </div>
                   
-                  {/* 👇 min-w-0 mencegah teks panjang merusak layout 👇 */}
                   <div className="flex-1 min-w-0">
                     <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition truncate">
                       {item?.judul}
                     </h3>
-                    {/* 👇 break-words & line-clamp-2 membuat teks "ttttt" turun ke bawah dengan rapi 👇 */}
                     <p className="text-sm text-gray-600 mt-1 line-clamp-2 break-words">
                       {item?.deskripsi}
                     </p>

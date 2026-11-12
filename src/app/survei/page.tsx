@@ -2,7 +2,10 @@
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
-import { CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock, ShieldCheck, ArrowRight } from "lucide-react";
+import { 
+  CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock, 
+  ShieldCheck, ArrowRight, CalendarX 
+} from "lucide-react";
 
 const SCALE = [
   { v: 1, t: "Sangat Tidak Puas" }, { v: 2, t: "Tidak Puas" },
@@ -16,7 +19,6 @@ export default function SurveiPublikPage() {
   const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState<any>(null);
   
-  // State form yang menyimpan semua data
   const [form, setForm] = useState({ 
     nama_pengisi: "", 
     no_hp: "", 
@@ -28,10 +30,26 @@ export default function SurveiPublikPage() {
     jawaban: {} as Record<string, number> 
   });
 
+  // 👇 STATE ANTI-BOT (HONEYPOT & TIME CHECK) 👇
+  const [honeypot, setHoneypot] = useState("");
+  const [startTime, setStartTime] = useState(Date.now());
+  // 👆 --------------------------------------- 👆
+
   useEffect(() => {
+    // 👇 CATAT WAKTU MULAI SAAT HALAMAN DIBUKA 👇
+    setStartTime(Date.now());
+
     api.get("/public/survei/form")
-      .then((res) => res.data?.data ? setData(res.data.data) : toast.error("Survei tutup."))
-      .catch(() => toast.error("Gagal memuat form."))
+      .then((res) => {
+        if (res.data?.data) {
+          setData(res.data.data);
+        } else {
+          toast.error("Survei tutup.", { id: "survei-tutup" });
+        }
+      })
+      .catch(() => {
+        toast.error("Gagal memuat form.", { id: "gagal-survei" });
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -51,8 +69,14 @@ export default function SurveiPublikPage() {
     setSubmitting(true);
     try {
       const payload = {
-        ...form, umur: parseInt(form.umur),
+        ...form, 
+        umur: parseInt(form.umur),
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
+        
+        // 👇 KIRIM DATA ANTI-BOT KE BACKEND 👇
+        website_url: honeypot, // Harus kosong
+        form_duration: Math.floor((Date.now() - startTime) / 1000) // Durasi pengisian dalam detik
+        // 👆 --------------------------------- 👆
       };
       
       await fetch("http://localhost:8000/sanctum/csrf-cookie", { credentials: "include" });
@@ -90,7 +114,32 @@ export default function SurveiPublikPage() {
   };
 
   if (loading) return <div className="text-center py-20 font-medium">Memuat data...</div>;
-  if (!data) return <div className="text-center py-20 text-red-500 font-medium">Survei sedang tidak dibuka.</div>;
+
+  if (!data) {
+    return (
+      <div className="container mx-auto px-4 py-12 max-w-5xl animate-fadeIn">
+        <div className="bg-white p-12 md:p-20 rounded-2xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.1)] border border-gray-100 w-full flex flex-col items-center text-center">
+          
+          <div className="w-24 h-24 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+            <CalendarX size={48} strokeWidth={1.5} />
+          </div>
+
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">Survei Belum Dibuka</h2>
+          <p className="text-gray-500 leading-relaxed text-base max-w-xl mb-8">
+            Mohon maaf, saat ini belum ada periode survei yang aktif. Silakan kembali lagi nanti atau hubungi admin untuk informasi lebih lanjut.
+          </p>
+
+          <button 
+            onClick={() => window.location.href = '/'} 
+            className="px-8 py-3 bg-[#1d4ed8] text-white rounded-xl text-sm font-semibold hover:bg-[#1e40af] transition-colors shadow-sm"
+          >
+            Kembali ke Beranda
+          </button>
+
+        </div>
+      </div>
+    );
+  }
 
   const renderQ = (type: string, color: string) => data.pertanyaan.filter((q: any) => q.dipakai_untuk.includes(type)).map((q: any, i: number) => (
     <div key={q.id} className="border border-gray-200 rounded-xl p-6 bg-white mb-5 shadow-sm">
@@ -131,6 +180,21 @@ export default function SurveiPublikPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
+      
+      {/* 👇 INPUT HONEYPOT TERSEMBUNYI (TIDAK TERLIHAT OLEH MANUSIA, TAPI DILIHAT BOT) 👇 */}
+      <div className="hidden" aria-hidden="true">
+        <label>Jangan diisi kolom ini</label>
+        <input 
+          type="text" 
+          name="website_url" 
+          value={honeypot} 
+          onChange={(e) => setHoneypot(e.target.value)} 
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+      {/* 👆 --------------------------------------------------------------------------------- 👆 */}
+
       {step === 0 && (
         <div className="animate-fadeIn">
           <div className="text-center mb-10">

@@ -271,9 +271,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                     </button>
                     {!hasFeedback && <p className="text-xs text-red-500 text-center italic">Menunggu feedback pengadu</p>}
                     
-                    <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
-                      <RotateCcw size={16} /> Batalkan Selesai Ditangani
-                    </button>
+                    {/* 👇 TOMBOL BATALKAN SELESAI DITANGANI SUDAH DIHAPUS DARI SINI 👇 */}
                   </>
                 )}
 
@@ -283,6 +281,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                   </button>
                 )}
 
+                {/* 👇 TOMBOL REOPEN HANYA MUNCUL SAAT STATUS SELESAI 👇 */}
                 {status === 'selesai' && (
                   <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-blue-300 text-blue-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
                     <RotateCcw size={16} /> Reopen Pengaduan
@@ -364,7 +363,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
       {previewImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
-          onClick={() => setPreviewImage(null)} // <-- KETIKA AREA GELAP DIKLIK, TUTUP MODAL
+          onClick={() => setPreviewImage(null)}
         >
           <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
             <button 
@@ -377,7 +376,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               src={previewImage} 
               alt="Preview Lampiran" 
               className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl cursor-default" 
-              onClick={(e) => e.stopPropagation()} // <-- MENCEGAH GAMBAR TERTUTUP SAAT DIKLIK
+              onClick={(e) => e.stopPropagation()} 
             />
           </div>
         </div>

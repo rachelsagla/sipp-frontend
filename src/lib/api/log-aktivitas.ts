@@ -7,7 +7,7 @@ export const getLogAktivitas = async (params?: any) => {
 
 export const getLogFilters = async () => {
   const res = await api.get('/admin/log-aktivitas/filters');
-  return res.data.data; // Mengembalikan { admins, actions, moduls }
+  return res.data.data; 
 };
 
 export const getArsipLog = async (params?: any) => {
@@ -28,4 +28,9 @@ export const deleteLog = async (id: string, reason: string) => {
 export const restoreLog = async (id: string) => {
   const res = await api.post(`/admin/log-aktivitas/${id}/restore`);
   return res.data;
+};
+
+export const forceDeleteLog = async (id: string) => {
+  const response = await api.delete(`/admin/log-aktivitas/${id}/force-delete`);
+  return response.data;
 };

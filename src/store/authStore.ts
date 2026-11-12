@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { getMeApi } from '@/lib/api/auth';
+import { getProfile } from '@/lib/api/auth';
+import api from '@/lib/axios';
 
 export type Role = 'superadmin' | 'admin' | 'operator';
 
@@ -16,7 +17,7 @@ interface AuthState {
   token: string | null;
   isLoading: boolean;
   login: (token: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   fetchUser: () => Promise<void>;
 }
 
@@ -25,18 +26,31 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       user: null,
       token: null,
-      isLoading: true, // Awalnya loading
+      isLoading: true, 
       
       login: (token) => {
         if (typeof window !== 'undefined') {
-          localStorage.setItem('sipp_token', token); // Simpan token untuk Axios
+          localStorage.setItem('sipp_token', token); 
         }
-        set({ token, user: null }); // User akan diambil via fetchUser
+        set({ token, user: null }); 
       },
       
-      logout: () => {
+      logout: async () => {
+        const token = get().token || (typeof window !== 'undefined' ? localStorage.getItem('sipp_token') : null);
+        
+        if (token) {
+          try {
+            await api.post('/auth/logout'); 
+          } catch (error: any) {
+            if (error.response?.status !== 401) {
+              console.error("Gagal logout dari server:", error);
+            }
+          }
+        }
+
         if (typeof window !== 'undefined') {
           localStorage.removeItem('sipp_token');
+          localStorage.removeItem('sipp_user');
         }
         set({ user: null, token: null });
       },
@@ -51,18 +65,19 @@ export const useAuthStore = create<AuthState>()(
 
         try {
           set({ isLoading: true });
-          const userData = await getMeApi();
+          const userData = await getProfile();
           set({ user: userData, isLoading: false });
-        } catch (error) {
-          // Jika token expired atau error, logout
-          get().logout();
+        } catch (error: any) {
+          if (error.response?.status === 401 || error.response?.status === 403) {
+            await get().logout(); 
+          }
           set({ isLoading: false });
         }
       },
     }),
     {
-      name: 'sipp-auth', // Nama key di localStorage
-      partialize: (state) => ({ token: state.token }), // HANYA simpan token, bukan user
+      name: 'sipp-auth',
+      partialize: (state) => ({ token: state.token }), 
     }
   )
 );

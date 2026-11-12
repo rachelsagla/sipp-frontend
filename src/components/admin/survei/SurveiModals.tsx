@@ -41,20 +41,61 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
   );
 }
 
-export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
+ export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
   if (!detailRes) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-6 border-b pb-4"><h3 className="font-bold text-lg">Detail Jawaban Responden</h3><button onClick={() => setDetailRes(null)} className="text-gray-400 hover:text-red-500"><X size={24} /></button></div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 bg-gray-50 p-4 rounded-lg text-sm"><div><span className="text-gray-500 block text-xs mb-1">Nama</span><b className="text-gray-900">{detailRes.nama_pengisi}</b></div><div><span className="text-gray-500 block text-xs mb-1">Jenis Kelamin</span><b className="text-gray-900">{detailRes.jenis_kelamin === 'L' ? 'Laki-laki' : detailRes.jenis_kelamin === 'P' ? 'Perempuan' : detailRes.jenis_kelamin}</b></div><div><span className="text-gray-500 block text-xs mb-1">Umur</span><b className="text-gray-900">{detailRes.umur} Tahun</b></div><div><span className="text-gray-500 block text-xs mb-1">Pendidikan</span><b className="text-gray-900">{detailRes.pendidikan_terakhir}</b></div></div>
-        <div className="space-y-3">{detailRes.jawaban?.map((j: any, idx: number) => (<div key={idx} className="flex justify-between border-b pb-2 text-sm items-start gap-4"><span className="text-gray-700 leading-relaxed">{j.urutan}. {j.teks_pertanyaan}</span><span className="font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded shrink-0">{j.nilai}</span></div>))}</div>
+      
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+        
+        <div className="flex justify-between items-center p-6 border-b bg-gray-50/50 shrink-0">
+          <h3 className="font-bold text-lg text-gray-900">Detail Jawaban Responden</h3>
+          <button onClick={() => setDetailRes(null)} className="text-gray-400 hover:text-red-500 p-1 rounded-full hover:bg-red-50 transition">
+            <X size={24} />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto p-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 bg-gray-50 p-4 rounded-xl text-sm border border-gray-100">
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Nama</span>
+              <b className="text-gray-900">{detailRes.nama_pengisi}</b>
+            </div>
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Jenis Kelamin</span>
+              <b className="text-gray-900">
+                {detailRes.jenis_kelamin === 'L' ? 'Laki-laki' : detailRes.jenis_kelamin === 'P' ? 'Perempuan' : detailRes.jenis_kelamin}
+              </b>
+            </div>
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Umur</span>
+              <b className="text-gray-900">{detailRes.umur} Tahun</b>
+            </div>
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Pendidikan</span>
+              <b className="text-gray-900">{detailRes.pendidikan_terakhir}</b>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {detailRes.jawaban?.map((j: any, idx: number) => (
+              <div key={idx} className="flex justify-between border-b border-gray-100 pb-3 text-sm items-start gap-6 last:border-0">
+                <span className="text-gray-700 leading-relaxed text-[15px]">
+                  <span className="font-bold text-gray-400 mr-1">{j.urutan}.</span> {j.teks_pertanyaan}
+                </span>
+                <span className="font-bold text-blue-700 bg-blue-50 px-4 py-1.5 rounded-lg shrink-0 text-base">
+                  {j.nilai}
+                </span>
+              </div>
+            ))}
+          </div>
+
+        </div>
       </div>
     </div>
   );
 }
 
-// 👇 MODIFIKASI: HANYA FUNGSI INI YANG SAYA UBAH (Tambah Ikon & Loading) 👇
+
 export function DeleteRespondenModal({ deleteTarget, setDeleteTarget, onConfirm }: any) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   if (!deleteTarget) return null;
@@ -93,7 +134,7 @@ export function DeleteRespondenModal({ deleteTarget, setDeleteTarget, onConfirm 
   );
 }
 
-// 👇 MODIFIKASI: HANYA FUNGSI INI YANG SAYA UBAH (Tambah Ikon & Loading) 👇
+
 export function ForceDeleteRespondenModal({ target, setTarget, onConfirm }: any) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   if (!target) return null;

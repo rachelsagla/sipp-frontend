@@ -12,13 +12,12 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
   
   const [user, setUser] = useState<any>(null);
 
-  // Kita ambil langsung dari localStorage agar PASTI dapat datanya
+  // Logika asli kamu (TIDAK DIUBAH)
   useEffect(() => {
     const rawData = localStorage.getItem('sipp_user') || localStorage.getItem('user');
     if (rawData) {
       try {
         const parsed = JSON.parse(rawData);
-        // Kadang dibungkus { data: { user: ... } } atau langsung { name: ... }
         const actualUser = parsed?.data?.user || parsed?.user || parsed;
         setUser(actualUser);
       } catch (e) {
@@ -27,70 +26,93 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
     }
   }, []);
 
+  // Logika asli kamu (TIDAK DIUBAH)
   const handleLogout = () => {
-    localStorage.clear(); // Bersihkan semua
+    localStorage.clear(); 
     toast.success('Berhasil keluar');
     router.push('/admin/login');
   };
 
-  // Ambil nama bidang. Kalau kosong, tampilkan nama role-nya.
+  // Logika asli kamu (TIDAK DIUBAH)
   const displayName = user?.name || user?.nama || 'Memuat...';
   const displayBidang = user?.bidang?.nama_bidang || user?.role || 'Operator';
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] flex">
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col fixed h-full z-10">
-        <div className="p-6 flex items-center gap-3 border-b border-gray-100">
-          <img src="/logo-placeholder.svg" alt="Logo" className="w-10 h-10" />
-          <div>
-            <h1 className="font-bold text-[#005b9f] leading-tight text-lg">SIPP BKPSDM</h1>
-            <p className="text-xs text-gray-500">Operator</p>
-          </div>
+    <div className="min-h-screen bg-gray-50 flex">
+      
+      {/* SIDEBAR KIRI (Tampilan disesuaikan dengan Admin) */}
+      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col fixed h-full z-20">
+        
+        {/* LOGO AREA */}
+        <div className="h-16 flex items-center px-6 border-b border-gray-100">
+          <Link href="/operator/pengaduan" className="flex items-center gap-3">
+            <img src="/logo-placeholder.svg" alt="Logo" className="w-8 h-8" />
+            <div>
+              <h1 className="font-bold text-gray-900 leading-tight">SIPP Operator</h1>
+              <p className="text-[10px] text-gray-500">BKPSDM Buleleng</p>
+            </div>
+          </Link>
         </div>
         
-        <div className="flex-1 py-4 px-3 space-y-1">
+        {/* MENU LIST */}
+        <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
           <Link
             href="/operator/pengaduan"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-              pathname.startsWith('/operator/pengaduan') ? 'bg-[#0088cc] text-white' : 'text-gray-600 hover:bg-gray-50'
+              pathname.startsWith('/operator/pengaduan') 
+                ? 'bg-blue-600 text-white shadow-sm' 
+                : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
-            <MessageSquare size={18} /> Pengaduan
+            <MessageSquare size={18} /> 
+            Pengaduan
           </Link>
         </div>
 
+        {/* PROFIL & LOGOUT (Tampilan disesuaikan dengan Admin) */}
         <div className="p-4 border-t border-gray-100">
           <div className="flex items-center gap-3 mb-4 px-2">
-            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-              <User size={16} />
+            <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold shrink-0">
+              {displayName.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <p className="text-sm font-bold text-gray-800">{displayName}</p>
-              <p className="text-xs text-[#0088cc] font-medium">{displayBidang}</p>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-gray-800 truncate">{displayName}</p>
+              <p className="text-xs text-gray-500 truncate">{displayBidang}</p>
             </div>
           </div>
-          <button onClick={handleLogout} className="flex items-center gap-2 text-sm text-red-600 font-medium px-2 py-2 hover:bg-red-50 w-full rounded-lg transition-colors">
+          <button 
+            onClick={handleLogout} 
+            className="flex items-center justify-center gap-2 text-sm text-red-600 font-medium px-4 py-2 hover:bg-red-50 w-full rounded-lg transition-colors border border-red-100"
+          >
             <LogOut size={16} /> Keluar
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 ml-64 flex flex-col">
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-10">
-          <h2 className="text-lg font-bold text-gray-800">Kelola Pengaduan</h2>
+      {/* KONTEN UTAMA */}
+      <div className="flex-1 ml-64 flex flex-col min-h-screen">
+        
+        {/* TOPBAR (Tampilan disesuaikan dengan Admin) */}
+        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 sticky top-0 z-10">
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <span className="font-semibold text-gray-800">SIPP Operator</span>
+            <span>/</span>
+            <span>Pengaduan</span>
+          </div>
+          
           <div className="flex items-center gap-4">
              <div className="text-right hidden sm:block">
                 <p className="text-sm font-bold text-gray-800">{displayName}</p>
                 <p className="text-xs text-gray-500">{user?.email || '-'}</p>
              </div>
-             {/* INI DIA BADGE YANG DULU TULISANNYA "OPERATOR" TERUS */}
-             <span className="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-md">
+             {/* BADGE (Disesuaikan warnanya seperti Admin) */}
+             <span className="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-md border border-blue-100">
                 {displayBidang}
              </span>
           </div>
         </header>
 
-        <main className="p-6 flex-1">
+        <main className="p-6 lg:p-8 flex-1">
           {children}
         </main>
       </div>
