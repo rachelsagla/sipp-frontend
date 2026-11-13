@@ -100,12 +100,36 @@ export const toggleUserStatus = async (id: string) => {
   return response.data;
 };
 
-// --- API FUNCTIONS: BIDANG (Untuk Dropdown) ---
+// --- API FUNCTIONS: BIDANG ---
 
 /**
  * GET /admin/bidang
  */
 export const getBidangList = async (): Promise<{ data: Bidang[] }> => {
   const response = await api.get<{ data: Bidang[] }>('/admin/bidang');
+  return response.data;
+};
+
+/**
+ * POST /admin/bidang
+ */
+export const createBidang = async (payload: { nama_bidang: string; deskripsi?: string }) => {
+  const response = await api.post('/admin/bidang', payload);
+  return response.data;
+};
+
+/**
+ * PUT /admin/bidang/{id}
+ */
+export const updateBidang = async (id: string, payload: { nama_bidang: string; deskripsi?: string }) => {
+  const response = await api.put(`/admin/bidang/${id}`, payload);
+  return response.data;
+};
+
+/**
+ * DELETE /admin/bidang/{id}
+ */
+export const deleteBidang = async (id: string) => {
+  const response = await api.delete(`/admin/bidang/${id}`);
   return response.data;
 };

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
 import { 
@@ -30,14 +30,15 @@ export default function SurveiPublikPage() {
     jawaban: {} as Record<string, number> 
   });
 
-  // 👇 STATE ANTI-BOT (HONEYPOT & TIME CHECK) 👇
+
   const [honeypot, setHoneypot] = useState("");
-  const [startTime, setStartTime] = useState(Date.now());
-  // 👆 --------------------------------------- 👆
+  
+  // PERBAIKAN: Gunakan 0 sebagai nilai awal agar tidak error saat Server-Side Rendering
+  const startTime = useRef<number>(0);
 
   useEffect(() => {
-    // 👇 CATAT WAKTU MULAI SAAT HALAMAN DIBUKA 👇
-    setStartTime(Date.now());
+    // PERBAIKAN: Isi waktu asli saat komponen sudah berjalan di browser
+    startTime.current = Date.now();
 
     api.get("/public/survei/form")
       .then((res) => {
@@ -73,41 +74,25 @@ export default function SurveiPublikPage() {
         umur: parseInt(form.umur),
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
         
-        // 👇 KIRIM DATA ANTI-BOT KE BACKEND 👇
-        website_url: honeypot, // Harus kosong
-        form_duration: Math.floor((Date.now() - startTime) / 1000) // Durasi pengisian dalam detik
-        // 👆 --------------------------------- 👆
+        // Data Anti-Bot
+        website: honeypot, 
+        form_loaded_at: startTime.current 
       };
       
-      await fetch("http://localhost:8000/sanctum/csrf-cookie", { credentials: "include" });
-      const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
-      const csrfToken = match ? decodeURIComponent(match[2]) : "";
-
-      const res = await fetch("http://localhost:8000/api/public/survei/submit", {
-        method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json", "Accept": "application/json", "X-XSRF-TOKEN": csrfToken },
-        body: JSON.stringify(payload),
-      });
-      
-      const json = await res.json();
-      
-      if (!res.ok) {
-        if (res.status === 422) {
-          const msg = json.message || "";
-          if (msg.includes("sudah mengisi survei") || msg.includes("sudah pernah tercatat")) {
-            throw new Error(msg);
-          }
-        }
-        if (json.errors) {
-          const firstErrorKey = Object.keys(json.errors)[0];
-          throw new Error(json.errors[firstErrorKey][0]);
-        }
-        throw new Error(json.message || "Gagal mengirim survei.");
-      }
+      await api.post("/public/survei/submit", payload);
 
       setStep(4);
     } catch (err: any) { 
-      toast.error(err.message || "Gagal mengirim survei.", { duration: 6000 }); 
+      let errorMsg = "Gagal mengirim survei.";
+      if (err.response?.data?.errors) {
+        const firstErrorKey = Object.keys(err.response.data.errors)[0];
+        errorMsg = err.response.data.errors[firstErrorKey][0];
+      } else if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      } else if (err.message) {
+        errorMsg = err.message;
+      }
+      toast.error(errorMsg, { duration: 6000 }); 
     } finally { 
       setSubmitting(false); 
     }
@@ -181,19 +166,18 @@ export default function SurveiPublikPage() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
       
-      {/* 👇 INPUT HONEYPOT TERSEMBUNYI (TIDAK TERLIHAT OLEH MANUSIA, TAPI DILIHAT BOT) 👇 */}
+      {/* INPUT HONEYPOT TERSEMBUNYI */}
       <div className="hidden" aria-hidden="true">
         <label>Jangan diisi kolom ini</label>
         <input 
           type="text" 
-          name="website_url" 
+          name="website" 
           value={honeypot} 
           onChange={(e) => setHoneypot(e.target.value)} 
           tabIndex={-1}
           autoComplete="off"
         />
       </div>
-      {/* 👆 --------------------------------------------------------------------------------- 👆 */}
 
       {step === 0 && (
         <div className="animate-fadeIn">
