@@ -26,7 +26,12 @@ export default function LogAktivitasMain() {
       try {
         // Ambil total data dari meta pagination
         const resAktif = await getLogAktivitas({ per_page: 1 });
-        const resArsip = await getArsipLog({ per_page: 1 }).catch(() => null);
+
+        // 🛠️ PERBAIKAN: Hanya panggil arsip jika user adalah Superadmin
+        let resArsip: any = null;
+        if (isSuperadmin) {
+          resArsip = await getArsipLog({ per_page: 1 }).catch(() => null);
+        }
 
         // Ambil 100 data terakhir untuk dihitung manual (Hari Ini & Admin Terlibat)
         const resRecent = await getLogAktivitas({ per_page: 100 });
@@ -47,7 +52,7 @@ export default function LogAktivitasMain() {
           logAktif: resAktif?.meta?.total || recentLogs.length || 0,
           hariIni: logsToday.length,
           adminTerlibat: uniqueAdmins.size,
-          arsipTerhapus: resArsip?.meta?.total || 0,
+          arsipTerhapus: resArsip?.meta?.total || 0, // Akan 0 jika Admin
         });
       } catch (error) {
         console.error("Gagal memuat statistik", error);
@@ -55,10 +60,10 @@ export default function LogAktivitasMain() {
     };
 
     fetchStats();
-  }, []);
+  }, [isSuperadmin]); // Tambahkan isSuperadmin sebagai dependency
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-8"> {/* Saya tambahkan padding p-4 md:p-8 agar tidak mepet ke pinggir layar */}
       {/* Header & Subtitle */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">

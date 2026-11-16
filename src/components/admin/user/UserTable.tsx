@@ -1,6 +1,6 @@
 'use client';
 
-import { Edit, Trash2, Power, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Edit, Trash2, Power, KeyRound, ShieldAlert } from 'lucide-react';
 import { User } from '@/lib/api/users';
 
 interface UserTableProps {
@@ -10,14 +10,14 @@ interface UserTableProps {
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
   onToggle: (user: User) => void;
-  onRestore: (user: User) => void;
+  onResetPassword: (user: User) => void; // Tambahan untuk Reset Password
 }
 
 export default function UserTable({ 
-  users, canManage, currentUserId, onEdit, onDelete, onToggle, onRestore 
+  users, canManage, currentUserId, onEdit, onDelete, onToggle, onResetPassword 
 }: UserTableProps) {
   
-  // Fungsi pewarnaan badge role
+  // Fungsi pewarnaan badge role (TIDAK DIUBAH)
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'superadmin': return 'bg-purple-100 text-purple-700 border-purple-200';
@@ -40,7 +40,8 @@ export default function UserTable({
       <table className="w-full text-left text-sm text-gray-600">
         <thead className="bg-gray-50 text-gray-700 uppercase font-medium border-y border-gray-200">
           <tr>
-            <th className="px-6 py-4">Nama & Email</th>
+            {/* Ubah header dari Email ke NIP */}
+            <th className="px-6 py-4">Nama & NIP</th>
             <th className="px-6 py-4">Role</th>
             <th className="px-6 py-4">Bidang</th>
             <th className="px-6 py-4">Status</th>
@@ -50,13 +51,15 @@ export default function UserTable({
         <tbody className="divide-y divide-gray-100">
           {users.map((user) => {
             const isSelf = user.id === currentUserId;
-            const isDeleted = !!user.deleted_at;
+            
+            // ❌ Logika isDeleted DIHAPUS
 
             return (
               <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
                 <td className="px-6 py-4">
                   <p className="font-semibold text-gray-900">{user.name}</p>
-                  <p className="text-xs text-gray-500">{user.email}</p>
+                  {/* Ubah user.email menjadi user.nip */}
+                  <p className="text-xs text-gray-500 font-mono">{user.nip}</p>
                 </td>
                 <td className="px-6 py-4">
                   <span className={`px-2.5 py-1 text-xs font-medium rounded-full border uppercase ${getRoleBadge(user.role)}`}>
@@ -82,50 +85,45 @@ export default function UserTable({
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       
-                      {/* JIKA AKUN DIHAPUS (SOFT DELETE) */}
-                      {isDeleted ? (
-                        <button 
-                          onClick={() => onRestore(user)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Pulihkan Akun"
-                        >
-                          <RotateCcw size={18} />
-                        </button>
-                      ) : (
-                        <>
-                          {/* TOMBOL EDIT */}
-                          <button 
-                            onClick={() => onEdit(user)}
-                            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
-                            title="Edit Akun"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          
-                          {/* TOMBOL TOGGLE STATUS (Sembunyikan jika akun sendiri) */}
-                          {!isSelf && (
-                            <button 
-                              onClick={() => onToggle(user)}
-                              className={`p-2 rounded-lg transition-colors ${user.is_active ? 'text-gray-600 hover:bg-gray-100' : 'text-green-600 hover:bg-green-50'}`}
-                              title={user.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                            >
-                              <Power size={18} />
-                            </button>
-                          )}
+                      {/* TOMBOL EDIT */}
+                      <button 
+                        onClick={() => onEdit(user)}
+                        className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                        title="Edit Akun"
+                      >
+                        <Edit size={18} />
+                      </button>
 
-                          {/* TOMBOL HAPUS (Sembunyikan jika akun sendiri) */}
-                          {!isSelf && (
-                            <button 
-                              onClick={() => onDelete(user)}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                              title="Hapus Akun"
-                            >
-                              <Trash2 size={18} />
-                            </button>
-                          )}
-                        </>
+                      {/*TOMBOL RESET PASSWORD */}
+                      <button 
+                        onClick={() => onResetPassword(user)}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Reset Password"
+                      >
+                        <KeyRound size={18} />
+                      </button>
+                      
+                      {/* TOMBOL TOGGLE STATUS (Sembunyikan jika akun sendiri) */}
+                      {!isSelf && (
+                        <button 
+                          onClick={() => onToggle(user)}
+                          className={`p-2 rounded-lg transition-colors ${user.is_active ? 'text-gray-600 hover:bg-gray-100' : 'text-green-600 hover:bg-green-50'}`}
+                          title={user.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                        >
+                          <Power size={18} />
+                        </button>
                       )}
 
+                      {/* TOMBOL HAPUS (Sembunyikan jika akun sendiri) */}
+                      {!isSelf && (
+                        <button 
+                          onClick={() => onDelete(user)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Hapus Akun"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 )}

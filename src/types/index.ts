@@ -1,12 +1,20 @@
 export type Role = 'superadmin' | 'admin' | 'operator';
 
+export interface Bidang {
+  id: string;
+  nama_bidang: string;
+}
+
 export interface User {
   id: string;
+  nip: string;
   name: string;
-  email: string;
   role: Role;
-  bidang_id?: string | null;
+  bidang_id: string | null;
+  bidang: Bidang | null;
   is_active: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
 }
 
 export interface ApiResponse<T> {

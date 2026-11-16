@@ -105,7 +105,7 @@ export default function DashboardPage() {
     { name: 'IPAK', value: Number(data.survei?.indeks?.ipak) || 0, color: '#93c5fd' },
   ];
 
-  // 👇 PERBAIKAN 1: MERETAS/MENJUMLAHKAN STATUS YANG HILANG AGAR TOTALNYA PAS 👇
+  // MENJUMLAHKAN STATUS YANG HILANG AGAR TOTALNYA PAS 
   const totalPengaduan = data.pengaduan?.total || 0;
   const baru = data.pengaduan?.per_status?.baru || 0;
   const selesai = data.pengaduan?.per_status?.selesai || 0;
@@ -119,7 +119,7 @@ export default function DashboardPage() {
     { name: 'Diproses', value: diprosesFinal, color: '#3b82f6' },
     { name: 'Selesai', value: selesai, color: '#1e40af' },
   ];
-  // 👆 ---------------------------------------------------------------------- 👆
+
 
   const tingkatKepuasanData = [
     { name: 'Puas', value: data.pengaduan?.kepuasan?.puas || 0, color: '#10b981' },
@@ -180,7 +180,7 @@ export default function DashboardPage() {
               <div key={index} className="text-center">
                 <p className="text-xl font-bold text-gray-900">{item.value.toFixed(2)}</p>
                 
-                {/* 👇 PERBAIKAN 2: JIKA SKOR 0, MUTU JADI STRIP (-) 👇 */}
+                {/*PERBAIKAN 2: JIKA SKOR 0, MUTU JADI STRIP (-) */}
                 {item.value > 0 ? (
                   <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
                     Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
@@ -190,7 +190,7 @@ export default function DashboardPage() {
                     -
                   </span>
                 )}
-                {/* 👆 --------------------------------------------------- 👆 */}
+
               </div>
             ))}
           </div>

@@ -15,10 +15,12 @@ interface UserFormModalProps {
 
 export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, bidangList }: UserFormModalProps) {
   const [isSaving, setIsSaving] = useState(false);
+  const [nipError, setNipError] = useState('');
+  
+  // 🆕 Ubah formData ke UserPayload yang baru (NIP, hapus email/password)
   const [formData, setFormData] = useState<UserPayload>({
     name: '',
-    email: '',
-    password: '',
+    nip: '',
     role: 'operator',
     bidang_id: '',
     is_active: true,
@@ -29,16 +31,16 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
     if (userToEdit) {
       setFormData({
         name: userToEdit.name || '',
-        email: userToEdit.email || '',
-        password: '', // Kosongkan password saat edit
+        nip: userToEdit.nip || '', // 🆕 Pakai NIP
         role: userToEdit.role || 'operator',
         bidang_id: userToEdit.bidang_id || '',
         is_active: userToEdit.is_active ?? true,
       });
     } else {
       // Reset form jika mode tambah
-      setFormData({ name: '', email: '', password: '', role: 'operator', bidang_id: '', is_active: true });
+      setFormData({ name: '', nip: '', role: 'operator', bidang_id: '', is_active: true });
     }
+    setNipError('');
   }, [userToEdit, isOpen]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -64,8 +66,21 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // 🆕 Handler khusus NIP (hanya angka, max 18)
+  const handleNipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/\D/g, '').slice(0, 18);
+    setFormData((prev) => ({ ...prev, nip: val }));
+    setNipError(val.length > 0 && val.length !== 18 ? 'NIP harus 18 digit angka' : '');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // 🆕 Validasi NIP
+    if (formData.nip.length !== 18) {
+      return setNipError('NIP harus 18 digit angka');
+    }
+
     setIsSaving(true);
 
     try {
@@ -75,15 +90,14 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
       }
 
       const payload = { ...formData };
-      // Hapus password dari payload jika kosong (saat edit)
-      if (!payload.password) delete payload.password;
 
       if (userToEdit) {
         await updateUser(userToEdit.id, payload);
         toast.success('Akun berhasil diperbarui');
       } else {
         await createUser(payload);
-        toast.success('Akun berhasil ditambahkan');
+        // 🆕 Info password default ke user
+        toast.success('Akun berhasil ditambahkan. Password default: 8 digit terakhir NIP.');
       }
       
       onSuccess();
@@ -131,31 +145,23 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
             />
           </div>
 
+          {/* 🆕 Ganti Email menjadi NIP */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">NIP *</label>
             <input
-              type="email"
-              name="email"
+              type="text"
+              name="nip"
+              inputMode="numeric"
               required
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none"
+              maxLength={18}
+              value={formData.nip}
+              onChange={handleNipChange}
+              className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-[#0088cc] outline-none ${
+                nipError ? 'border-red-400' : 'border-gray-300'
+              }`}
+              placeholder="198001012005011001"
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password {userToEdit ? '(Kosongkan jika tidak diubah)' : '*'}
-            </label>
-            <input
-              type="password"
-              name="password"
-              required={!userToEdit}
-              minLength={8}
-              value={formData.password}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none"
-            />
+            {nipError && <p className="text-xs text-red-600 mt-1">{nipError}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -165,7 +171,8 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none bg-white"
+                disabled={!!userToEdit} // 🆕 Role immutable saat edit
+                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
               >
                 <option value="operator">Operator</option>
                 <option value="admin">Admin</option>
@@ -175,7 +182,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
 
             {/* Dropdown Bidang HANYA muncul jika role = operator */}
             {formData.role === 'operator' && (
-              <div>
+              <div className="animate-in fade-in slide-in-from-top-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Bidang *</label>
                 <select
                   name="bidang_id"

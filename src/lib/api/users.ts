@@ -14,11 +14,13 @@ export interface Bidang {
 export interface User {
   id: string;
   name: string;
-  email: string;
+  nip: string;
   role: RoleType;
   bidang_id: string | null;
-  bidang?: Bidang | null; // Relasi
+  bidang?: Bidang | null;
   is_active: boolean;
+  must_change_password?: boolean;
+  last_login_at?: string | null;
   created_at: string;
   deleted_at?: string | null;
 }
@@ -29,17 +31,16 @@ export interface UserListResponse {
     current_page: number;
     last_page: number;
     total: number;
-    can_manage: boolean; // Kunci untuk RBAC di Frontend
+    can_manage: boolean;
   };
 }
 
 export interface UserPayload {
   name: string;
-  email: string;
-  password?: string; // Opsional saat edit
+  nip: string;
   role: RoleType;
   bidang_id?: string | null;
-  is_active: boolean;
+  is_active: boolean;   
 }
 
 // --- API FUNCTIONS: MANAJEMEN USER ---
@@ -77,18 +78,10 @@ export const deleteUser = async (id: string) => {
 };
 
 /**
- * POST /admin/users/{id}/restore
+ * POST /admin/users/{id}/reset-password (BARU)
  */
-export const restoreUser = async (id: string) => {
-  const response = await api.post(`/admin/users/${id}/restore`);
-  return response.data;
-};
-
-/**
- * DELETE /admin/users/{id}/force-delete
- */
-export const forceDeleteUser = async (id: string) => {
-  const response = await api.delete(`/admin/users/${id}/force-delete`);
+export const resetUserPassword = async (id: string) => {
+  const response = await api.post(`/admin/users/${id}/reset-password`);
   return response.data;
 };
 
@@ -102,33 +95,21 @@ export const toggleUserStatus = async (id: string) => {
 
 // --- API FUNCTIONS: BIDANG ---
 
-/**
- * GET /admin/bidang
- */
 export const getBidangList = async (): Promise<{ data: Bidang[] }> => {
   const response = await api.get<{ data: Bidang[] }>('/admin/bidang');
   return response.data;
 };
 
-/**
- * POST /admin/bidang
- */
 export const createBidang = async (payload: { nama_bidang: string; deskripsi?: string }) => {
   const response = await api.post('/admin/bidang', payload);
   return response.data;
 };
 
-/**
- * PUT /admin/bidang/{id}
- */
 export const updateBidang = async (id: string, payload: { nama_bidang: string; deskripsi?: string }) => {
   const response = await api.put(`/admin/bidang/${id}`, payload);
   return response.data;
 };
 
-/**
- * DELETE /admin/bidang/{id}
- */
 export const deleteBidang = async (id: string) => {
   const response = await api.delete(`/admin/bidang/${id}`);
   return response.data;
