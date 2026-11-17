@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
 import api from "@/lib/axios";
 import toast from "react-hot-toast";
-import { FormModal, DetailRespondenModal, DeleteRespondenModal, ForceDeleteRespondenModal, DeleteEntityModal, CloneModal } from "@/components/admin/survei/SurveiModals";
+import { FormModal, DetailRespondenModal, DeleteRespondenModal, DeleteEntityModal, CloneModal } from "@/components/admin/survei/SurveiModals";
 import TabHasil from "@/components/admin/survei/TabHasil";
 import TabPeriode from "@/components/admin/survei/TabPeriode";
 import TabPertanyaan from "@/components/admin/survei/TabPertanyaan";
@@ -24,13 +24,13 @@ export default function AdminSurvei() {
   const [modal, setModal] = useState<{ type: string | null, data: any }>({ type: null, data: null });
   const [detailRes, setDetailRes] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string, nama: string } | null>(null); 
-  const [forceDeleteTarget, setForceDeleteTarget] = useState<{ id: string, nama: string } | null>(null); 
+  
+  // 🆕 Hapus state forceDeleteTarget dan showTrash
   const [deleteEntityTarget, setDeleteEntityTarget] = useState<{ type: string, id: string, name: string } | null>(null);
   const [isDeletingEntity, setIsDeletingEntity] = useState(false);
   
   const [showClone, setShowClone] = useState(false);
   const [formData, setFormData] = useState<any>({});
-  const [showTrash, setShowTrash] = useState(false); 
 
   const user = useAuthStore((state) => state.user);
   const isSuperAdmin = user?.role === "superadmin";
@@ -51,7 +51,8 @@ export default function AdminSurvei() {
     const fetchData = async () => {
       try {
         if (activeTab === 0) {
-          const urlResponden = `/admin/survei/responden?periode_id=${selectedPeriode}${showTrash ? '&trashed=1' : ''}`;
+
+          const urlResponden = `/admin/survei/responden?periode_id=${selectedPeriode}`;
           const [resH, resR] = await Promise.all([
             api.get(`/admin/survei/hasil?periode_id=${selectedPeriode}`),
             api.get(urlResponden)
@@ -77,7 +78,6 @@ export default function AdminSurvei() {
             ipak: manualTren.map(t => t.IPAK)
           });
           
-
         } else if (activeTab === 2) {
           const res = await api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`);
           setPertanyaanList(res.data?.data || []);
@@ -88,7 +88,7 @@ export default function AdminSurvei() {
       } catch { toast.error("Gagal memuat data"); }
     };
     fetchData();
-  }, [activeTab, selectedPeriode, showTrash, periodeList]);
+  }, [activeTab, selectedPeriode, periodeList]); 
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,7 +123,6 @@ export default function AdminSurvei() {
     }
   };
 
- 
   const handleDeleteAllPertanyaan = async () => {
     if (!window.confirm("Yakin ingin menghapus SEMUA pertanyaan di periode ini? Tindakan ini tidak dapat dibatalkan.")) return;
     if (!pertanyaanList || pertanyaanList.length === 0) return;
@@ -162,29 +161,13 @@ export default function AdminSurvei() {
     if (!deleteTarget) return;
     try {
       await api.delete(`/admin/survei/responden/${deleteTarget.id}`);
-      toast.success("Responden dipindahkan ke tempat sampah");
+      toast.success("Responden berhasil dihapus");
       setDeleteTarget(null);
       api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
     } catch (err: any) { toast.error(err.response?.data?.message || "Gagal menghapus"); }
   };
 
-  const handleRestoreResponden = async (id: string) => {
-    try {
-      await api.post(`/admin/survei/responden/${id}/restore`);
-      toast.success("Responden berhasil dipulihkan");
-      api.get(`/admin/survei/responden?periode_id=${selectedPeriode}&trashed=1`).then(r => setDataResponden(r.data?.data?.responden || []));
-    } catch (err: any) { toast.error(err.response?.data?.message || "Gagal memulihkan"); }
-  };
-
-  const confirmForceDeleteResponden = async () => {
-    if (!forceDeleteTarget) return;
-    try {
-      await api.delete(`/admin/survei/responden/${forceDeleteTarget.id}/force-delete`);
-      toast.success("Responden berhasil dihapus permanen");
-      setForceDeleteTarget(null);
-      api.get(`/admin/survei/responden?periode_id=${selectedPeriode}&trashed=1`).then(r => setDataResponden(r.data?.data?.responden || []));
-    } catch (err: any) { toast.error(err.response?.data?.message || "Gagal menghapus permanen"); }
-  };
+  
 
   const openModal = (type: string, data: any = null) => {
     setModal({ type, data });
@@ -216,10 +199,7 @@ export default function AdminSurvei() {
           isSuperAdmin={isSuperAdmin} 
           onDetailClick={(id: string) => api.get(`/admin/survei/responden/${id}`).then(r => setDetailRes(r.data.data))} 
           onSoftDeleteClick={(id: string, nama: string) => setDeleteTarget({ id, nama })} 
-          onRestoreClick={handleRestoreResponden}
-          onForceDeleteClick={(id: string, nama: string) => setForceDeleteTarget({ id, nama })} 
-          showTrash={showTrash}
-          setShowTrash={setShowTrash}
+         
         />
       )}
 
@@ -258,7 +238,6 @@ export default function AdminSurvei() {
       <FormModal modal={modal} setModal={setModal} formData={formData} setFormData={setFormData} onSave={handleSave} />
       <DetailRespondenModal detailRes={detailRes} setDetailRes={setDetailRes} />
       <DeleteRespondenModal deleteTarget={deleteTarget} setDeleteTarget={setDeleteTarget} onConfirm={confirmDeleteResponden} />
-      <ForceDeleteRespondenModal target={forceDeleteTarget} setTarget={setForceDeleteTarget} onConfirm={confirmForceDeleteResponden} />
       <DeleteEntityModal target={deleteEntityTarget} setTarget={setDeleteEntityTarget} onConfirm={confirmDeleteEntity} isDeleting={isDeletingEntity} />
       <CloneModal showClone={showClone} setShowClone={setShowClone} selectedPeriode={selectedPeriode} periodeList={periodeList} onCloneSuccess={() => api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data))} />
     </div>

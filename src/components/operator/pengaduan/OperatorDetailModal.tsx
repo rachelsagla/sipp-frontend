@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { 
-  X, User, Shield, Send, CheckCircle, RotateCcw, AlertTriangle, 
+  X, User, Shield, Send, CheckCircle, AlertTriangle, 
   Paperclip, MessageSquare
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { 
   getDetailPengaduanOperator, 
   balasPengaduanOperator, 
-  updateStatusPengaduanOperator, 
-  reopenPengaduanOperator
+  updateStatusPengaduanOperator
 } from '@/lib/api/pengaduan';
 
 export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRefresh }: any) {
@@ -18,8 +17,6 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [balasan, setBalasan] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isReopenMode, setIsReopenMode] = useState(false);
-  const [alasanReopen, setAlasanReopen] = useState('');
   
   // STATE UNTUK LIGHTBOX PREVIEW GAMBAR
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -74,20 +71,6 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
       onRefresh();
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Gagal mengubah status.');
-    }
-  };
-
-  const handleReopen = async () => {
-    if (!alasanReopen.trim()) return toast.error('Alasan wajib diisi.');
-    try {
-      await reopenPengaduanOperator(pengaduanId, alasanReopen);
-      toast.success('Pengaduan berhasil dibatalkan selesainya.');
-      setIsReopenMode(false);
-      setAlasanReopen('');
-      fetchDetail();
-      onRefresh();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal reopen.');
     }
   };
 
@@ -263,6 +246,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                     <button 
                       onClick={() => handleUpdateStatus('selesai')} 
                       disabled={!hasFeedback}
+                      title={!hasFeedback ? "Pengadu belum memberikan feedback." : ""}
                       className={`w-full px-4 py-2.5 text-sm font-medium rounded-lg disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
                         hasFeedback ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-500'
                       }`}
@@ -270,38 +254,22 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                       <CheckCircle size={16} /> Selesai
                     </button>
                     {!hasFeedback && <p className="text-xs text-red-500 text-center italic">Menunggu feedback pengadu</p>}
-                    
-                    {/* 👇 TOMBOL BATALKAN SELESAI DITANGANI SUDAH DIHAPUS DARI SINI 👇 */}
                   </>
                 )}
 
                 {(status === 'baru_diteruskan' || status === 'diproses') && (
-                  <button onClick={() => handleUpdateStatus('menunggu_konfirmasi')} className="w-full px-4 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors">
+                  <button 
+                    onClick={() => handleUpdateStatus('menunggu_konfirmasi')} 
+                    disabled={!data?.bisa_selesai} 
+                    title={!data?.bisa_selesai ? "Balas pengaduan terlebih dahulu sebelum menyelesaikan." : ""}
+                    className="w-full px-4 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
                     Selesai Ditangani
                   </button>
                 )}
 
-                {/* 👇 TOMBOL REOPEN HANYA MUNCUL SAAT STATUS SELESAI 👇 */}
-                {status === 'selesai' && (
-                  <button onClick={() => setIsReopenMode(true)} className="w-full px-4 py-2.5 border border-blue-300 text-blue-700 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors">
-                    <RotateCcw size={16} /> Reopen Pengaduan
-                  </button>
-                )}
-              </div>
 
-              {isReopenMode && (
-                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
-                  <textarea
-                    rows={2} value={alasanReopen} onChange={(e) => setAlasanReopen(e.target.value)}
-                    placeholder="Alasan pembatalan..."
-                    className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-[#0088cc]"
-                  />
-                  <div className="flex gap-2">
-                    <button onClick={() => setIsReopenMode(false)} className="flex-1 py-1.5 text-xs border border-gray-300 rounded bg-white hover:bg-gray-50">Batal</button>
-                    <button onClick={handleReopen} className="flex-1 py-1.5 text-xs bg-[#0088cc] text-white rounded hover:bg-[#0077b3]">Simpan</button>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
 
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">

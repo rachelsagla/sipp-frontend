@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, UploadCloud, Trash2, FileText } from 'lucide-react';
+import { X, UploadCloud, Trash2, FileText, AlertTriangle, Loader2 } from 'lucide-react';
 import { getDokumenByLayanan, uploadDokumen, deleteDokumen } from '@/lib/api/dokumen';
 import toast from 'react-hot-toast';
 
@@ -19,6 +19,10 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
 
   const [jenis, setJenis] = useState('SOP'); 
   const [file, setFile] = useState<File | null>(null);
+
+  //  State untuk Modal Konfirmasi Hapus
+  const [docToDelete, setDocToDelete] = useState<any | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchDokumen = async () => {
     if (!layananId) return;
@@ -66,21 +70,28 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Yakin ingin menghapus dokumen ini?')) {
-      try {
-        await deleteDokumen(id);
-        toast.success('Dokumen berhasil dihapus');
-        fetchDokumen();
-      } catch (error) {
-        toast.error('Gagal menghapus dokumen');
-      }
+  // Fungsi Hapus dipisah menjadi 2: Buka modal & Eksekusi
+  const handleDeleteClick = (doc: any) => {
+    setDocToDelete(doc);
+  };
+
+  const executeDelete = async () => {
+    if (!docToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteDokumen(docToDelete.id);
+      toast.success('Dokumen berhasil dihapus');
+      setDocToDelete(null);
+      fetchDokumen();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Gagal menghapus dokumen');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      {/* max-w-4xl membuat modal lebih lebar */}
       <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-[90vh] overflow-y-auto">
         
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
@@ -89,7 +100,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
         </div>
         
         <div className="p-8 space-y-8">
-          {/* Form Upload */}
+          {/* Form Upload (Tidak Diubah) */}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
             <h3 className="font-bold text-sm text-gray-800 mb-4 flex items-center gap-2">
               <UploadCloud size={18}/> Tambah Dokumen
@@ -126,7 +137,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
             <p className="text-xs text-gray-500 mt-3">Format didukung: PDF, DOCX. File akan disimpan setelah backend terhubung.</p>
           </div>
 
-          {/* Tabel Dokumen */}
+
           <div className="border border-gray-200 rounded-xl overflow-hidden">
             <table className="w-full text-left text-sm">
               <thead className="bg-white border-b border-gray-200 text-gray-700 font-bold">
@@ -152,7 +163,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600">{doc.jumlah_unduhan || 0}</td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => handleDelete(doc.id)} className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded-md transition">
+                        <button onClick={() => handleDeleteClick(doc)} className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded-md transition">
                           <Trash2 size={16} />
                         </button>
                       </td>
@@ -166,6 +177,40 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
           </div>
         </div>
       </div>
+
+      {/* mODAL KONFIRMASI HAPUS  */}
+      {docToDelete && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 rounded-full bg-red-100 text-red-600">
+                <AlertTriangle size={24} />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900">Hapus Dokumen?</h3>
+            </div>
+            <p className="text-sm text-gray-600 mb-6">
+              Apakah Anda yakin ingin menghapus dokumen <strong>{docToDelete.nama_file}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button 
+                onClick={() => setDocToDelete(null)} 
+                disabled={isDeleting} 
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+              >
+                Batal
+              </button>
+              <button 
+                onClick={executeDelete} 
+                disabled={isDeleting} 
+                className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-red-600 hover:bg-red-700 flex items-center gap-2"
+              >
+                {isDeleting ? <Loader2 size={16} className="animate-spin" /> : null}
+                {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

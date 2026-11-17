@@ -7,6 +7,9 @@ import toast from 'react-hot-toast';
 import { cekStatusPengaduan } from '@/lib/api/pengaduan';
 import DetailPengaduanPublik from './DetailPengaduanPublik';
 
+
+const TICKET_REGEX = /^PGD-\d{8}-[A-Z0-9]{4}$/;
+
 export default function CekStatusPengaduan() {
   const [kodeTiket, setKodeTiket] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -15,8 +18,15 @@ export default function CekStatusPengaduan() {
 
   const handleCek = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!kodeTiket.trim()) {
+    const cleanKode = kodeTiket.trim().toUpperCase();
+
+    if (!cleanKode) {
       return toast.error('Masukkan kode tiket terlebih dahulu.');
+    }
+
+    //  Validasi format kode tiket sebelum ke API
+    if (!TICKET_REGEX.test(cleanKode)) {
+      return toast.error('Format kode tiket tidak valid. Harus PGD-YYYYMMDD-XXXX.');
     }
 
     setIsLoading(true);
@@ -24,7 +34,7 @@ export default function CekStatusPengaduan() {
     setDataPengaduan(null);
     
     try {
-      const res = await cekStatusPengaduan(kodeTiket.trim());
+      const res = await cekStatusPengaduan(cleanKode);
       const result = res?.data || res;
       setDataPengaduan(result);
       toast.success('Pengaduan ditemukan.');
@@ -42,7 +52,6 @@ export default function CekStatusPengaduan() {
   };
 
   return (
-    // HAPUS max-w, GUNAKAN w-full AGAR MENGIKUTI LEBAR LAYAR
     <div className="w-full pt-6 pb-12">
       
       {/* Header Section */}
@@ -64,9 +73,9 @@ export default function CekStatusPengaduan() {
           <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
-              placeholder="Contoh: PG-20261001-A1B2"
+              placeholder="Contoh: PGD-20261116-A1B2"
               value={kodeTiket}
-              onChange={(e) => setKodeTiket(e.target.value)}
+              onChange={(e) => setKodeTiket(e.target.value.toUpperCase())}
               className="flex-1 px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#1d4ed8] focus:border-[#1d4ed8] uppercase font-mono text-gray-700 text-sm bg-gray-50/50"
             />
             <button

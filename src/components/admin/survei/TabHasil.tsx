@@ -1,69 +1,20 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
-import { FileText, Eye, Trash2, RotateCcw, AlertOctagon, Inbox } from "lucide-react";
+import { FileText, Eye, Trash2 } from "lucide-react";
 import api from "@/lib/axios";
 import toast from "react-hot-toast";
-import { getTrashedResponden, restoreResponden, forceDeleteResponden } from "@/lib/api/survey";
 
 const COLORS = ["#1e3a8a", "#3b82f6", "#93c5fd", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
 export default function TabHasil({ 
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode, 
-  periodeList, isSuperAdmin, onDetailClick, 
-  onSoftDeleteClick, showTrash, setShowTrash, fetchDataParent 
+  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick 
 }: any) {
   
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
-  const [isForceDeleting, setIsForceDeleting] = useState(false);
-  const [trashedData, setTrashedData] = useState<any[]>([]);
-  const [isFetchingTrash, setIsFetchingTrash] = useState(false);
-  const [localForceDelete, setLocalForceDelete] = useState<{ id: string, nama: string } | null>(null);
 
-  const fetchTrashData = async () => {
-    setIsFetchingTrash(true);
-    try {
-      const res = await getTrashedResponden(selectedPeriode);
-      setTrashedData(res?.responden || res || []);
-    } catch (error) {
-      toast.error("Gagal memuat tempat sampah");
-    } finally {
-      setIsFetchingTrash(false);
-    }
-  };
-
-  useEffect(() => {
-    if (showTrash) fetchTrashData();
-  }, [showTrash, selectedPeriode]);
-
-  const confirmForceDelete = async () => {
-    if (!localForceDelete) return;
-    setIsForceDeleting(true); // Tambah loading
-    try {
-      await forceDeleteResponden(localForceDelete.id);
-      toast.success("Responden berhasil dihapus permanen");
-      setLocalForceDelete(null);
-      fetchTrashData();
-      if (fetchDataParent) fetchDataParent();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Gagal menghapus permanen");
-    } finally {
-      setIsForceDeleting(false); // Selesai loading
-    }
-  };
-
-  const handleRestore = async (id: string) => {
-    try {
-      await restoreResponden(id);
-      toast.success("Responden berhasil dipulihkan");
-      fetchTrashData();
-      if (fetchDataParent) fetchDataParent();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Gagal memulihkan data");
-    }
-  };
-
-  const displayData = showTrash ? trashedData : dataResponden;
+  const displayData = dataResponden;
 
   // FUNGSI BANTUAN DINAMIS
   const getMutu = (skor: number) => {
@@ -156,208 +107,184 @@ export default function TabHasil({
         <div className="flex gap-2"><button onClick={() => handleExport("excel")} className="flex items-center gap-2 border border-gray-300 bg-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50"><FileText size={16} /> Excel</button><button onClick={() => handleExport("pdf")} className="flex items-center gap-2 border border-gray-300 bg-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50"><FileText size={16} /> PDF</button></div>
       </div>
 
-      {!showTrash && (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {["IKM", "IPKP", "IPAK"].map(type => {
-              const isActive = activeType === type;
-              const key = type.toLowerCase();
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {["IKM", "IPKP", "IPAK"].map(type => {
+          const isActive = activeType === type;
+          const key = type.toLowerCase();
+          return (
+            <div 
+              key={type} 
+              onClick={() => setActiveType(type as any)}
+              className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
+                isActive 
+                  ? 'border-blue-600 ring-2 ring-blue-100 transform scale-[1.02]' 
+                  : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
+              }`}
+            >
+              <div className="flex justify-between items-start mb-2">
+                <h3 className={`font-bold uppercase text-lg ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>{type}</h3>
+                <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-blue-600' : 'bg-green-500'}`}>
+                  {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className={`text-3xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
+                  {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
+                </span>
+                <span className="text-xs text-gray-500">skala 100</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
+        <div className="h-64 mb-6">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartTren} barSize={60}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip cursor={{fill: 'transparent'}} formatter={(value: any) => value === 0 ? "-" : value} />
+              <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
+                {chartTren.map((entry: any, index: number) => (
+                  <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <table className="w-full text-left text-sm border-collapse">
+          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
+          <tbody>
+            {chartTren.map((row: any, i: number) => {
+              const hasData = row.Skor > 0; 
+              const mutu = getMutu(row.Skor);
               return (
-                <div 
-                  key={type} 
-                  onClick={() => setActiveType(type as any)}
-                  className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
-                    isActive 
-                      ? 'border-blue-600 ring-2 ring-blue-100 transform scale-[1.02]' 
-                      : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
-                  }`}
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className={`font-bold uppercase text-lg ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>{type}</h3>
-                    <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-blue-600' : 'bg-green-500'}`}>
-                      {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
-                    </div>
-                  </div>
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className={`text-3xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
-                      {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
+                <tr key={i} className="border-b border-gray-100">
+                  <td className="p-3 font-medium">{row.name}</td>
+                  <td className="p-3 font-bold">{row.Skor}</td>
+                  <td className="p-3">
+                    {hasData ? (
+                      <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
+                        {mutu.huruf}
+                      </span>
+                    ) : (
+                      <span className="bg-gray-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">
+                        -
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-800 text-lg mb-6">Demografi Responden</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(() => {
+            let L=0, P=0;
+            let u2035=0, u3650=0, u5165=0;
+            let sd=0, smp=0, sma=0, d3=0, s1=0, s2=0, s3=0;
+
+            (dataResponden || []).forEach((r: any) => { 
+              if (r.jenis_kelamin === 'L') L++; 
+              else if (r.jenis_kelamin === 'P') P++; 
+              
+              const umur = parseInt(r.umur); 
+              if (umur >= 20 && umur <= 35) u2035++; 
+              else if (umur >= 36 && umur <= 50) u3650++; 
+              else if (umur >= 51 && umur <= 65) u5165++; 
+
+              const pend = r.pendidikan || r.pendidikan_terakhir;
+              if (pend === 'SD') sd++;
+              else if (pend === 'SMP') smp++;
+              else if (pend === 'SMA/SMK' || pend === 'SMA') sma++;
+              else if (pend === 'D3' || pend === 'DIII') d3++;
+              else if (pend === 'S1') s1++;
+              else if (pend === 'S2') s2++;
+              else if (pend === 'S3') s3++;
+            });
+
+            return (
+              <>
+                {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
+                {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
+                {renderDonut([{ name: "SD", value: sd }, { name: "SMP", value: smp }, { name: "SMA", value: sma }, { name: "DIII", value: d3 }, { name: "S1", value: s1 }, { name: "S2", value: s2 }, { name: "S3", value: s3 }], "Pendidikan")}
+              </>
+            )
+          })()}
+        </div>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan {activeType}</h3>
+        <div className="space-y-4">
+          {(dataHasil?.statistik_per_pertanyaan || [])
+            .filter((q: any) => q.dipakai_untuk?.includes(activeType))
+            .map((q: any, i: number) => {
+              const isIkm = activeType === 'IKM';
+              const skorSpesifik = isIkm 
+                ? q.per_jenis?.[activeType]?.avg_skala_4 
+                : q.per_jenis?.[activeType]?.avg_skala_6;
+              
+              const skor = skorSpesifik ?? 0; 
+              const maxSkala = isIkm ? 4 : 6;
+              
+              if (skor === 0) return null;
+
+              const persentase = (skor / maxSkala) * 100;
+
+              return (
+                <div key={q.pertanyaan_id || i}>
+                  <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
+                    <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
+                    <span className="text-green-600 font-bold bg-green-50 px-2.5 py-1 rounded-md">
+                      {Number(skor).toFixed(2)} <span className="text-[10px] text-green-500 font-normal">/ {maxSkala}</span>
                     </span>
-                    <span className="text-xs text-gray-500">skala 100</span>
+                  </div>
+                  <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                    <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
-            <div className="h-64 mb-6">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartTren} barSize={60}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip cursor={{fill: 'transparent'}} formatter={(value: any) => value === 0 ? "-" : value} />
-                  <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
-                    {chartTren.map((entry: any, index: number) => (
-                      <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
-              <tbody>
-                {chartTren.map((row: any, i: number) => {
-                  const hasData = row.Skor > 0; 
-                  const mutu = getMutu(row.Skor);
-                  return (
-                    <tr key={i} className="border-b border-gray-100">
-                      <td className="p-3 font-medium">{row.name}</td>
-                      <td className="p-3 font-bold">{row.Skor}</td>
-                      <td className="p-3">
-                        {hasData ? (
-                          <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
-                            {mutu.huruf}
-                          </span>
-                        ) : (
-                          <span className="bg-gray-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">
-                            -
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="font-bold text-gray-800 text-lg mb-6">Demografi Responden</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {(() => {
-                let L=0, P=0;
-                let u2035=0, u3650=0, u5165=0;
-                let sd=0, smp=0, sma=0, d3=0, s1=0, s2=0, s3=0;
-
-                (dataResponden || []).forEach((r: any) => { 
-                  // Hitung JK
-                  if (r.jenis_kelamin === 'L') L++; 
-                  else if (r.jenis_kelamin === 'P') P++; 
-                  
-                  // Hitung Umur (Sesuai PDF)
-                  const umur = parseInt(r.umur); 
-                  if (umur >= 20 && umur <= 35) u2035++; 
-                  else if (umur >= 36 && umur <= 50) u3650++; 
-                  else if (umur >= 51 && umur <= 65) u5165++; 
-
-                  // Hitung Pendidikan (Sesuai PDF)
-                  const pend = r.pendidikan || r.pendidikan_terakhir;
-                  if (pend === 'SD') sd++;
-                  else if (pend === 'SMP') smp++;
-                  else if (pend === 'SMA/SMK' || pend === 'SMA') sma++;
-                  else if (pend === 'D3' || pend === 'DIII') d3++;
-                  else if (pend === 'S1') s1++;
-                  else if (pend === 'S2') s2++;
-                  else if (pend === 'S3') s3++;
-                });
-
-                return (
-                  <>
-                    {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
-                    {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
-                    {renderDonut([{ name: "SD", value: sd }, { name: "SMP", value: smp }, { name: "SMA", value: sma }, { name: "DIII", value: d3 }, { name: "S1", value: s1 }, { name: "S2", value: s2 }, { name: "S3", value: s3 }], "Pendidikan")}
-                  </>
-                )
-              })()}
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan {activeType}</h3>
-            <div className="space-y-4">
-              {(dataHasil?.statistik_per_pertanyaan || [])
-                .filter((q: any) => q.dipakai_untuk?.includes(activeType))
-                .map((q: any, i: number) => {
-                  const isIkm = activeType === 'IKM';
-                  const skorSpesifik = isIkm 
-                    ? q.per_jenis?.[activeType]?.avg_skala_4 
-                    : q.per_jenis?.[activeType]?.avg_skala_6;
-                  
-                  const skor = skorSpesifik ?? 0; 
-                  const maxSkala = isIkm ? 4 : 6;
-                  
-                  if (skor === 0) return null;
-
-                  const persentase = (skor / maxSkala) * 100;
-
-                  return (
-                    <div key={q.pertanyaan_id || i}>
-                      <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
-                        <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
-                        <span className="text-green-600 font-bold bg-green-50 px-2.5 py-1 rounded-md">
-                          {Number(skor).toFixed(2)} <span className="text-[10px] text-green-500 font-normal">/ {maxSkala}</span>
-                        </span>
-                      </div>
-                      <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
-                      </div>
-                    </div>
-                  );
-              })}
-              
-              {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => {
-                const isUsed = q.dipakai_untuk?.includes(activeType);
-                const skor = activeType === 'IKM' ? q.per_jenis?.IKM?.avg_skala_4 : q.per_jenis?.[activeType]?.avg_skala_6;
-                return isUsed && Number(skor ?? 0) > 0;
-              }).length === 0 && (
-                <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
-              )}
-            </div>
-          </div>
-        </>
-      )}
+              );
+          })}
+          
+          {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => {
+            const isUsed = q.dipakai_untuk?.includes(activeType);
+            const skor = activeType === 'IKM' ? q.per_jenis?.IKM?.avg_skala_4 : q.per_jenis?.[activeType]?.avg_skala_6;
+            return isUsed && Number(skor ?? 0) > 0;
+          }).length === 0 && (
+            <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
+          )}
+        </div>
+      </div>
 
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
-            <h3 className="font-bold text-gray-800 text-lg">{showTrash ? "Tempat Sampah Responden" : "Daftar Responden"}</h3>
-            <p className="text-xs text-gray-500">{showTrash ? "Data yang di-soft delete. Hapus permanen agar bisa menghapus periode." : "Data responden yang masih aktif."}</p>
+            <h3 className="font-bold text-gray-800 text-lg">Daftar Responden</h3>
+            <p className="text-xs text-gray-500">Data responden yang masih aktif.</p>
           </div>
-          
-          {isSuperAdmin && (
-            <button onClick={() => setShowTrash(!showTrash)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${showTrash ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700 hover:bg-orange-200'}`}>
-              <Inbox size={16} /> {showTrash ? "Kembali ke Responden Aktif" : "Lihat Tempat Sampah"}
-            </button>
-          )}
         </div>
 
         <table className="w-full text-left text-sm border-collapse">
           <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Nama</th><th className="p-3 border-b border-gray-200">JK</th><th className="p-3 border-b border-gray-200">Umur</th><th className="p-3 border-b border-gray-200">Pendidikan</th><th className="p-3 border-b border-gray-200">Layanan</th><th className="p-3 border-b border-gray-200">Waktu Submit</th><th className="p-3 border-b border-gray-200 text-center">Aksi</th></tr></thead>
           <tbody>
-            {isFetchingTrash ? (
-              <tr><td colSpan={7} className="text-center p-6 text-gray-500">Memuat tempat sampah...</td></tr>
-            ) : displayData.length === 0 ? (
-              <tr><td colSpan={7} className="text-center p-6 text-gray-500">{showTrash ? "Tempat sampah kosong." : "Belum ada responden aktif."}</td></tr>
+            {displayData.length === 0 ? (
+              <tr><td colSpan={7} className="text-center p-6 text-gray-500">Belum ada responden aktif.</td></tr>
             ) : (
               displayData.map((r: any) => (
                 <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="p-3 font-medium">{r.nama || r.nama_pengisi}</td>
                   <td className="p-3">{r.jenis_kelamin}</td><td className="p-3">{r.umur}</td><td className="p-3">{r.pendidikan || r.pendidikan_terakhir}</td><td className="p-3">{r.jenis_layanan}</td><td className="p-3 text-gray-500">{r.submitted_at}</td>
                   <td className="p-3 text-center flex items-center justify-center gap-2">
-                    {!showTrash ? (
-                      <>
-                        <button onClick={() => onDetailClick(r.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
-                        {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-orange-500 hover:text-orange-700 bg-orange-50 p-1.5 rounded-md transition-colors" title="Pindah ke Tempat Sampah"><Trash2 size={16} /></button>)}
-                      </>
-                    ) : (
-                      <>
-                        <button onClick={() => handleRestore(r.id)} className="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
-                      <button onClick={() => setLocalForceDelete({ id: r.id, nama: r.nama || r.nama_pengisi })} className="text-red-600 hover:text-red-800 bg-red-100 p-1.5 rounded-md transition-colors" title="Hapus Permanen"><Trash2 size={16} /></button>
-                      </>
-                    )}
+                  <button onClick={() => onDetailClick(r.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
+                    {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-orange-500 hover:text-orange-700 bg-orange-50 p-1.5 rounded-md transition-colors" title="Hapus Responden"><Trash2 size={16} /></button>)}
                   </td>
                 </tr>
               ))
@@ -365,30 +292,6 @@ export default function TabHasil({
           </tbody>
         </table>
       </div>
-
-   {localForceDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
-                <Trash2 size={24} />
-              </div>
-              <h4 className="text-lg font-bold text-gray-900">Hapus Permanen?</h4>
-            </div>
-            
-            <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-              Yakin ingin menghapus permanen responden <strong>{localForceDelete.nama}</strong>? Data yang sudah dihapus permanen <span className="text-red-600 font-semibold">tidak bisa dikembalikan</span>.
-            </p>
-            
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setLocalForceDelete(null)} disabled={isForceDeleting} className="px-4 py-2 rounded bg-gray-100 text-gray-800 text-sm font-medium hover:bg-gray-200 disabled:opacity-50">Batal</button>
-              <button type="button" onClick={confirmForceDelete} disabled={isForceDeleting} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-50">
-                {isForceDeleting ? "Menghapus..." : "Ya, Hapus Permanen"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
