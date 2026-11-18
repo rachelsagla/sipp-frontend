@@ -126,10 +126,9 @@ export default function DashboardPage() {
     { name: 'Tidak Puas', value: data.pengaduan?.kepuasan?.tidak_puas || 0, color: '#ef4444' },
   ];
 
-  return (
-    <div className="space-y-6 pb-12">
-      {/* Header Halaman */}
-      <div className="mb-6">
+   return (
+    <div className="-mt-6 px-8 pb-6 max-w-7xl mx-auto space-y-6 relative">
+      <div className="mb-2 flex justify-between items-center mt-2">
         <h2 className="text-2xl font-bold text-gray-900">Beranda Admin</h2>
         <p className="text-sm text-gray-500 mt-1">Ringkasan data SIPP BKPSDM</p>
       </div>

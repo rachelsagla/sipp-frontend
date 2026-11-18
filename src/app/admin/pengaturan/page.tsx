@@ -20,7 +20,8 @@ export default function PengaturanPage() {
   ];
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+      <div className="-mt-8 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
+      <div className="mb-6"></div>
       {/* Header Halaman */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">Pengaturan</h1>

@@ -107,7 +107,7 @@ export default function ManajemenUserPage() {
     if (type === 'delete') return {
       title: 'Hapus Akun?', description: `Akun ${user.name} akan dihapus (Soft Delete).`, actionType: 'danger' as const, actionText: 'Ya, Hapus'
     };
-    // 🆕 Konfigurasi untuk Reset Password
+
     if (type === 'reset') return {
       title: 'Reset Password?', description: `Password akun ${user.name} akan direset ke 8 digit terakhir NIP.`, actionType: 'warning' as const, actionText: 'Ya, Reset'
     };
@@ -117,10 +117,10 @@ export default function ManajemenUserPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div className="-mt-5 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Manajemen Akun</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Manajemen Akun</h1>
           <p className="text-sm text-gray-500 mt-1">Kelola akun admin, superadmin, dan operator bidang.</p>
         </div>
         

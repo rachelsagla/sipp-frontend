@@ -2,9 +2,9 @@
 import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
-import { 
-  CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock, 
-  ShieldCheck, ArrowRight, CalendarX 
+import {
+  CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock,
+  ShieldCheck, ArrowRight, CalendarX, Timer,
 } from "lucide-react";
 
 const SCALE = [
@@ -13,43 +13,40 @@ const SCALE = [
   { v: 5, t: "Puas" }, { v: 6, t: "Sangat Puas" },
 ];
 
+const MIN_FILL_SECONDS = 30;
+
 export default function SurveiPublikPage() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState<any>(null);
-  
-  const [form, setForm] = useState({ 
-    nama_pengisi: "", 
-    no_hp: "", 
-    jenis_kelamin: "", 
-    umur: "", 
-    pendidikan_terakhir: "", 
-    jenis_layanan_survei_id: "", 
-    saran: "", 
-    jawaban: {} as Record<string, number> 
+
+  const [form, setForm] = useState({
+    nama_pengisi: "", no_hp: "", jenis_kelamin: "", umur: "",
+    pendidikan_terakhir: "", jenis_layanan_survei_id: "", saran: "",
+    jawaban: {} as Record<string, number>,
   });
 
-
   const [honeypot, setHoneypot] = useState("");
-  
-  // PERBAIKAN: Gunakan 0 sebagai nilai awal agar tidak error saat Server-Side Rendering
+
   const startTime = useRef<number>(0);
 
   useEffect(() => {
-    // PERBAIKAN: Isi waktu asli saat komponen sudah berjalan di browser
-    startTime.current = Date.now();
-
     api.get("/public/survei/form")
       .then((res) => {
         if (res.data?.data) {
           setData(res.data.data);
+          startTime.current = Date.now();
         } else {
           toast.error("Survei tutup.", { id: "survei-tutup" });
         }
       })
-      .catch(() => {
-        toast.error("Gagal memuat form.", { id: "gagal-survei" });
+      .catch((err) => {
+        if (err?.response?.status === 429) {
+          toast.error("Terlalu banyak percobaan. Mohon tunggu 1 menit.", { id: "rate-limit", duration: 6000 });
+        } else {
+          toast.error("Gagal memuat form.", { id: "gagal-survei" });
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -62,27 +59,34 @@ export default function SurveiPublikPage() {
       if (!/^[0-9+\-\s]{8,20}$/.test(no_hp)) return toast.error("Format HP tidak valid.");
     }
     if (step === 2 && Object.keys(form.jawaban).length < data.pertanyaan.length) return toast.error("Masih ada pertanyaan kosong.");
-    setStep(step + 1); 
+    setStep(step + 1);
     window.scrollTo(0, 0);
   };
 
   const handleSubmit = async () => {
+    const elapsedSec = Math.floor((Date.now() - startTime.current) / 1000);
+    if (elapsedSec < MIN_FILL_SECONDS) {
+      const sisa = MIN_FILL_SECONDS - elapsedSec;
+      toast.error(`Mohon isi survei dengan teliti. Silakan tunggu ${sisa} detik lagi sebelum mengirim.`, { duration: 5000 });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
-        ...form, 
+        ...form,
         umur: parseInt(form.umur),
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
-        
-        // Data Anti-Bot
-        website: honeypot, 
-        form_loaded_at: startTime.current 
+        website: honeypot,
+        form_loaded_at: startTime.current,
       };
-      
       await api.post("/public/survei/submit", payload);
-
       setStep(4);
-    } catch (err: any) { 
+    } catch (err: any) {
+      if (err?.response?.status === 429) {
+        toast.error("Terlalu banyak percobaan. Mohon tunggu 1 menit sebelum mencoba lagi.", { duration: 6000 });
+        return;
+      }
       let errorMsg = "Gagal mengirim survei.";
       if (err.response?.data?.errors) {
         const firstErrorKey = Object.keys(err.response.data.errors)[0];
@@ -92,9 +96,9 @@ export default function SurveiPublikPage() {
       } else if (err.message) {
         errorMsg = err.message;
       }
-      toast.error(errorMsg, { duration: 6000 }); 
-    } finally { 
-      setSubmitting(false); 
+      toast.error(errorMsg, { duration: 6000 });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -104,23 +108,16 @@ export default function SurveiPublikPage() {
     return (
       <div className="container mx-auto px-4 py-12 max-w-5xl animate-fadeIn">
         <div className="bg-white p-12 md:p-20 rounded-2xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.1)] border border-gray-100 w-full flex flex-col items-center text-center">
-          
           <div className="w-24 h-24 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
             <CalendarX size={48} strokeWidth={1.5} />
           </div>
-
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">Survei Belum Dibuka</h2>
           <p className="text-gray-500 leading-relaxed text-base max-w-xl mb-8">
             Mohon maaf, saat ini belum ada periode survei yang aktif. Silakan kembali lagi nanti atau hubungi admin untuk informasi lebih lanjut.
           </p>
-
-          <button 
-            onClick={() => window.location.href = '/'} 
-            className="px-8 py-3 bg-[#1d4ed8] text-white rounded-xl text-sm font-semibold hover:bg-[#1e40af] transition-colors shadow-sm"
-          >
+          <button onClick={() => window.location.href = "/"} className="px-8 py-3 bg-[#1d4ed8] text-white rounded-xl text-sm font-semibold hover:bg-[#1e40af] transition-colors shadow-sm">
             Kembali ke Beranda
           </button>
-
         </div>
       </div>
     );
@@ -141,13 +138,13 @@ export default function SurveiPublikPage() {
 
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
         {SCALE.map((opt) => (
-          <button 
+          <button
             type="button"
-            key={opt.v} 
-            onClick={() => setForm({ ...form, jawaban: { ...form.jawaban, [q.id]: opt.v } })} 
+            key={opt.v}
+            onClick={() => setForm({ ...form, jawaban: { ...form.jawaban, [q.id]: opt.v } })}
             className={`flex flex-col items-center justify-center py-3 px-1 rounded-lg border-2 transition-all duration-200 ${
-              form.jawaban[q.id] === opt.v 
-                ? `${color} text-white border-transparent shadow-lg transform scale-105` 
+              form.jawaban[q.id] === opt.v
+                ? `${color} text-white border-transparent shadow-lg transform scale-105`
                 : "bg-white border-gray-100 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
             }`}
           >
@@ -165,15 +162,13 @@ export default function SurveiPublikPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
-      
-      {/* INPUT HONEYPOT TERSEMBUNYI */}
-      <div className="hidden" aria-hidden="true">
+      <div style={{ position: "absolute", left: "-9999px", opacity: 0 }} aria-hidden="true">
         <label>Jangan diisi kolom ini</label>
-        <input 
-          type="text" 
-          name="website" 
-          value={honeypot} 
-          onChange={(e) => setHoneypot(e.target.value)} 
+        <input
+          type="text"
+          name="website"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
           tabIndex={-1}
           autoComplete="off"
         />
@@ -185,7 +180,7 @@ export default function SurveiPublikPage() {
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">Survei Kepuasan dan Persepsi Pelayanan BKPSDM</h1>
             <p className="text-gray-600 max-w-2xl mx-auto">Partisipasi Bapak/Ibu sangat berarti dalam membantu kami meningkatkan kualitas pelayanan BKPSDM.</p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
             <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm">
               <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
@@ -196,7 +191,7 @@ export default function SurveiPublikPage() {
                 <p className="text-sm text-gray-500 leading-relaxed">Mengukur tingkat kepuasan masyarakat terhadap kualitas pelayanan serta persepsi integritas pelayanan di lingkungan BKPSDM.</p>
               </div>
             </div>
-            
+
             <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm">
               <div className="w-12 h-12 bg-orange-50 text-orange-500 rounded-lg flex items-center justify-center shrink-0">
                 <Clock size={24} />
@@ -208,13 +203,25 @@ export default function SurveiPublikPage() {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm mb-10">
+          <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm mb-5">
             <div className="w-12 h-12 bg-green-50 text-green-600 rounded-lg flex items-center justify-center shrink-0">
               <ShieldCheck size={24} />
             </div>
             <div>
               <h3 className="font-bold text-gray-800 mb-1">Kerahasiaan Data</h3>
               <p className="text-sm text-gray-500 leading-relaxed">Data responden bersifat rahasia dan hanya digunakan untuk kepentingan evaluasi serta pengambilan kebijakan pelayanan (sistem akan menampilkan data secara agregat).</p>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm mb-10">
+            <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center shrink-0">
+              <Timer size={24} />
+            </div>
+            <div>
+              <h3 className="font-bold text-gray-800 mb-1">Waktu Pengisian Minimal</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">
+                Untuk menjaga kualitas data, survei tidak dapat dikirim kurang dari <span className="font-bold text-purple-700">{MIN_FILL_SECONDS} detik</span> setelah halaman dibuka. Mohon isi dengan teliti.
+              </p>
             </div>
           </div>
 
@@ -232,7 +239,7 @@ export default function SurveiPublikPage() {
 
       {step > 0 && (
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-10 animate-fadeIn">
-          
+
           {step < 4 && (
             <div className="mb-10 flex items-center justify-between relative max-w-lg mx-auto">
               <div className="absolute left-0 top-1/2 w-full h-1 bg-gray-100 -z-10"></div>
@@ -245,41 +252,40 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 1: DATA DIRI */}
           {step === 1 && (
             <div className="space-y-5">
               <div className="text-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Data Diri</h2>
                 <p className="text-sm text-gray-500 mt-1">Lengkapi data diri Anda untuk keperluan analisis demografi.</p>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Nama <span className="text-red-500">*</span></label>
-                <input 
-                  type="text" 
-                  placeholder="Nama lengkap" 
+                <input
+                  type="text"
+                  placeholder="Nama lengkap"
                   value={form.nama_pengisi}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                  onChange={(e) => setForm({...form, nama_pengisi: e.target.value})} 
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                  onChange={(e) => setForm({...form, nama_pengisi: e.target.value})}
                 />
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">No. HP <span className="text-red-500">*</span></label>
-                  <input 
-                    type="text" 
-                    placeholder="08xxxxxxxxxx" 
+                  <input
+                    type="text"
+                    placeholder="08xxxxxxxxxx"
                     value={form.no_hp}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                    onChange={(e) => setForm({...form, no_hp: e.target.value})} 
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    onChange={(e) => setForm({...form, no_hp: e.target.value})}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Kelamin <span className="text-red-500">*</span></label>
-                  <select 
+                  <select
                     value={form.jenis_kelamin}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                     onChange={(e) => setForm({...form, jenis_kelamin: e.target.value})}
                   >
                     <option value="">— Pilih —</option>
@@ -289,19 +295,19 @@ export default function SurveiPublikPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Umur <span className="text-red-500">*</span></label>
-                  <input 
-                    type="number" 
-                    placeholder="Contoh: 35" 
+                  <input
+                    type="number"
+                    placeholder="Contoh: 35"
                     value={form.umur}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                    onChange={(e) => setForm({...form, umur: e.target.value})} 
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    onChange={(e) => setForm({...form, umur: e.target.value})}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Pendidikan Terakhir <span className="text-red-500">*</span></label>
-                  <select 
+                  <select
                     value={form.pendidikan_terakhir}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                     onChange={(e) => setForm({...form, pendidikan_terakhir: e.target.value})}
                   >
                     <option value="">— Pilih —</option>
@@ -309,25 +315,25 @@ export default function SurveiPublikPage() {
                   </select>
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Layanan yang Anda Terima <span className="text-red-500">*</span></label>
-                <select 
+                <select
                   value={form.jenis_layanan_survei_id}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                   onChange={(e) => setForm({...form, jenis_layanan_survei_id: e.target.value})}
                 >
                   <option value="">— Pilih jenis layanan —</option>
-                  {data.jenis_layanan.map((jl: any) => <option key={jl.id} value={jl.id}>{jl.nama_jenis}</option>)}
+                  {(data.jenis_layanan || []).map((jl: any) => <option key={jl.id} value={jl.id}>{jl.nama_jenis}</option>)}
                 </select>
                 <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><Info size={14}/> Anda dapat mengisi survei lebih dari satu kali untuk jenis layanan yang berbeda.</p>
               </div>
-              
+
               <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm flex gap-3 mt-6">
                 <Info size={20} className="shrink-0" />
                 <p>Semua field bertanda <span className="text-red-500 font-bold">*</span> wajib diisi. Data Anda tidak akan ditampilkan ke publik.</p>
               </div>
-              
+
               <div className="flex justify-end pt-6 border-t mt-8">
                 <button type="button" onClick={handleNext} className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 transition-all shadow-md">
                   Lanjut <ChevronRight size={18} />
@@ -336,43 +342,42 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 2: PERTANYAAN */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Penilaian Layanan</h2>
                 <p className="text-sm text-gray-500 mt-1">Berikan penilaian sesuai pengalaman Anda terhadap layanan BKPSDM.</p>
               </div>
-              
+
               <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm flex items-center gap-3 mb-6 font-medium border border-blue-100">
                 <Info size={18} /> Beri penilaian skala 1 (Sangat Tidak Puas) hingga 6 (Sangat Puas).
               </div>
-              
+
               <div className="space-y-4">
                 <h3 className="text-lg font-bold text-blue-700 flex items-center gap-2 pb-2">
                   <div className="w-1.5 h-6 bg-blue-700 rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
                 </h3>
                 {renderQ("IKM", "bg-blue-700")}
               </div>
-              
+
               <div className="space-y-4 pt-8 border-t-2 border-dashed border-gray-200">
                 <h3 className="text-lg font-bold text-emerald-600 flex items-center gap-2 pb-2">
                   <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div> Anti Korupsi (IPAK)
                 </h3>
                 {renderQ("IPAK", "bg-emerald-600")}
               </div>
-              
+
               <div className="pt-4">
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Saran / Masukan (Opsional)</label>
-                <textarea 
+                <textarea
                   value={form.saran}
-                  className="w-full border border-gray-300 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" 
-                  rows={3} 
-                  placeholder="Sampaikan saran atau masukan Anda..." 
-                  onChange={(e) => setForm({...form, saran: e.target.value})} 
+                  className="w-full border border-gray-300 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={3}
+                  placeholder="Sampaikan saran atau masukan Anda..."
+                  onChange={(e) => setForm({...form, saran: e.target.value})}
                 />
               </div>
-              
+
               <div className="flex justify-between pt-6 border-t mt-8">
                 <button type="button" onClick={() => setStep(1)} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
                   <ChevronLeft size={18} /> Kembali
@@ -384,14 +389,13 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 3: KONFIRMASI */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Konfirmasi</h2>
                 <p className="text-sm text-gray-500 mt-1">Periksa kembali data dan jawaban Anda sebelum dikirim.</p>
               </div>
-              
+
               <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                 <div className="bg-gray-50 p-4 border-b font-bold text-gray-700">Data Responden</div>
                 <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
@@ -403,7 +407,7 @@ export default function SurveiPublikPage() {
                   ))}
                 </div>
               </div>
-              
+
               <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                 <div className="bg-gray-50 p-4 border-b font-bold text-gray-700">Ringkasan Jawaban</div>
                 <div className="p-5 space-y-3">
@@ -415,7 +419,7 @@ export default function SurveiPublikPage() {
                   ))}
                 </div>
               </div>
-              
+
               <div className="flex justify-between pt-6 border-t mt-8">
                 <button type="button" onClick={() => setStep(2)} disabled={submitting} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-all">
                   <ChevronLeft size={18} /> Kembali
@@ -427,7 +431,6 @@ export default function SurveiPublikPage() {
             </div>
           )}
 
-          {/* STEP 4: SUKSES */}
           {step === 4 && (
             <div className="text-center py-16 space-y-4 max-w-md mx-auto animate-fadeIn">
               <div className="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">

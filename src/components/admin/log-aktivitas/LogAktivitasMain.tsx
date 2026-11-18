@@ -63,8 +63,8 @@ export default function LogAktivitasMain() {
   }, [isSuperadmin]); // Tambahkan isSuperadmin sebagai dependency
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-8"> {/* Saya tambahkan padding p-4 md:p-8 agar tidak mepet ke pinggir layar */}
-      {/* Header & Subtitle */}
+      <div className="-mt-8 px-6 pb-6 max-w-7xl mx-auto space-y-5 relative">
+        <div className="mb-5"></div>
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           Log Aktivitas {isSuperadmin ? 'Superadmin' : 'Admin'}

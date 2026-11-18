@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Ticket, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cekStatusPengaduan } from '@/lib/api/pengaduan';
 import DetailPengaduanPublik from './DetailPengaduanPublik';
-
 
 const TICKET_REGEX = /^PGD-\d{8}-[A-Z0-9]{4}$/;
 
@@ -16,15 +15,30 @@ export default function CekStatusPengaduan() {
   const [dataPengaduan, setDataPengaduan] = useState<any>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const handleCek = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanKode = kodeTiket.trim().toUpperCase();
+  // STATE UNTUK BANNER LOCALSTORAGE
+  const [savedTiket, setSavedTiket] = useState<any[]>([]);
+  const [showBanner, setShowBanner] = useState(true);
+
+  useEffect(() => {
+    // Baca tiket dari localStorage pas halaman dibuka
+    const localData = localStorage.getItem('sipp_pengaduan');
+    if (localData) {
+      try {
+        setSavedTiket(JSON.parse(localData));
+      } catch (e) {
+        console.error('Gagal membaca tiket tersimpan', e);
+      }
+    }
+  }, []);
+
+  // Fungsi pencarian utama yang menerima parameter string
+  const fetchStatus = async (kode: string) => {
+    const cleanKode = kode.trim().toUpperCase();
 
     if (!cleanKode) {
       return toast.error('Masukkan kode tiket terlebih dahulu.');
     }
 
-    //  Validasi format kode tiket sebelum ke API
     if (!TICKET_REGEX.test(cleanKode)) {
       return toast.error('Format kode tiket tidak valid. Harus PGD-YYYYMMDD-XXXX.');
     }
@@ -45,15 +59,61 @@ export default function CekStatusPengaduan() {
     }
   };
 
+  const handleCek = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchStatus(kodeTiket);
+  };
+
   const handleReset = () => {
     setDataPengaduan(null);
     setKodeTiket('');
     setHasSearched(false);
   };
 
+  // Fungsi saat tiket di banner diklik
+  const handleClickBannerTiket = (kode: string) => {
+    setKodeTiket(kode); // Isi input
+    fetchStatus(kode); // Langsung cari
+  };
+
   return (
     <div className="w-full pt-6 pb-12">
       
+      {/* BANNER PENGINGAT TIKET */}
+      {savedTiket.length > 0 && showBanner && (
+        <div className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex items-start gap-3 w-full">
+            <div className="bg-blue-100 p-2 rounded-full text-blue-600 shrink-0">
+              <Ticket size={24} />
+            </div>
+            <div className="w-full">
+              <h3 className="font-bold text-blue-900 mb-1">Kamu punya {savedTiket.length} tiket tersimpan di browser ini</h3>
+              <p className="text-sm text-blue-700 mb-3">Klik salah satu kode tiket di bawah untuk langsung mengecek statusnya:</p>
+              
+              <div className="flex flex-wrap gap-2">
+                {savedTiket.map((t, i) => (
+                  <button 
+                    key={i}
+                    onClick={() => handleClickBannerTiket(t.kode_tiket)}
+                    className="bg-white border border-blue-300 px-3 py-1.5 rounded-md text-xs font-mono font-bold text-blue-700 hover:bg-blue-100 hover:border-blue-400 transition shadow-sm"
+                  >
+                    {t.kode_tiket}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          
+          <button 
+            onClick={() => setShowBanner(false)}
+            className="text-blue-400 hover:text-blue-600 absolute top-3 right-3 md:static md:self-start"
+            title="Tutup pengingat"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
+
       {/* Header Section */}
       <div className="text-center mb-10">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#1d4ed8] mb-4">
@@ -94,7 +154,7 @@ export default function CekStatusPengaduan() {
       {dataPengaduan ? (
         <DetailPengaduanPublik 
           data={dataPengaduan} 
-          onRefresh={() => handleCek(new Event('submit') as any)} 
+          onRefresh={() => fetchStatus(kodeTiket)} // Perbaikan: Panggil fetchStatus dengan kode saat ini
           onReset={handleReset} 
         />
       ) : (

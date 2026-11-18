@@ -2,13 +2,17 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Paperclip, AlertCircle, Copy, CheckCircle2, Info, Download } from 'lucide-react';
+import { Paperclip, AlertCircle, Copy, CheckCircle2, Info, Download, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import * as htmlToImage from 'html-to-image';
 import { getKategoriPengaduan, submitPengaduan } from '@/lib/api/pengaduan';
 
 export default function FormPengaduan() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // REF UNTUK MENANGKAP GAMBAR (Diarahkan ke elemen tersembunyi)
+  const tiketCardRef = useRef<HTMLDivElement>(null);
 
   const [kategoriList, setKategoriList] = useState<any[]>([]);
   const [kategoriId, setKategoriId] = useState('');
@@ -22,6 +26,10 @@ export default function FormPengaduan() {
   const [kodeTiket, setKodeTiket] = useState('');
   const [isCopied, setIsCopied] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // STATE UNTUK TANGGAL (Mengatasi Error Hydration Next.js)
+  const [tanggalCetak, setTanggalCetak] = useState('');
 
   useEffect(() => {
     setIsSuccessModalOpen(false);
@@ -32,6 +40,11 @@ export default function FormPengaduan() {
     setLampiran(null);
     setIsChecked(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    
+    // Set tanggal setelah komponen render di client (Browser)
+    setTanggalCetak(new Date().toLocaleDateString('id-ID', { 
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+    }));
   }, []);
 
   useEffect(() => {
@@ -73,9 +86,16 @@ export default function FormPengaduan() {
         setKodeTiket(newTiket);
         setIsSuccessModalOpen(true);
         
+        // SIMPAN KE LOCALSTORAGE
         const savedComplaints = JSON.parse(localStorage.getItem('sipp_pengaduan') || '[]');
-        savedComplaints.push({ kode_tiket: newTiket, tanggal: new Date().toISOString(), status_terakhir: 'baru' });
-        localStorage.setItem('sipp_pengaduan', JSON.stringify(savedComplaints));
+        if (!savedComplaints.some((t: any) => t.kode_tiket === newTiket)) {
+          savedComplaints.push({ 
+            kode_tiket: newTiket, 
+            tanggal: new Date().toISOString(), 
+            status_terakhir: 'baru' 
+          });
+          localStorage.setItem('sipp_pengaduan', JSON.stringify(savedComplaints));
+        }
       }
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Gagal mengirim pengaduan.');
@@ -91,23 +111,133 @@ export default function FormPengaduan() {
     setTimeout(() => setIsCopied(false), 3000);
   };
 
-  const downloadTxt = () => {
-    const element = document.createElement("a");
-    const file = new Blob([`Kode Tiket Pengaduan SIPP BKPSDM:\n\n${kodeTiket}\n\nSimpan kode ini. Tidak dapat dipulihkan jika hilang.`], {type: 'text/plain'});
-    element.href = URL.createObjectURL(file);
-    element.download = `Tiket_Pengaduan_${kodeTiket}.txt`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
+  // FUNGSI DOWNLOAD GAMBAR (Versi Anti-Gagal)
+  const downloadImage = async () => {
+    if (!tiketCardRef.current) return;
+    setIsDownloading(true);
+    const tid = toast.loading('Menyiapkan gambar e-ticket...');
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const dataUrl = await htmlToImage.toPng(tiketCardRef.current, {
+        quality: 1,
+        pixelRatio: 3, 
+        backgroundColor: '#ffffff',
+        filter: (node) => {
+          if (node.tagName === 'IMG') {
+            return (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0;
+          }
+          return true;
+        }
+      });
+
+      const link = document.createElement('a');
+      link.download = `Bukti-Pengaduan-${kodeTiket}.png`;
+      link.href = dataUrl;
+      link.click();
+      
+      toast.success('E-Ticket berhasil diunduh', { id: tid });
+    } catch (err: any) {
+      console.error("Detail Error Download:", err);
+      toast.error(`Gagal: ${err.message || 'Error tidak diketahui'}`, { id: tid, duration: 5000 });
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const handleNavigasi = (path: string) => {
     setIsSuccessModalOpen(false);
-    window.location.href = path;
+    router.push(path);
   };
+
+  const selectedKategori = kategoriList.find((k) => k.id === kategoriId)?.nama_kategori || 'Layanan BKPSDM';
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* 
+        =======================================================================
+        OFF-SCREEN TICKET DESIGN (Hanya muncul pas di-download)
+        =======================================================================
+      */}
+      <div 
+        style={{ position: 'absolute', left: '-9999px', top: '-9999px' }} 
+        aria-hidden="true"
+      >
+        <div 
+          ref={tiketCardRef} 
+          style={{ width: '800px', backgroundColor: '#ffffff', fontFamily: 'sans-serif' }} 
+          className="p-10"
+        >
+          {/* KOP SURAT */}
+          <div className="flex items-center border-b-4 border-double border-gray-800 pb-6 mb-8">
+            
+            {/* LOGO ASLI BKPSDM */}
+            <img 
+              src="/logo-bkpsdm.png" 
+              alt="Logo BKPSDM" 
+              className="w-24 h-24 object-contain mr-6" 
+            />
+            
+            <div className="text-center flex-1">
+              <h1 className="text-2xl font-bold text-gray-900">PEMERINTAH KABUPATEN BULELENG</h1>
+              <h2 className="text-3xl font-extrabold text-blue-900">BADAN KEPEGAWAIAN DAN PENGEMBANGAN SDM</h2>
+              <p className="text-sm text-gray-600 mt-1">Jalan Raya Baktiseraga, Singaraja, Bali | Email: bkpsdm@bulelengkab.go.id</p>
+            </div>
+          </div>
+
+          {/* JUDUL DOKUMEN */}
+          <div className="text-center mb-8">
+            <h3 className="text-xl font-bold text-gray-800 uppercase tracking-widest border-b-2 border-gray-300 pb-2 inline-block">
+              BUKTI PENGADUAN MASYARAKAT (E-TICKET)
+            </h3>
+          </div>
+
+          {/* ISI TIKET */}
+          <div className="flex flex-col gap-6">
+            <div className="space-y-6">
+              <div>
+                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Kode Tiket</p>
+                <div className="bg-gray-100 border-2 border-gray-300 border-dashed rounded-lg p-6 text-center">
+                  <span className="text-4xl font-mono font-black text-blue-700 tracking-[0.2em]">{kodeTiket}</span>
+                </div>
+              </div>
+
+              <table className="w-full text-sm">
+                <tbody>
+                  <tr>
+                    <td className="py-2 font-semibold text-gray-600 w-1/3">Tanggal Diterbitkan</td>
+                    <td className="py-2 text-gray-900">: {tanggalCetak}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold text-gray-600">Kategori Laporan</td>
+                    <td className="py-2 text-gray-900">: {selectedKategori}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold text-gray-600">Sifat Pengaduan</td>
+                    <td className="py-2 text-gray-900">: Anonim</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="bg-red-50 border-l-4 border-red-500 p-4 text-sm text-red-800 mt-6">
+                <p className="font-bold mb-1">PERHATIAN PENTING:</p>
+                <p>Simpan dokumen/gambar ini sebaik mungkin. Kode tiket ini bersifat <strong>rahasia dan tidak dapat dipulihkan</strong> apabila hilang. Gunakan kode ini untuk melacak status balasan dari operator melalui menu Cek Status Pengaduan.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* FOOTER */}
+          <div className="mt-12 pt-4 border-t border-gray-300 text-center text-xs text-gray-500">
+            &copy; 2026 BKPSDM Kabupaten Buleleng. All Rights Reserved.
+          </div>
+        </div>
+      </div>
+
+      {/* =======================================================================
+          UI HALAMAN ASLI (YANG DILIHAT USER)
+          =======================================================================
+      */}
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-3">Sampaikan Pengaduan Anda</h1>
         <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
@@ -186,6 +316,7 @@ export default function FormPengaduan() {
               <h3 className="text-2xl font-bold text-gray-900 mb-2">Pengaduan Berhasil Dikirim</h3>
               <p className="text-gray-500 text-sm mb-6">Terima kasih atas laporan Anda. Pengaduan akan segera ditindaklanjuti oleh admin BKPSDM.</p>
               
+              {/* KOTAK BIRU PLACEHOLDER */}
               <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 mb-5 bg-gray-50/50">
                 <p className="text-sm text-gray-500 mb-2">Kode Tiket Anda</p>
                 <span className="text-2xl font-mono font-bold tracking-widest text-[#1d4ed8] block mb-3">{kodeTiket}</span>
@@ -198,10 +329,12 @@ export default function FormPengaduan() {
                     Salin Kode
                   </button>
                   <button 
-                    onClick={downloadTxt} 
-                    className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+                    onClick={downloadImage} 
+                    disabled={isDownloading}
+                    className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#1d4ed8] border border-[#1d4ed8] text-white rounded-lg text-sm font-medium hover:bg-[#1e40af] transition-colors shadow-sm disabled:opacity-50"
                   >
-                    <Download size={16} /> Download
+                    {isDownloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                    {isDownloading ? "Proses..." : "Unduh E-Ticket"}
                   </button>
                 </div>
               </div>
@@ -243,7 +376,6 @@ export default function FormPengaduan() {
               </label>
 
               <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
-                {/* TOMBOL NAVIGASI SUDAH DIGANTI KE WINDOW.LOCATION.HREF */}
                 <button 
                   onClick={() => handleNavigasi('/pengaduan/cek')} 
                   disabled={!isConfirmed} 

@@ -188,7 +188,7 @@ export default function AdminPortalPage() {
                       <button onClick={() => { setEditData(item); setIsModalOpen(true); }} className="text-gray-400 hover:text-blue-600" title="Edit">
                         <Edit size={16} />
                       </button>
-                      {/* 🆕 Ubah pemanggilan handleDelete */}
+                      {/*  Ubah pemanggilan handleDelete */}
                       <button onClick={() => handleDeleteClick(item)} className="text-gray-400 hover:text-red-600" title="Hapus">
                         <Trash2 size={16} />
                       </button>

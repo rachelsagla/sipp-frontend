@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
 import api from "@/lib/axios";
 import toast from "react-hot-toast";
+import { AlertTriangle, X } from "lucide-react";
 import { FormModal, DetailRespondenModal, DeleteRespondenModal, DeleteEntityModal, CloneModal } from "@/components/admin/survei/SurveiModals";
 import TabHasil from "@/components/admin/survei/TabHasil";
 import TabPeriode from "@/components/admin/survei/TabPeriode";
@@ -10,6 +11,14 @@ import TabPertanyaan from "@/components/admin/survei/TabPertanyaan";
 import TabLayanan from "@/components/admin/survei/TabLayanan";
 
 const TABS = ["Hasil & Perbandingan", "Periode Triwulan", "Pertanyaan", "Jenis Layanan"];
+
+const showApiError = (err: any, fallback = "Terjadi kesalahan") => {
+  if (err?.response?.status === 429) {
+    toast.error("Terlalu banyak percobaan. Mohon tunggu 1 menit.", { duration: 6000 });
+    return;
+  }
+  toast.error(err?.response?.data?.message || fallback, { duration: 6000 });
+};
 
 export default function AdminSurvei() {
   const [activeTab, setActiveTab] = useState(0);
@@ -20,17 +29,19 @@ export default function AdminSurvei() {
   const [dataResponden, setDataResponden] = useState<any[]>([]);
   const [pertanyaanList, setPertanyaanList] = useState<any[]>([]);
   const [layananList, setLayananList] = useState<any[]>([]);
-  
+
   const [modal, setModal] = useState<{ type: string | null, data: any }>({ type: null, data: null });
   const [detailRes, setDetailRes] = useState<any>(null);
-  const [deleteTarget, setDeleteTarget] = useState<{ id: string, nama: string } | null>(null); 
-  
-  // 🆕 Hapus state forceDeleteTarget dan showTrash
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string, nama: string } | null>(null);
+
   const [deleteEntityTarget, setDeleteEntityTarget] = useState<{ type: string, id: string, name: string } | null>(null);
   const [isDeletingEntity, setIsDeletingEntity] = useState(false);
-  
+
   const [showClone, setShowClone] = useState(false);
   const [formData, setFormData] = useState<any>({});
+
+  const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
 
   const user = useAuthStore((state) => state.user);
   const isSuperAdmin = user?.role === "superadmin";
@@ -39,31 +50,31 @@ export default function AdminSurvei() {
     api.get("/admin/survei/periode").then(res => {
       const list = res.data?.data || [];
       setPeriodeList(list);
-      if (list.length > 0 && !selectedPeriode) setSelectedPeriode(list.find((p: any) => p.status === "aktif")?.id || list[0].id);
-    }).catch(() => toast.error("Gagal memuat periode"));
+      if (list.length > 0 && !selectedPeriode)
+        setSelectedPeriode(list.find((p: any) => p.status === "aktif")?.id || list[0].id);
+    }).catch((err) => showApiError(err, "Gagal memuat periode"));
   };
 
   useEffect(() => { fetchPeriode(); }, []);
 
   useEffect(() => {
     if (!selectedPeriode) return;
-    
+
     const fetchData = async () => {
       try {
         if (activeTab === 0) {
-
           const urlResponden = `/admin/survei/responden?periode_id=${selectedPeriode}`;
           const [resH, resR] = await Promise.all([
             api.get(`/admin/survei/hasil?periode_id=${selectedPeriode}`),
             api.get(urlResponden)
           ]);
           setDataHasil(resH.data?.data || null);
-          setDataResponden(resR.data?.data?.responden || []); 
+          setDataResponden(resR.data?.data?.responden || []);
 
           const last5 = [...periodeList].slice(-5).reverse();
           const hasilPromises = last5.map(p => api.get(`/admin/survei/hasil?periode_id=${p.id}`).catch(() => null));
           const hasilResults = await Promise.all(hasilPromises);
-      
+
           const manualTren = hasilResults.map((res, i) => {
             const p = last5[i];
             const ikm = res?.data?.data?.ringkasan?.ikm?.avg_skala_100 || 0;
@@ -71,13 +82,13 @@ export default function AdminSurvei() {
             const ipak = res?.data?.data?.ringkasan?.ipak?.avg_skala_100 || 0;
             return { name: p.nama, IKM: parseFloat(ikm), IPKP: parseFloat(ipkp), IPAK: parseFloat(ipak) };
           });
-          setDataTren({ 
-            labels: last5.map(p => p.nama), 
+          setDataTren({
+            labels: last5.map(p => p.nama),
             ikm: manualTren.map(t => t.IKM),
             ipkp: manualTren.map(t => t.IPKP),
             ipak: manualTren.map(t => t.IPAK)
           });
-          
+
         } else if (activeTab === 2) {
           const res = await api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`);
           setPertanyaanList(res.data?.data || []);
@@ -85,10 +96,12 @@ export default function AdminSurvei() {
           const res = await api.get("/admin/survei/jenis-layanan");
           setLayananList(res.data?.data || []);
         }
-      } catch { toast.error("Gagal memuat data"); }
+      } catch (err: any) {
+        showApiError(err, "Gagal memuat data");
+      }
     };
     fetchData();
-  }, [activeTab, selectedPeriode, periodeList]); 
+  }, [activeTab, selectedPeriode, periodeList]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +116,7 @@ export default function AdminSurvei() {
       fetchPeriode();
       if (modal.type === "pertanyaan") api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data));
       if (modal.type === "jenis-layanan") api.get("/admin/survei/jenis-layanan").then(r => setLayananList(r.data.data));
-    } catch (err: any) { toast.error(err.response?.data?.message || "Gagal menyimpan"); }
+    } catch (err: any) { showApiError(err, "Gagal menyimpan"); }
   };
 
   const confirmDeleteEntity = async () => {
@@ -116,34 +129,42 @@ export default function AdminSurvei() {
       fetchPeriode();
       if (deleteEntityTarget.type === "pertanyaan") setPertanyaanList(prev => prev.filter(x => x.id !== deleteEntityTarget.id));
       if (deleteEntityTarget.type === "jenis-layanan") setLayananList(prev => prev.filter(x => x.id !== deleteEntityTarget.id));
-    } catch (err: any) { 
-      toast.error(err.response?.data?.message || "Gagal menghapus", { duration: 6000 }); 
+    } catch (err: any) {
+      showApiError(err, "Gagal menghapus");
     } finally {
       setIsDeletingEntity(false);
     }
   };
 
-  const handleDeleteAllPertanyaan = async () => {
-    if (!window.confirm("Yakin ingin menghapus SEMUA pertanyaan di periode ini? Tindakan ini tidak dapat dibatalkan.")) return;
-    if (!pertanyaanList || pertanyaanList.length === 0) return;
+  const executeDeleteAllPertanyaan = async () => {
+    if (!pertanyaanList || pertanyaanList.length === 0) {
+      setShowDeleteAllConfirm(false);
+      return;
+    }
 
+    setIsDeletingAll(true);
     const tid = toast.loading(`Menghapus ${pertanyaanList.length} pertanyaan...`);
 
     try {
       await Promise.all(
-        pertanyaanList.map((item: any) => 
-          api.delete(`/admin/survei/pertanyaan/${item.id}`)
-        )
+        pertanyaanList.map((item: any) => api.delete(`/admin/survei/pertanyaan/${item.id}`))
       );
 
       toast.success("Semua pertanyaan berhasil dihapus!", { id: tid });
-      
+
       const res = await api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`);
       setPertanyaanList(res.data?.data || []);
-      
-      fetchPeriode(); 
-    } catch (error) {
-      toast.error("Gagal menghapus beberapa pertanyaan. Coba lagi.", { id: tid });
+
+      fetchPeriode();
+    } catch (err: any) {
+      if (err?.response?.status === 429) {
+        toast.error("Terlalu banyak percobaan. Mohon tunggu 1 menit.", { id: tid, duration: 6000 });
+      } else {
+        toast.error("Gagal menghapus beberapa pertanyaan. Coba lagi.", { id: tid });
+      }
+    } finally {
+      setIsDeletingAll(false);
+      setShowDeleteAllConfirm(false);
     }
   };
 
@@ -154,7 +175,7 @@ export default function AdminSurvei() {
       fetchPeriode();
       if (type === "pertanyaan") api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data));
       if (type === "jenis-layanan") api.get("/admin/survei/jenis-layanan").then(r => setLayananList(r.data.data));
-    } catch { toast.error("Gagal mengubah status"); }
+    } catch (err: any) { showApiError(err, "Gagal mengubah status"); }
   };
 
   const confirmDeleteResponden = async () => {
@@ -164,10 +185,8 @@ export default function AdminSurvei() {
       toast.success("Responden berhasil dihapus");
       setDeleteTarget(null);
       api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
-    } catch (err: any) { toast.error(err.response?.data?.message || "Gagal menghapus"); }
+    } catch (err: any) { showApiError(err, "Gagal menghapus"); }
   };
-
-  
 
   const openModal = (type: string, data: any = null) => {
     setModal({ type, data });
@@ -176,62 +195,63 @@ export default function AdminSurvei() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 relative">
-      <div className="mb-2 flex justify-between items-center">
+    // TRIK PAKSA: Tambahkan -mt-6 atau -mt-8 di sini untuk menarik halaman ke atas
+    <div className="-mt-6 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
+      <div className="mb-2 flex justify-between items-center mt-2">
         <h1 className="text-2xl font-bold text-gray-900">Kelola Survei</h1>
         {isSuperAdmin && <span className="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">Mode Superadmin</span>}
       </div>
 
-      <div className="flex gap-6 border-b border-gray-200">
+      <div className="flex gap-6 border-b border-gray-200 overflow-x-auto">
         {TABS.map((t, i) => (
-          <button key={i} onClick={() => setActiveTab(i)} className={`pb-3 text-sm font-semibold border-b-2 ${activeTab === i ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500"}`}>{t}</button>
+          <button key={i} onClick={() => setActiveTab(i)} className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap ${activeTab === i ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500"}`}>{t}</button>
         ))}
       </div>
 
       {activeTab === 0 && (
-        <TabHasil 
-          dataHasil={dataHasil} 
-          dataTren={dataTren} 
-          dataResponden={dataResponden} 
-          selectedPeriode={selectedPeriode} 
-          setSelectedPeriode={setSelectedPeriode} 
-          periodeList={periodeList} 
-          isSuperAdmin={isSuperAdmin} 
-          onDetailClick={(id: string) => api.get(`/admin/survei/responden/${id}`).then(r => setDetailRes(r.data.data))} 
-          onSoftDeleteClick={(id: string, nama: string) => setDeleteTarget({ id, nama })} 
-         
+        <TabHasil
+          dataHasil={dataHasil}
+          dataTren={dataTren}
+          dataResponden={dataResponden}
+          selectedPeriode={selectedPeriode}
+          setSelectedPeriode={setSelectedPeriode}
+          periodeList={periodeList}
+          isSuperAdmin={isSuperAdmin}
+          onDetailClick={(id: string) => api.get(`/admin/survei/responden/${id}`).then(r => setDetailRes(r.data.data))}
+          onSoftDeleteClick={(id: string, nama: string) => setDeleteTarget({ id, nama })}
         />
       )}
 
       {activeTab === 1 && (
-        <TabPeriode 
-          periodeList={periodeList} 
-          openModal={openModal} 
-          handleToggle={handleToggle} 
-          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'periode', id, name })} 
+        <TabPeriode
+          periodeList={periodeList}
+          openModal={openModal}
+          handleToggle={handleToggle}
+          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'periode', id, name })}
+          onSetupSuccess={fetchPeriode}
         />
       )}
 
       {activeTab === 2 && (
-        <TabPertanyaan 
-          pertanyaanList={pertanyaanList} 
-          periodeList={periodeList} 
-          selectedPeriode={selectedPeriode} 
-          setSelectedPeriode={setSelectedPeriode} 
-          openModal={openModal} 
-          setShowClone={setShowClone} 
-          handleToggle={handleToggle} 
-          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'pertanyaan', id, name })} 
-          onDeleteAllClick={handleDeleteAllPertanyaan} 
+        <TabPertanyaan
+          pertanyaanList={pertanyaanList}
+          periodeList={periodeList}
+          selectedPeriode={selectedPeriode}
+          setSelectedPeriode={setSelectedPeriode}
+          openModal={openModal}
+          setShowClone={setShowClone}
+          handleToggle={handleToggle}
+          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'pertanyaan', id, name })}
+          onDeleteAllClick={() => setShowDeleteAllConfirm(true)}
         />
       )}
 
       {activeTab === 3 && (
-        <TabLayanan 
-          layananList={layananList} 
-          openModal={openModal} 
-          handleToggle={handleToggle} 
-          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'jenis-layanan', id, name })} 
+        <TabLayanan
+          layananList={layananList}
+          openModal={openModal}
+          handleToggle={handleToggle}
+          onDeleteClick={(id: string, name: string) => setDeleteEntityTarget({ type: 'jenis-layanan', id, name })}
         />
       )}
 
@@ -240,6 +260,50 @@ export default function AdminSurvei() {
       <DeleteRespondenModal deleteTarget={deleteTarget} setDeleteTarget={setDeleteTarget} onConfirm={confirmDeleteResponden} />
       <DeleteEntityModal target={deleteEntityTarget} setTarget={setDeleteEntityTarget} onConfirm={confirmDeleteEntity} isDeleting={isDeletingEntity} />
       <CloneModal showClone={showClone} setShowClone={setShowClone} selectedPeriode={selectedPeriode} periodeList={periodeList} onCloneSuccess={() => api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data))} />
+
+      {showDeleteAllConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 relative animate-fadeIn">
+            <button
+              onClick={() => !isDeletingAll && setShowDeleteAllConfirm(false)}
+              disabled={isDeletingAll}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
+                <AlertTriangle size={32} />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Hapus Semua Pertanyaan?</h3>
+              <p className="text-sm text-gray-600 leading-relaxed mb-1">
+                Anda akan menghapus <span className="font-bold text-red-600">{pertanyaanList?.length || 0} pertanyaan</span> pada periode ini.
+              </p>
+              <p className="text-xs text-gray-500 mb-6">
+                Tindakan ini tidak dapat dibatalkan.
+              </p>
+
+              <div className="flex gap-3 w-full">
+                <button
+                  onClick={() => setShowDeleteAllConfirm(false)}
+                  disabled={isDeletingAll}
+                  className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={executeDeleteAllPertanyaan}
+                  disabled={isDeletingAll}
+                  className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+                >
+                  {isDeletingAll ? "Menghapus..." : "Ya, Hapus Semua"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

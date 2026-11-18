@@ -15,7 +15,8 @@ export default function ProfilePage() {
   const bidangName = user.bidang?.nama_bidang || (user.bidang_id ? 'Terikat Bidang' : '-');
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-6">
+    <div className="-mt-8 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
+    <div className="mb-6"></div>
       <div>
         <h1 className="text-2xl font-bold text-gray-800">Pengaturan Akun</h1>
         <p className="text-sm text-gray-500 mt-1">Lihat informasi profil dan kelola keamanan akun Anda.</p>
