@@ -8,6 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import { getLogAktivitas, getArsipLog, getLogFilters, restoreLog } from '@/lib/api/log-aktivitas';
 import DeleteLogModal from './DeleteLogModal';
+import { useAuthStore } from '@/store/authStore'; // 🆕 Import useAuthStore
 
 export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsip', isSuperadmin: boolean }) {
   const [data, setData] = useState<any[]>([]);
@@ -22,6 +23,9 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
   const [sampai, setSampai] = useState('');
 
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: '' });
+
+  // 🆕 Ambil data user yang sedang login
+  const { user } = useAuthStore();
 
   useEffect(() => {
     getLogFilters()
@@ -82,6 +86,23 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
       toast.error('Gagal memulihkan log');
     }
   };
+
+  // 🆕 LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
+  const displayedData = useMemo(() => {
+    if (user?.role === 'admin') {
+      return data.filter((log: any) => {
+        const destructiveVerbs = ['delete', 'force_delete', 'restore'];
+        const verb = log.verb || (log.action ? log.action.split('.').pop() : '');
+        
+        // Jika pelakunya Superadmin dan aksinya destruktif, jangan tampilkan
+        if (log.admin_role === 'superadmin' && destructiveVerbs.includes(verb)) {
+          return false;
+        }
+        return true;
+      });
+    }
+    return data; // Jika Superadmin, tampilkan semua
+  }, [data, user?.role]);
 
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
@@ -157,9 +178,9 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
             <tbody className="divide-y divide-gray-100">
               {isLoading ? (
                 <tr><td colSpan={6} className="p-8 text-center text-gray-500">Memuat data...</td></tr>
-              ) : data.length === 0 ? (
+              ) : displayedData.length === 0 ? ( // 🆕 Gunakan displayedData
                 <tr><td colSpan={6} className="p-8 text-center text-gray-500">Tidak ada data.</td></tr>
-              ) : data.map((item, i) => (
+              ) : displayedData.map((item, i) => ( // 🆕 Gunakan displayedData
                 <tr key={i} className="hover:bg-gray-50">
                   <td className="p-4 text-gray-500 whitespace-nowrap">{formatDate(item.created_at)}</td>
                   <td className="p-4">

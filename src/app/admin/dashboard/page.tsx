@@ -87,6 +87,23 @@ export default function DashboardPage() {
       .slice(0, 5);
   }, [pengaduanList]);
 
+  // 🆕 LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
+  const filteredLogTerbaru = useMemo(() => {
+    if (!data?.log_terbaru) return [];
+    if (user?.role === 'admin') {
+      return data.log_terbaru.filter((log: any) => {
+        const destructiveVerbs = ['delete', 'force_delete', 'restore'];
+        const verb = log.verb || (log.action ? log.action.split('.').pop() : '');
+        
+        if (log.admin_role === 'superadmin' && destructiveVerbs.includes(verb)) {
+          return false;
+        }
+        return true;
+      });
+    }
+    return data.log_terbaru;
+  }, [data?.log_terbaru, user?.role]);
+
   if (!user) return null;
   if (loading) return <div className="p-8 text-center text-gray-500">Memuat data dashboard...</div>;
   if (!data) return <div className="p-8 text-center text-red-500">Gagal memuat data.</div>;
@@ -105,7 +122,6 @@ export default function DashboardPage() {
     { name: 'IPAK', value: Number(data.survei?.indeks?.ipak) || 0, color: '#93c5fd' },
   ];
 
-  // MENJUMLAHKAN STATUS YANG HILANG AGAR TOTALNYA PAS 
   const totalPengaduan = data.pengaduan?.total || 0;
   const baru = data.pengaduan?.per_status?.baru || 0;
   const selesai = data.pengaduan?.per_status?.selesai || 0;
@@ -179,7 +195,6 @@ export default function DashboardPage() {
               <div key={index} className="text-center">
                 <p className="text-xl font-bold text-gray-900">{item.value.toFixed(2)}</p>
                 
-                {/*PERBAIKAN 2: JIKA SKOR 0, MUTU JADI STRIP (-) */}
                 {item.value > 0 ? (
                   <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
                     Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
@@ -351,8 +366,8 @@ export default function DashboardPage() {
             <Link href="/admin/log-aktivitas" className="text-xs font-semibold text-blue-600">Semua &rarr;</Link>
           </div>
           <div className="divide-y divide-gray-100">
-            {data.log_terbaru?.length > 0 ? (
-              data.log_terbaru.map((item: any, idx: number) => (
+            {filteredLogTerbaru.length > 0 ? ( // 🆕 Pakai filteredLogTerbaru
+              filteredLogTerbaru.map((item: any, idx: number) => ( // 🆕 Pakai filteredLogTerbaru
                 <div key={idx} className="py-3 flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1 shrink-0">
                      <Activity size={14} />

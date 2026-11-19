@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { X, Loader2, Image as ImageIcon, UploadCloud } from 'lucide-react';
 
 interface PortalFormModalProps {
   isOpen: boolean;
@@ -73,89 +73,98 @@ export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      {/* max-w-4xl membuat modal lebih lebar */}
-      <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 sm:p-6">
+      <div className="bg-white rounded-[2rem] w-full max-w-4xl shadow-2xl relative max-h-[90vh] flex flex-col overflow-hidden border border-slate-100">
         
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-xl font-bold text-gray-900">
-            {initialData ? 'Edit Aplikasi' : 'Tambah Aplikasi'}
-          </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={24} /></button>
+        {/* Header Modal */}
+        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 bg-white z-10 shrink-0">
+          <div>
+            <h2 className="text-2xl font-extrabold text-slate-900">
+              {initialData ? 'Edit Aplikasi' : 'Tambah Aplikasi Baru'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">Lengkapi detail informasi aplikasi di bawah ini.</p>
+          </div>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 p-2.5 rounded-full transition-colors">
+            <X size={20} strokeWidth={2.5} />
+          </button>
         </div>
         
-        <form onSubmit={handleSubmit} className="p-8 space-y-6">
-          
-          {/* Logo Section */}
-          <div>
-            <label className="block text-sm font-bold text-gray-800 mb-2">Logo Aplikasi</label>
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-20 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-center flex-col text-gray-400">
-                <ImageIcon size={24} />
-                <span className="text-[10px] mt-1">Belum ada</span>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-3">
-                  <label htmlFor="logo-upload" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition">
-                    Choose File
-                  </label>
-                  <span className="text-sm text-gray-500">{logo ? logo.name : 'No file chosen'}</span>
-                  <input id="logo-upload" type="file" accept=".png, .jpg, .jpeg, .svg" className="hidden" onChange={handleFileChange} />
+        {/* Body Modal (Scrollable) */}
+        <div className="overflow-y-auto">
+          <form id="portal-form" onSubmit={handleSubmit} className="p-8 space-y-8">
+            
+            {/* Logo Section */}
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+              <label className="block text-[14px] font-bold text-slate-800 mb-4 uppercase tracking-wide">Logo Aplikasi</label>
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="w-28 h-28 bg-white border-2 border-dashed border-slate-300 rounded-2xl flex items-center justify-center flex-col text-slate-400 shrink-0 shadow-sm">
+                  <ImageIcon size={32} className="mb-2 opacity-50" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Belum ada</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">PNG, JPG, atau SVG. Maks 500 KB. Rasio 1:1 disarankan. Kalau kosong, akan tampil huruf pertama nama aplikasi.</p>
+                <div className="flex-1 w-full text-center sm:text-left">
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <label htmlFor="logo-upload" className="bg-white border-2 border-slate-200 hover:border-blue-500 hover:text-blue-600 text-slate-700 px-6 py-3 rounded-xl text-sm font-bold cursor-pointer transition-all flex items-center gap-2 shadow-sm w-full sm:w-auto justify-center">
+                      <UploadCloud size={18} /> Pilih File Logo
+                    </label>
+                    <span className="text-sm text-slate-500 font-medium truncate max-w-[200px]">{logo ? logo.name : 'Tidak ada file'}</span>
+                    <input id="logo-upload" type="file" accept=".png, .jpg, .jpeg, .svg" className="hidden" onChange={handleFileChange} />
+                  </div>
+                  <p className="text-[12px] text-slate-500 mt-3 leading-relaxed">Format: PNG, JPG, atau SVG. Maksimal 500 KB. Rasio 1:1 disarankan. Jika dikosongkan, sistem akan menampilkan inisial nama aplikasi.</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Nama Aplikasi */}
-          <div>
-            <label className="block text-sm font-bold text-gray-800 mb-2">Nama Aplikasi</label>
-            <input type="text" name="nama" value={formData.nama} onChange={handleChange} required className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500" placeholder="Contoh: SIMPEG" />
-          </div>
+            {/* Input Fields */}
+            <div className="space-y-6">
+              <div>
+                <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Nama Aplikasi</label>
+                <input type="text" name="nama" value={formData.nama} onChange={handleChange} required className="w-full border-2 border-slate-200 rounded-xl px-4 py-3.5 text-[15px] font-semibold text-slate-900 focus:ring-0 focus:border-blue-500 outline-none transition-all placeholder-slate-400 placeholder:font-normal" placeholder="Contoh: SIMPEG" />
+              </div>
 
-          {/* Deskripsi & URL (Grid 2 Kolom) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">Deskripsi Singkat</label>
-              <textarea name="deskripsi_singkat" rows={3} value={formData.deskripsi_singkat} onChange={handleChange} required className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500" placeholder="Contoh: Sistem Informasi Manajemen Kepegawaian"></textarea>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">URL</label>
-              <input type="url" name="url" value={formData.url} onChange={handleChange} required className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500" placeholder="https://simpeg.bulelengkab.go.id" />
-            </div>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">URL Akses</label>
+                  <input type="url" name="url" value={formData.url} onChange={handleChange} required className="w-full border-2 border-slate-200 rounded-xl px-4 py-3.5 text-[15px] font-semibold text-slate-900 focus:ring-0 focus:border-blue-500 outline-none transition-all placeholder-slate-400 placeholder:font-normal" placeholder="https://simpeg.bulelengkab.go.id" />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Urutan Tampil</label>
+                  <input type="number" name="urutan" value={formData.urutan} onChange={handleChange} required min="1" max="999" className="w-full border-2 border-slate-200 rounded-xl px-4 py-3.5 text-[15px] font-semibold text-slate-900 focus:ring-0 focus:border-blue-500 outline-none transition-all" />
+                </div>
+              </div>
 
-          {/* Urutan & Status (Grid 2 Kolom) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">Urutan Tampil</label>
-              <input type="number" name="urutan" value={formData.urutan} onChange={handleChange} required min="1" max="999" className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">Status</label>
-              <div className="flex items-center gap-2 h-[42px]">
-                <input 
-                  type="checkbox" 
-                  id="status-aktif"
-                  checked={formData.status === '1'} 
-                  onChange={(e) => setFormData({ ...formData, status: e.target.checked ? '1' : '0' })}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500" 
-                />
-                <label htmlFor="status-aktif" className="text-sm text-gray-700 cursor-pointer">Aktif (tampil ke publik)</label>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Deskripsi Singkat</label>
+                <textarea name="deskripsi_singkat" rows={3} value={formData.deskripsi_singkat} onChange={handleChange} required className="w-full border-2 border-slate-200 rounded-xl px-4 py-3.5 text-[15px] font-semibold text-slate-900 focus:ring-0 focus:border-blue-500 outline-none transition-all placeholder-slate-400 placeholder:font-normal resize-none" placeholder="Jelaskan secara singkat fungsi aplikasi ini..."></textarea>
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Status Publikasi</label>
+                <div className="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-xl px-5 py-3.5 w-full sm:w-max">
+                  <input 
+                    type="checkbox" 
+                    id="status-aktif"
+                    checked={formData.status === '1'} 
+                    onChange={(e) => setFormData({ ...formData, status: e.target.checked ? '1' : '0' })}
+                    className="w-5 h-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" 
+                  />
+                  <label htmlFor="status-aktif" className="text-[15px] font-bold text-slate-700 cursor-pointer select-none">Tampilkan ke Publik (Aktif)</label>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Tombol Aksi */}
-          <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-gray-100">
-            <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition">
-              Batal
-            </button>
-            <button type="submit" disabled={isLoading} className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2 transition">
-              {isLoading && <Loader2 size={16} className="animate-spin" />} Simpan
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
+
+        {/* Footer Modal */}
+        <div className="px-8 py-5 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 shrink-0">
+          <button type="button" onClick={onClose} className="px-6 py-3 text-[15px] font-bold text-slate-600 bg-white border-2 border-slate-200 hover:bg-slate-100 hover:text-slate-800 rounded-xl transition-all">
+            Batal
+          </button>
+          <button type="submit" form="portal-form" disabled={isLoading} className="px-8 py-3 text-[15px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl flex items-center gap-2 transition-all shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] active:scale-[0.98] disabled:opacity-70 disabled:shadow-none">
+            {isLoading ? <Loader2 size={20} className="animate-spin" /> : null} 
+            {isLoading ? 'Menyimpan...' : 'Simpan Data'}
+          </button>
+        </div>
       </div>
     </div>
   );

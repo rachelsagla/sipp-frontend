@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import api from "@/lib/axios";
 import {
   CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock,
-  ShieldCheck, ArrowRight, CalendarX, Timer,
+  ShieldCheck, ArrowRight, CalendarX, Timer, AlertCircle,
 } from "lucide-react";
 
 const SCALE = [
@@ -27,8 +27,10 @@ export default function SurveiPublikPage() {
     jawaban: {} as Record<string, number>,
   });
 
-  const [honeypot, setHoneypot] = useState("");
+  // State untuk menampung pesan error per-field (Inline Error)
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const [honeypot, setHoneypot] = useState("");
   const startTime = useRef<number>(0);
 
   useEffect(() => {
@@ -51,14 +53,55 @@ export default function SurveiPublikPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleNext = () => {
-    if (step === 1) {
-      const { nama_pengisi, no_hp, jenis_kelamin, umur, pendidikan_terakhir, jenis_layanan_survei_id } = form;
-      if (!nama_pengisi || !no_hp || !jenis_kelamin || !umur || !pendidikan_terakhir || !jenis_layanan_survei_id) return toast.error("Data belum lengkap.");
-      if (+umur < 20 || +umur > 65) return toast.error("Umur 20-65 tahun.");
-      if (!/^[0-9+\-\s]{8,20}$/.test(no_hp)) return toast.error("Format HP tidak valid.");
+  // Fungsi Validasi Khusus Step 1
+  const validateStep1 = () => {
+    const newErrors: Record<string, string> = {};
+
+    // Validasi Nama (Hanya huruf, spasi, dan tanda baca umum)
+    if (!form.nama_pengisi.trim()) {
+      newErrors.nama_pengisi = "Nama wajib diisi.";
+    } else if (!/^[a-zA-Z\s.,'-]+$/.test(form.nama_pengisi)) {
+      newErrors.nama_pengisi = "Nama hanya boleh berisi huruf dan spasi.";
     }
-    if (step === 2 && Object.keys(form.jawaban).length < data.pertanyaan.length) return toast.error("Masih ada pertanyaan kosong.");
+
+    // Validasi No HP (Wajib angka, diawali 08, 10-14 digit)
+    // Menghapus spasi/strip sebelum validasi regex
+    const cleanHp = form.no_hp.replace(/[\s-]/g, '');
+    if (!form.no_hp.trim()) {
+      newErrors.no_hp = "No. HP wajib diisi.";
+    } else if (!/^08[0-9]{8,12}$/.test(cleanHp)) {
+      newErrors.no_hp = "Format No. HP tidak valid. Harus diawali 08 dan terdiri dari 10-14 angka.";
+    }
+
+    // Validasi Umur
+    if (!form.umur) {
+      newErrors.umur = "Umur wajib diisi.";
+    } else if (+form.umur < 20 || +form.umur > 65) {
+      newErrors.umur = "Umur harus antara 20 - 65 tahun.";
+    }
+
+    // Validasi Dropdown
+    if (!form.jenis_kelamin) newErrors.jenis_kelamin = "Pilih jenis kelamin.";
+    if (!form.pendidikan_terakhir) newErrors.pendidikan_terakhir = "Pilih pendidikan terakhir.";
+    if (!form.jenis_layanan_survei_id) newErrors.jenis_layanan_survei_id = "Pilih jenis layanan.";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleNext = () => {
+    // Jalankan validasi khusus step 1
+    if (step === 1) {
+      if (!validateStep1()) {
+        toast.error("Mohon periksa kembali data diri Anda.", { id: "error-step1" });
+        return;
+      }
+    }
+    
+    if (step === 2 && Object.keys(form.jawaban).length < data.pertanyaan.length) {
+      return toast.error("Masih ada pertanyaan yang belum dijawab.", { id: "error-step2" });
+    }
+    
     setStep(step + 1);
     window.scrollTo(0, 0);
   };
@@ -76,6 +119,7 @@ export default function SurveiPublikPage() {
       const payload = {
         ...form,
         umur: parseInt(form.umur),
+        no_hp: form.no_hp.replace(/[\s-]/g, ''), // Bersihkan spasi di No HP
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
         website: honeypot,
         form_loaded_at: startTime.current,
@@ -212,7 +256,7 @@ export default function SurveiPublikPage() {
               <p className="text-sm text-gray-500 leading-relaxed">Data responden bersifat rahasia dan hanya digunakan untuk kepentingan evaluasi serta pengambilan kebijakan pelayanan (sistem akan menampilkan data secara agregat).</p>
             </div>
           </div>
-
+{/* 
           <div className="bg-white p-6 rounded-xl border border-gray-200 flex gap-4 shadow-sm mb-10">
             <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center shrink-0">
               <Timer size={24} />
@@ -223,7 +267,7 @@ export default function SurveiPublikPage() {
                 Untuk menjaga kualitas data, survei tidak dapat dikirim kurang dari <span className="font-bold text-purple-700">{MIN_FILL_SECONDS} detik</span> setelah halaman dibuka. Mohon isi dengan teliti.
               </p>
             </div>
-          </div>
+          </div> */}
 
           <div className="bg-white p-6 rounded-xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between shadow-sm gap-4">
             <div>
@@ -259,60 +303,98 @@ export default function SurveiPublikPage() {
                 <p className="text-sm text-gray-500 mt-1">Lengkapi data diri Anda untuk keperluan analisis demografi.</p>
               </div>
 
+              {/*  Nama Input dengan Validasi Inline */}
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Nama <span className="text-red-500">*</span></label>
                 <input
                   type="text"
-                  placeholder="Nama lengkap"
+                  placeholder="Nama lengkap (hanya huruf)"
                   value={form.nama_pengisi}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  onChange={(e) => setForm({...form, nama_pengisi: e.target.value})}
+                  className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                    errors.nama_pengisi ? "border-red-500 bg-red-50" : "border-gray-300"
+                  }`}
+                  onChange={(e) => {
+                    setForm({...form, nama_pengisi: e.target.value});
+                    if (errors.nama_pengisi) setErrors({...errors, nama_pengisi: ""}); // Hapus error saat ngetik
+                  }}
                 />
+                {errors.nama_pengisi && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.nama_pengisi}</p>}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* 🆕 HP Input dengan Validasi Inline */}
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">No. HP <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     placeholder="08xxxxxxxxxx"
                     value={form.no_hp}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    onChange={(e) => setForm({...form, no_hp: e.target.value})}
+                    className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                      errors.no_hp ? "border-red-500 bg-red-50" : "border-gray-300"
+                    }`}
+                    onChange={(e) => {
+                      // Hanya izinkan angka, spasi, dan strip
+                      const val = e.target.value.replace(/[^0-9\s-]/g, '');
+                      setForm({...form, no_hp: val});
+                      if (errors.no_hp) setErrors({...errors, no_hp: ""});
+                    }}
                   />
+                  {errors.no_hp && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.no_hp}</p>}
                 </div>
+                
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Kelamin <span className="text-red-500">*</span></label>
                   <select
                     value={form.jenis_kelamin}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    onChange={(e) => setForm({...form, jenis_kelamin: e.target.value})}
+                    className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                      errors.jenis_kelamin ? "border-red-500 bg-red-50" : "border-gray-300"
+                    }`}
+                    onChange={(e) => {
+                      setForm({...form, jenis_kelamin: e.target.value});
+                      if (errors.jenis_kelamin) setErrors({...errors, jenis_kelamin: ""});
+                    }}
                   >
                     <option value="">— Pilih —</option>
                     <option value="L">Laki-laki</option>
                     <option value="P">Perempuan</option>
                   </select>
+                  {errors.jenis_kelamin && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.jenis_kelamin}</p>}
                 </div>
+
+                {/* Umur Input dengan Validasi Inline */}
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Umur <span className="text-red-500">*</span></label>
                   <input
                     type="number"
                     placeholder="Contoh: 35"
                     value={form.umur}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    onChange={(e) => setForm({...form, umur: e.target.value})}
+                    className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                      errors.umur ? "border-red-500 bg-red-50" : "border-gray-300"
+                    }`}
+                    onChange={(e) => {
+                      setForm({...form, umur: e.target.value});
+                      if (errors.umur) setErrors({...errors, umur: ""});
+                    }}
                   />
+                  {errors.umur && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.umur}</p>}
                 </div>
+                
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-gray-700">Pendidikan Terakhir <span className="text-red-500">*</span></label>
                   <select
                     value={form.pendidikan_terakhir}
-                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    onChange={(e) => setForm({...form, pendidikan_terakhir: e.target.value})}
+                    className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                      errors.pendidikan_terakhir ? "border-red-500 bg-red-50" : "border-gray-300"
+                    }`}
+                    onChange={(e) => {
+                      setForm({...form, pendidikan_terakhir: e.target.value});
+                      if (errors.pendidikan_terakhir) setErrors({...errors, pendidikan_terakhir: ""});
+                    }}
                   >
                     <option value="">— Pilih —</option>
                     {["SD", "SMP", "SMA/SMK", "D3", "S1", "S2", "S3"].map(v => <option key={v} value={v}>{v}</option>)}
                   </select>
+                  {errors.pendidikan_terakhir && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.pendidikan_terakhir}</p>}
                 </div>
               </div>
 
@@ -320,12 +402,18 @@ export default function SurveiPublikPage() {
                 <label className="block text-sm font-medium mb-1.5 text-gray-700">Jenis Layanan yang Anda Terima <span className="text-red-500">*</span></label>
                 <select
                   value={form.jenis_layanan_survei_id}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  onChange={(e) => setForm({...form, jenis_layanan_survei_id: e.target.value})}
+                  className={`w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
+                    errors.jenis_layanan_survei_id ? "border-red-500 bg-red-50" : "border-gray-300"
+                  }`}
+                  onChange={(e) => {
+                    setForm({...form, jenis_layanan_survei_id: e.target.value});
+                    if (errors.jenis_layanan_survei_id) setErrors({...errors, jenis_layanan_survei_id: ""});
+                  }}
                 >
                   <option value="">— Pilih jenis layanan —</option>
                   {(data.jenis_layanan || []).map((jl: any) => <option key={jl.id} value={jl.id}>{jl.nama_jenis}</option>)}
                 </select>
+                {errors.jenis_layanan_survei_id && <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1"><AlertCircle size={12}/> {errors.jenis_layanan_survei_id}</p>}
                 <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><Info size={14}/> Anda dapat mengisi survei lebih dari satu kali untuk jenis layanan yang berbeda.</p>
               </div>
 
