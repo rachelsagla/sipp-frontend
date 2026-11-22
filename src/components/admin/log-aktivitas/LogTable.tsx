@@ -1,3 +1,4 @@
+// src/components/admin/log-aktivitas/LogTable.tsx
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -8,7 +9,7 @@ import {
 import toast from 'react-hot-toast';
 import { getLogAktivitas, getArsipLog, getLogFilters, restoreLog } from '@/lib/api/log-aktivitas';
 import DeleteLogModal from './DeleteLogModal';
-import { useAuthStore } from '@/store/authStore'; // 🆕 Import useAuthStore
+import { useAuthStore } from '@/store/authStore';
 
 export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsip', isSuperadmin: boolean }) {
   const [data, setData] = useState<any[]>([]);
@@ -24,7 +25,6 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
 
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: '' });
 
-  // 🆕 Ambil data user yang sedang login
   const { user } = useAuthStore();
 
   useEffect(() => {
@@ -53,9 +53,30 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
     return Array.from(new Set(filters.moduls));
   }, [filters.moduls]);
 
+  // 🔥 REVISI: Tambahkan action baru sebagai fallback jika API belum mengembalikannya
   const uniqueActions = useMemo(() => {
-    if (!Array.isArray(filters.actions)) return [];
-    return Array.from(new Set(filters.actions));
+    let actionsFromApi = Array.isArray(filters.actions) ? Array.from(new Set(filters.actions)) : [];
+    
+    // Daftar action baru dari revisi backend
+    const newActions = [
+      { value: 'layanan.restore', label: 'Pulihkan Layanan' },
+      { value: 'survei.responden.restore', label: 'Pulihkan Responden Survei' }
+    ];
+
+    // Gabungkan dengan action dari API, pastikan tidak duplikat
+    const combined = [...actionsFromApi];
+    newActions.forEach(newAct => {
+      // Cek apakah action sudah ada (string atau object)
+      const isExist = combined.some((act: any) => {
+        const val = typeof act === 'string' ? act : act.value || act.action;
+        return val === newAct.value;
+      });
+      if (!isExist) {
+        combined.push(newAct);
+      }
+    });
+
+    return combined;
   }, [filters.actions]);
 
   const fetchData = async () => {
@@ -87,21 +108,19 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
     }
   };
 
-  // 🆕 LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
   const displayedData = useMemo(() => {
     if (user?.role === 'admin') {
       return data.filter((log: any) => {
         const destructiveVerbs = ['delete', 'force_delete', 'restore'];
         const verb = log.verb || (log.action ? log.action.split('.').pop() : '');
         
-        // Jika pelakunya Superadmin dan aksinya destruktif, jangan tampilkan
         if (log.admin_role === 'superadmin' && destructiveVerbs.includes(verb)) {
           return false;
         }
         return true;
       });
     }
-    return data; // Jika Superadmin, tampilkan semua
+    return data;
   }, [data, user?.role]);
 
   const formatDate = (dateString: string) => {
@@ -154,7 +173,12 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
         
         <select value={selectedAction} onChange={e => setSelectedAction(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Semua Aksi</option>
-          {uniqueActions.map((a: any) => <option key={a} value={a}>{a}</option>)}
+          {uniqueActions.map((a: any, index: number) => {
+            // Handle apakah dari API berupa string atau object { value, label }
+            const val = typeof a === 'string' ? a : a.value || a.action;
+            const label = typeof a === 'string' ? a : a.label || a.value || a.action;
+            return <option key={index} value={val}>{label}</option>;
+          })}
         </select>
         
         <input type="date" value={dari} onChange={e => setDari(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-500" />
@@ -178,9 +202,9 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
             <tbody className="divide-y divide-gray-100">
               {isLoading ? (
                 <tr><td colSpan={6} className="p-8 text-center text-gray-500">Memuat data...</td></tr>
-              ) : displayedData.length === 0 ? ( // 🆕 Gunakan displayedData
+              ) : displayedData.length === 0 ? (
                 <tr><td colSpan={6} className="p-8 text-center text-gray-500">Tidak ada data.</td></tr>
-              ) : displayedData.map((item, i) => ( // 🆕 Gunakan displayedData
+              ) : displayedData.map((item, i) => (
                 <tr key={i} className="hover:bg-gray-50">
                   <td className="p-4 text-gray-500 whitespace-nowrap">{formatDate(item.created_at)}</td>
                   <td className="p-4">

@@ -8,15 +8,14 @@ import {
 import toast from 'react-hot-toast';
 import { 
   getAdminLayanan, getAdminKategori, createLayanan, updateLayanan, 
-  deleteLayanan, toggleStatusLayanan, restoreLayanan, forceDeleteLayanan, deleteKategori
+  deleteLayanan, toggleStatusLayanan, restoreLayanan, deleteKategori
 } from '@/lib/api/layanan';
 import LayananFormModal from '@/components/admin/LayananFormModal';
 import DokumenModal from '@/components/admin/DokumenModal';
 import { useAuthStore } from '@/store/authStore';
 
-// --- KOMPONEN MODAL KATEGORI (DIPERBAIKI) ---
+// --- KOMPONEN MODAL KATEGORI (TIDAK DIUBAH) ---
 function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriList = [] }: any) {
-  // State urutan kita ubah jadi string dulu biar bisa dikosongkan saat mengetik
   const [formData, setFormData] = useState<{ nama_kategori: string; urutan: string | number }>({ nama_kategori: '', urutan: '' });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,7 +27,6 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
     }
   }, [initialData, isOpen]);
 
-  // 👇 CEK APAKAH URUTAN SUDAH DIPAKAI KATEGORI LAIN 👇
   const isDuplicate = kategoriList.some(
     (k: any) => Number(k.urutan) === Number(formData.urutan) && k.id !== initialData?.id
   ) && formData.urutan !== '';
@@ -85,14 +83,12 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
               inputMode="numeric"
               value={formData.urutan} 
               onChange={(e) => {
-                // Hanya izinkan angka yang diketik
                 const val = e.target.value.replace(/\D/g, '');
                 setFormData({ ...formData, urutan: val });
               }}
               className={`w-full px-4 py-2 border rounded-lg focus:ring-2 text-sm ${isDuplicate ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'}`}
               placeholder="Contoh: 1"
             />
-            {/* 👇 PERINGATAN JIKA ANGKA DOBEL 👇 */}
             {isDuplicate && (
               <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
                 <AlertTriangle size={12} /> Urutan {formData.urutan} sudah dipakai kategori lain. Silakan ganti.
@@ -115,7 +111,7 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
   );
 }
 
-// --- KOMPONEN KONFIRMASI ---
+// --- KOMPONEN KONFIRMASI (TIDAK DIUBAH) ---
 function ConfirmModal({ isOpen, onClose, onConfirm, title, description, isLoading, isDanger }: any) {
   if (!isOpen) return null;
   return (
@@ -155,7 +151,8 @@ export default function InformasiPelayananPage() {
   const [isDokumenModalOpen, setIsDokumenModalOpen] = useState(false);
   const [selectedLayanan, setSelectedLayanan] = useState<any>(null);
 
-  const [confirmData, setConfirmData] = useState<{ isOpen: boolean, id: string, type: 'delete' | 'restore' | 'force' | 'delete_kat' | null }>({ isOpen: false, id: '', type: null });
+  // 🆕 Hapus tipe 'force'
+  const [confirmData, setConfirmData] = useState<{ isOpen: boolean, id: string, type: 'delete' | 'restore' | 'delete_kat' | null }>({ isOpen: false, id: '', type: null });
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -200,9 +197,6 @@ export default function InformasiPelayananPage() {
       } else if (confirmData.type === 'restore') {
         await restoreLayanan(confirmData.id);
         toast.success('Layanan berhasil dipulihkan');
-      } else if (confirmData.type === 'force') {
-        await forceDeleteLayanan(confirmData.id);
-        toast.success('Layanan dihapus permanen');
       } else if (confirmData.type === 'delete_kat') {
         await deleteKategori(confirmData.id);
         toast.success('Kategori berhasil dihapus');
@@ -241,7 +235,7 @@ export default function InformasiPelayananPage() {
   };
 
   const getConfirmText = () => {
-    if (confirmData.type === 'force') return { title: 'Hapus Permanen?', desc: 'Data dan file fisik akan dihapus selamanya. Tindakan ini tidak dapat dibatalkan.', danger: true };
+    // 🆕 Hapus blok 'force'
     if (confirmData.type === 'delete') return { title: 'Pindah ke Arsip?', desc: 'Layanan ini akan dipindahkan ke tab Arsip Terhapus.', danger: false };
     if (confirmData.type === 'restore') return { title: 'Pulihkan Layanan?', desc: 'Layanan ini akan dikembalikan ke daftar aktif.', danger: false };
     if (confirmData.type === 'delete_kat') return { title: 'Hapus Kategori?', desc: 'Kategori akan dihapus. Pastikan tidak ada layanan aktif di dalamnya.', danger: true };
@@ -260,9 +254,12 @@ export default function InformasiPelayananPage() {
           <button onClick={() => setActiveTab('kategori')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'kategori' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             <Tag size={16} /> Kategori
           </button>
-          <button onClick={() => setActiveTab('trash')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'trash' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-            <Archive size={16} /> Arsip Terhapus
-          </button>
+          {/* 🆕 Tab Arsip hanya muncul untuk Superadmin */}
+          {isSuperadmin && (
+            <button onClick={() => setActiveTab('trash')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'trash' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              <Archive size={16} /> Arsip Terhapus
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
@@ -335,12 +332,8 @@ export default function InformasiPelayananPage() {
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-3">
                           {activeTab === 'trash' ? (
-                            <>
-                              <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'restore' })} className="text-gray-500 hover:text-green-600" title="Pulihkan"><RotateCcw size={18} /></button>
-                              {isSuperadmin && (
-                                <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'force' })} className="text-red-500 hover:text-red-700" title="Hapus Permanen"><Trash2 size={18} /></button>
-                              )}
-                            </>
+                            // 🆕 Hanya Tombol Restore (Tanpa Force Delete)
+                            <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'restore' })} className="text-gray-500 hover:text-green-600" title="Pulihkan"><RotateCcw size={18} /></button>
                           ) : (
                             <>
                               <button onClick={() => handleToggleVisibility(item.id, item.status)} className="text-gray-400 hover:text-gray-700">
@@ -399,7 +392,6 @@ export default function InformasiPelayananPage() {
       <LayananFormModal isOpen={isLayananModalOpen} onClose={() => setIsLayananModalOpen(false)} initialData={editDataLayanan} kategoriList={kategori} onSubmit={handleSaveLayanan} />
       <DokumenModal isOpen={isDokumenModalOpen} onClose={() => setIsDokumenModalOpen(false)} layananId={selectedLayanan?.id} layananJudul={selectedLayanan?.judul} />
       
-      {/* 👇 KIRIM DATA KATEGORI KE MODAL UNTUK CEK DOBEL 👇 */}
       <KategoriFormModal 
         isOpen={isKategoriModalOpen} 
         onClose={() => setIsKategoriModalOpen(false)} 

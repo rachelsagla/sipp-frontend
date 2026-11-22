@@ -1,7 +1,7 @@
+// src/app/admin/pengaduan/page.tsx
 import AdminPengaduanMain from '@/components/admin/pengaduan/AdminPengaduanMain';
-import PengaduanBaruPopup from '@/components/pengaduan/PengaduanBaruPopup';
 
-//export const dynamic = 'force-dynamic'; 
+export const instant = false;
 
 export default function AdminPengaduanPage() {
   return (

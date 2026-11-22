@@ -1,3 +1,4 @@
+// src/app/admin/survei/page.tsx
 "use client";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
@@ -15,6 +16,14 @@ const TABS = ["Hasil & Perbandingan", "Periode Triwulan", "Pertanyaan", "Jenis L
 const showApiError = (err: any, fallback = "Terjadi kesalahan") => {
   if (err?.response?.status === 429) {
     toast.error("Terlalu banyak percobaan. Mohon tunggu 1 menit.", { duration: 6000 });
+    return;
+  }
+  if (err?.response?.status === 403) {
+    toast.error("Akses ditolak. Hanya Superadmin yang dapat melakukan ini.", { duration: 6000 });
+    return;
+  }
+  if (err?.response?.status === 422) {
+    toast.error(err?.response?.data?.message || "Data tidak valid / duplikat.", { duration: 6000 });
     return;
   }
   toast.error(err?.response?.data?.message || fallback, { duration: 6000 });
@@ -42,6 +51,12 @@ export default function AdminSurvei() {
 
   const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
+
+  //  STATE UNTUK TEMPAT SAMPAH
+  const [showTrashModal, setShowTrashModal] = useState(false);
+  const [trashedResponden, setTrashedResponden] = useState<any[]>([]);
+  const [isLoadingTrashed, setIsLoadingTrashed] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
 
   const user = useAuthStore((state) => state.user);
   const isSuperAdmin = user?.role === "superadmin";
@@ -178,6 +193,9 @@ export default function AdminSurvei() {
     } catch (err: any) { showApiError(err, "Gagal mengubah status"); }
   };
 
+  // ==========================================
+  // REVISI: PENANGANAN ERROR HAPUS RESPONDEN
+  // ==========================================
   const confirmDeleteResponden = async () => {
     if (!deleteTarget) return;
     try {
@@ -185,7 +203,10 @@ export default function AdminSurvei() {
       toast.success("Responden berhasil dihapus");
       setDeleteTarget(null);
       api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
-    } catch (err: any) { showApiError(err, "Gagal menghapus"); }
+    } catch (err: any) { 
+      // showApiError sudah menangani 403, 422, dan 500 (database)
+      showApiError(err, "Gagal menghapus responden"); 
+    }
   };
 
   const openModal = (type: string, data: any = null) => {
@@ -194,8 +215,42 @@ export default function AdminSurvei() {
     else setFormData(data || { status: true, urutan: 1 });
   };
 
+  // FUNGSI TEMPAT SAMPAH
+  const handleOpenTrash = async () => {
+    setShowTrashModal(true);
+    setIsLoadingTrashed(true);
+    try {
+      const res = await api.get(`/admin/survei/responden-trash?periode_id=${selectedPeriode}`);
+      setTrashedResponden(res.data.data || []);
+    } catch (err: any) {
+      showApiError(err, "Gagal memuat tempat sampah");
+    } finally {
+      setIsLoadingTrashed(false);
+    }
+  };
+
+  // ==========================================
+  // REVISI: PENANGANAN ERROR RESTORE RESPONDEN
+  // ==========================================
+  const handleRestoreResponden = async (id: string) => {
+    setRestoringId(id);
+    try {
+      await api.post(`/admin/survei/responden/${id}/restore`);
+      toast.success("Responden berhasil dipulihkan");
+      
+      const res = await api.get(`/admin/survei/responden-trash?periode_id=${selectedPeriode}`);
+      setTrashedResponden(res.data.data || []);
+      
+      api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
+    } catch (err: any) {
+      // showApiError menangkap 422 "Tidak bisa restore..." dari backend
+      showApiError(err, "Gagal memulihkan responden");
+    } finally {
+      setRestoringId(null);
+    }
+  };
+
   return (
-    // TRIK PAKSA: Tambahkan -mt-6 atau -mt-8 di sini untuk menarik halaman ke atas
     <div className="-mt-6 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
         <h1 className="text-2xl font-bold text-gray-900">Kelola Survei</h1>
@@ -219,6 +274,7 @@ export default function AdminSurvei() {
           isSuperAdmin={isSuperAdmin}
           onDetailClick={(id: string) => api.get(`/admin/survei/responden/${id}`).then(r => setDetailRes(r.data.data))}
           onSoftDeleteClick={(id: string, nama: string) => setDeleteTarget({ id, nama })}
+          onOpenTrash={handleOpenTrash}
         />
       )}
 
@@ -300,6 +356,74 @@ export default function AdminSurvei() {
                   {isDeletingAll ? "Menghapus..." : "Ya, Hapus Semua"}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL TEMPAT SAMPAH RESPONDEN */}
+      {showTrashModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl p-6 relative animate-fadeIn flex flex-col max-h-[85vh]">
+            <div className="flex justify-between items-center mb-4 pb-4 border-b">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-orange-500"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                Responden Terhapus (Tempat Sampah)
+              </h3>
+              <button onClick={() => setShowTrashModal(false)} className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="overflow-y-auto flex-1">
+              {isLoadingTrashed ? (
+                <p className="text-center py-10 text-gray-500">Memuat data...</p>
+              ) : trashedResponden.length === 0 ? (
+                <p className="text-center py-10 text-gray-500">Tidak ada responden yang dihapus.</p>
+              ) : (
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-gray-50 text-gray-600">
+                    <tr>
+                      <th className="p-4 border-b">Nama</th>
+                      <th className="p-4 border-b">No. HP</th>
+                      <th className="p-4 border-b">Layanan</th>
+                      <th className="p-4 border-b">Tgl Dihapus</th>
+                      <th className="p-4 border-b text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {trashedResponden.map((r: any) => {
+                      // Format tanggal biar lebih rapi dan gak makan tempat
+                      let tanggalRapi = r.deleted_at;
+                      if (tanggalRapi) {
+                        try {
+                          tanggalRapi = new Date(tanggalRapi).toLocaleDateString('id-ID', {
+                            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                          });
+                        } catch (e) {}
+                      }
+
+                      return (
+                        <tr key={r.id} className="border-b hover:bg-gray-50">
+                          <td className="p-4 font-medium">{r.nama_pengisi}</td>
+                          <td className="p-4">{r.no_hp}</td>
+                          <td className="p-4">{r.jenis_layanan}</td>
+                          <td className="p-4 text-gray-500">{tanggalRapi}</td>
+                          <td className="p-4 text-center">
+                            <button
+                              onClick={() => handleRestoreResponden(r.id)}
+                              disabled={restoringId === r.id}
+                              className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50"
+                            >
+                              {restoringId === r.id ? "Memulihkan..." : "Pulihkan"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </div>

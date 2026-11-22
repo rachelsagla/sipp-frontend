@@ -32,10 +32,12 @@ export async function deleteLayanan(id: string) {
   return res.data;
 }
 
+
 export async function restoreLayanan(id: string) {
   const res = await api.post(`/admin/layanan/${id}/restore`);
   return res.data;
 }
+
 //  Kategori Layanan
 export async function createKategori(data: { nama_kategori: string; urutan: number }) {
   const res = await api.post('/admin/kategori-layanan', data);
@@ -54,8 +56,14 @@ export async function deleteKategori(id: string) {
   return res.data;
 }
 
-// 6. Force Delete Layanan (Hapus Permanen)
-export async function forceDeleteLayanan(id: string) {
-  const res = await api.delete(`/admin/layanan/${id}/force-delete`);
+// // 6. Force Delete Layanan (Hapus Permanen)
+// export async function forceDeleteLayanan(id: string) {
+//   const res = await api.delete(`/admin/layanan/${id}/force-delete`);
+//   return res.data;
+// }
+
+// Khusus Superadmin
+export async function getTrashedLayanan(params?: any) {
+  const res = await api.get('/admin/layanan', { params: { ...params, trashed: 1 } });
   return res.data;
 }

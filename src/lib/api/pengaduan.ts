@@ -1,3 +1,4 @@
+// src/lib/api/pengaduan.ts
 import api from '@/lib/axios';
 
 export interface PengaduanPayload {
@@ -17,7 +18,6 @@ export const submitPengaduan = async (data: PengaduanPayload) => {
     formData.append('lampiran', data.lampiran);
   }
 
-  // HAPUS '/api' DI DEPANNYA
   const response = await api.post('/public/pengaduan', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
@@ -74,6 +74,7 @@ export const reopenPengaduanAdmin = async (id: string, alasan: string) => {
   const res = await api.post(`/admin/pengaduan/${id}/reopen`, { alasan });
   return res.data;
 };
+
 // ==================== OPERATOR ====================
 
 export const getDaftarPengaduanOperator = async (params?: Record<string, any>) => {
@@ -106,3 +107,44 @@ export const reopenPengaduanOperator = async (id: string, alasan: string) => {
   return response.data;
 };
 
+// ==================== EXPORT PENGADUAN ====================
+
+export interface ExportFilterParams {
+  tahun?: string | number;
+  bulan?: string | number;
+  dari?: string;
+  sampai?: string;
+  bidang_id?: string;
+}
+
+export const getPreviewExportPengaduan = async (params: ExportFilterParams) => {
+  const res = await api.get('/admin/pengaduan/export/preview', { params });
+  return res.data.data;
+};
+
+export const exportPengaduanExcel = async (params: ExportFilterParams) => {
+  const res = await api.get('/admin/pengaduan/export/excel', {
+    params,
+    responseType: 'blob',
+    headers: { Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  });
+  return res;
+};
+
+export const exportPengaduanPdf = async (params: ExportFilterParams) => {
+  const res = await api.get('/admin/pengaduan/export/pdf', {
+    params,
+    responseType: 'blob',
+    headers: { Accept: 'application/pdf' },
+  });
+  return res;
+};
+
+export function getFilenameFromHeaders(headers: any, fallback: string) {
+  const disposition = headers?.['content-disposition'];
+  if (disposition && disposition.includes('filename=')) {
+    const filename = disposition.split('filename=')[1].replace(/['"]/g, '');
+    return decodeURIComponent(filename);
+  }
+  return fallback;
+}

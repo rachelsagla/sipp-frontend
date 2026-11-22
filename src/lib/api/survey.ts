@@ -102,3 +102,14 @@ export async function exportSurveiPdf(
   });
   return res;
 }
+
+//  Fitur Tempat Sampah & Restore Responden (Superadmin)
+export async function getTrashedResponden(periodeId: string) {
+  const res = await api.get(`/admin/survei/responden-trash?periode_id=${periodeId}`);
+  return res.data.data;
+}
+
+export async function restoreResponden(id: string) {
+  const res = await api.post(`/admin/survei/responden/${id}/restore`);
+  return res.data;
+}

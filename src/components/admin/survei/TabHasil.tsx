@@ -1,3 +1,4 @@
+// src/components/admin/survei/TabHasil.tsx
 "use client";
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
@@ -17,15 +18,14 @@ function formatBulan(bulan: string) {
 
 export default function TabHasil({
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode,
-  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick,
+  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick, onOpenTrash
 }: any) {
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
 
   const [previewList, setPreviewList] = useState<any[]>([]);
   const [loadingPreview, setLoadingPreview] = useState(false);
 
-  // PERBAIKAN: Pisahkan state loading untuk Excel dan PDF
-  const [loadingExcel, setLoadingExcel] = useState<string | null>(null); // null | "semua" | "2026-09"
+  const [loadingExcel, setLoadingExcel] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<string | null>(null);
 
   const displayData = dataResponden;
@@ -63,7 +63,6 @@ export default function TabHasil({
   const handleExport = async (type: "excel" | "pdf", bulan?: string) => {
     if (!selectedPeriode) { toast.error("Pilih periode terlebih dahulu."); return; }
     
-    // Set loading sesuai tipe file yang diklik
     if (type === "excel") setLoadingExcel(bulan ?? "semua");
     else setLoadingPdf(bulan ?? "semua");
 
@@ -100,7 +99,6 @@ export default function TabHasil({
       }
       toast.error(msg, { id: tid, duration: 6000 });
     } finally {
-      // Reset loading sesuai tipe
       if (type === "excel") setLoadingExcel(null);
       else setLoadingPdf(null);
     }
@@ -144,7 +142,6 @@ export default function TabHasil({
     <div className="space-y-6 relative">
       {/* CARD FILTER + PANEL EXPORT */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-        {/* Bagian Atas: Filter & Export Semua */}
         <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/50">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">Periode:</span>
@@ -178,7 +175,6 @@ export default function TabHasil({
           </div>
         </div>
 
-        {/* Bagian Bawah: Preview Per Bulan */}
         <div className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <Calendar size={18} className="text-blue-500" />
@@ -413,6 +409,16 @@ export default function TabHasil({
             <h3 className="font-bold text-gray-800 text-lg">Daftar Responden</h3>
             <p className="text-xs text-gray-500">Data responden yang masih aktif.</p>
           </div>
+          
+          {isSuperAdmin && onOpenTrash && (
+            <button
+              onClick={onOpenTrash}
+              className="flex items-center gap-2 text-sm font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              Tempat Sampah
+            </button>
+          )}
         </div>
 
         <table className="w-full text-left text-sm border-collapse">

@@ -14,11 +14,33 @@ const menuItems = [
   { label: 'Pengaduan', href: '/pengaduan' },
 ];
 
-// Pisahkan isi Header ke komponen lain agar bisa dibungkus Suspense
 function HeaderContent({ logo: propLogo }: { logo?: string }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logo, setLogo] = useState<string | null>(propLogo || null);
+  
+  // STATE UNTUK DETEKSI SCROLL
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    // Cek apakah halaman ini punya Hero Section (Beranda)
+    // Kalau bukan beranda, paksa navbar solid putih
+    const isHome = pathname === '/';
+
+    const handleScroll = () => {
+      if (isHome) {
+        setIsScrolled(window.scrollY > 20); // Ubah warna setelah scroll 20px
+      } else {
+        setIsScrolled(true); // Halaman lain selain beranda selalu solid
+      }
+    };
+
+    // Cek posisi awal saat load
+    handleScroll();
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [pathname]);
 
   useEffect(() => {
     if (!propLogo) {
@@ -32,53 +54,100 @@ function HeaderContent({ logo: propLogo }: { logo?: string }) {
     }
   }, [propLogo]);
 
+  // LOGIKA WARNA DINAMIS
+  const isTransparent = pathname === '/' && !isScrolled;
+
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50">
+    <header 
+      className={`fixed top-0 w-full z-50 transition-all duration-500 ease-in-out ${
+        isTransparent 
+          ? 'bg-transparent py-2' // Transparan di atas hero
+          : 'bg-white/90 backdrop-blur-md shadow-sm py-0' // Solid putih saat scroll
+      }`}
+    >
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gray-200">
+        
+        {/* LOGO */}
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className={`relative w-10 h-10 rounded-full overflow-hidden border-2 transition-all duration-500 ${isTransparent ? 'border-white/50 group-hover:border-white' : 'border-transparent group-hover:border-blue-100'}`}>
             {logo ? (
               <Image src={logo} alt="Logo" fill className="object-cover" unoptimized />
             ) : (
-              <div className="w-full h-full bg-blue-600 text-white flex items-center justify-center font-bold">S</div>
+              <div className="w-full h-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg">S</div>
             )}
           </div>
-          <div>
-            <h1 className="font-bold text-lg leading-tight text-gray-900">SIPP BKPSDM</h1>
-            <p className="text-xs text-gray-500">Kabupaten Buleleng</p>
+          <div className="transition-transform duration-300">
+            <h1 className={`font-extrabold text-lg leading-tight tracking-tight transition-colors duration-300 ${isTransparent ? 'text-white drop-shadow-md' : 'text-gray-900'}`}>
+              SIPP BKPSDM
+            </h1>
+            <p className={`text-[11px] font-medium tracking-wide transition-colors duration-300 ${isTransparent ? 'text-white/80' : 'text-gray-500'}`}>
+              Kabupaten Buleleng
+            </p>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
-          {menuItems.map((item) => (
-            <Link key={item.href} href={item.href} className={`text-sm font-medium transition-colors ${pathname === item.href ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-              {item.label}
-            </Link>
-          ))}
+        {/* DESKTOP MENU */}
+        <nav className="hidden md:flex items-center gap-6">
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link 
+                key={item.href} 
+                href={item.href} 
+                className="relative py-2 text-sm font-semibold transition-colors duration-300 group"
+              >
+                <span className={`transition-colors duration-300 ${
+                  isActive 
+                    ? (isTransparent ? 'text-white' : 'text-blue-600') 
+                    : (isTransparent ? 'text-white/80 hover:text-white' : 'text-gray-600 hover:text-gray-900')
+                }`}>
+                  {item.label}
+                </span>
+                {/* Garis bawah animasi */}
+                <span className={`absolute bottom-0 left-0 w-full h-0.5 transform origin-center transition-transform duration-300 ease-out ${
+                  isTransparent ? 'bg-white' : 'bg-blue-600'
+                } ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
+              </Link>
+            );
+          })}
         </nav>
 
-        <button className="md:hidden p-2 text-gray-600" onClick={() => setMobileOpen(!mobileOpen)}>
+        {/* MOBILE MENU BUTTON */}
+        <button 
+          className={`md:hidden p-2 rounded-lg transition-all duration-300 ${
+            isTransparent ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+          }`} 
+          onClick={() => setMobileOpen(!mobileOpen)}
+        >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 p-4 space-y-3">
-          {menuItems.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`block text-sm font-medium ${pathname === item.href ? 'text-blue-600' : 'text-gray-600'}`}>
-              {item.label}
-            </Link>
-          ))}
+      {/* MOBILE MENU DROPDOWN */}
+      <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className="bg-white/95 backdrop-blur-md border-t border-gray-100 px-4 py-4 space-y-2 shadow-lg">
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link 
+                key={item.href} 
+                href={item.href} 
+                onClick={() => setMobileOpen(false)} 
+                className={`block px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'}`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
-      )}
+      </div>
     </header>
   );
 }
 
-// Bungkus dengan Suspense di sini
 export default function Header({ logo }: { logo?: string }) {
   return (
-    <Suspense fallback={<div className="h-16 bg-white shadow-sm"></div>}>
+    <Suspense fallback={<div className="h-16 bg-white shadow-sm fixed top-0 w-full z-50"></div>}>
       <HeaderContent logo={logo} />
     </Suspense>
   );

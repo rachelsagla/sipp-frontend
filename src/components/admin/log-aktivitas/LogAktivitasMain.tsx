@@ -1,3 +1,4 @@
+// src\components\admin\log-aktivitas\LogAktivitasMain.tsx
 'use client';
 
 import { useState, useEffect } from 'react';

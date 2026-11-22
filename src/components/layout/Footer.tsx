@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { getBerandaPublic } from '@/lib/api/beranda';
 
@@ -12,8 +12,8 @@ export default function Footer() {
     { icon: Clock, text: 'Senin–Jumat 08.00–15.30 WITA' },
   ]);
 
-  // State untuk Logo Sistem (bukan foto profil user)
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
+  const [tahun, setTahun] = useState<number | string>('');
 
   const tautanCepat = [
     { label: 'Informasi Pelayanan', href: '/informasi-pelayanan' },
@@ -23,26 +23,23 @@ export default function Footer() {
   ];
 
   useEffect(() => {
+    setTahun(new Date().getFullYear());
+
     getBerandaPublic()
       .then((res) => {
         const rootData = res?.data?.data || res?.data || res;
         
-        // 1. SET LOGO DARI PENGATURAN ADMIN
-        // Sesuaikan 'logo' dengan nama field di API backend-mu (misal: 'logo_url')
         const logoAPI = rootData?.pengaturan?.logo || rootData?.pengaturan?.logo_url;
         if (logoAPI) {
           setLogoSrc(logoAPI);
         }
 
-        // 2. SET KONTAK
         const kontakAPI = rootData?.pengaturan?.kontak;
         if (kontakAPI) {
           setKontak([
             { icon: MapPin, text: kontakAPI.alamat || 'Baktiseraga, Buleleng, Bali' },
             { icon: Phone, text: kontakAPI.telepon || '(0362) 1234567' },
             { icon: Mail, text: kontakAPI.email || 'bkpsdm@example.com' },
-            // AMBIL LANGSUNG DARI API. Jangan ditambah teks manual agar sesuai inputan Admin.
-            // Cek di API-mu, apakah field-nya 'jam_operasional' atau 'jam'
             { icon: Clock, text: kontakAPI.jam_operasional || kontakAPI.jam || 'Senin–Jumat 08.00–15.30 WITA' },
           ]);
         }
@@ -51,63 +48,93 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-blue-900 text-white pt-12 pb-6">
-      <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            
-            {/* LOGO DINAMIS (Sama seperti Header) */}
-            <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-xl overflow-hidden shrink-0 text-blue-900">
+    // MENGGUNAKAN BIRU SOLID YANG SAMA DENGAN TEMA (TANPA GRADASI ANEH)
+    <footer className="bg-blue-900 text-white relative overflow-hidden">
+      
+      {/* SENTUHAN MODERN: Efek Glow/Ambient tipis di pojok biar nggak flat banget */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="container mx-auto px-4 pt-16 pb-8 relative z-10 grid grid-cols-1 md:grid-cols-12 gap-12">
+        
+        {/* KOLOM 1: BRANDING */}
+        <div className="md:col-span-5 space-y-6">
+          <div className="flex items-center gap-4 group">
+            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center font-bold text-xl overflow-hidden shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-300 p-1">
               {logoSrc ? (
                 <img 
                   src={logoSrc} 
                   alt="Logo BKPSDM" 
-                  className="w-full h-full object-cover" 
+                  className="w-full h-full object-contain" 
                   onError={(e) => {
                     (e.target as HTMLImageElement).style.display = 'none';
                   }}
                 />
               ) : (
-                'S'
+                <span className="text-blue-900">S</span>
               )}
             </div>
-
             <div>
-              <h3 className="font-bold text-lg">SIPP BKPSDM</h3>
-              <p className="text-sm text-blue-200">Kabupaten Buleleng</p>
+              <h3 className="font-extrabold text-2xl tracking-tight">SIPP BKPSDM</h3>
+              <p className="text-sm text-blue-200 font-medium tracking-wide mt-1">Kabupaten Buleleng</p>
             </div>
           </div>
-          <p className="text-sm text-blue-200 leading-relaxed">Sistem Informasi Pelayanan Publik BKPSDM Kabupaten Buleleng.</p>
+          <p className="text-sm text-blue-100/80 leading-relaxed max-w-md pr-4">
+            Sistem Informasi Pelayanan Publik BKPSDM Kabupaten Buleleng. Kami berkomitmen memberikan pelayanan terbaik untuk ASN dan masyarakat.
+          </p>
         </div>
 
-        <div>
-          <h4 className="font-bold text-lg mb-4">Kontak</h4>
-          <ul className="space-y-3">
+        {/* KOLOM 2: KONTAK */}
+        <div className="md:col-span-4">
+          <h4 className="font-bold text-lg mb-6 text-white tracking-wide">Hubungi Kami</h4>
+          <ul className="space-y-4">
             {kontak.map((item, index) => {
               const Icon = item.icon;
               return (
-                <li key={index} className="flex items-start gap-3 text-sm text-blue-200">
-                  <Icon size={18} className="shrink-0 mt-0.5" />
-                  <span>{item.text}</span>
+                <li key={index} className="flex items-start gap-4 text-sm text-blue-100 group">
+                  {/* Ikon dengan background biru lebih gelap biar kontras */}
+                  <div className="p-2.5 bg-blue-950/50 rounded-xl group-hover:bg-white group-hover:text-blue-900 transition-all duration-300 shadow-sm">
+                    <Icon size={18} className="shrink-0 transition-colors" />
+                  </div>
+                  <span className="mt-2 leading-relaxed group-hover:text-white transition-colors">{item.text}</span>
                 </li>
               );
             })}
           </ul>
         </div>
 
-        <div>
-          <h4 className="font-bold text-lg mb-4">Tautan Cepat</h4>
-          <ul className="space-y-2">
+        {/* KOLOM 3: TAUTAN CEPAT */}
+        <div className="md:col-span-3">
+          <h4 className="font-bold text-lg mb-6 text-white tracking-wide">Tautan Cepat</h4>
+          <ul className="space-y-3">
             {tautanCepat.map((item, index) => (
               <li key={index}>
-                <Link href={item.href} className="text-sm text-blue-200 hover:text-white transition-colors">{item.label}</Link>
+                <Link 
+                  href={item.href} 
+                  className="text-sm text-blue-100/90 hover:text-white transition-all duration-300 flex items-center gap-2 group w-fit"
+                >
+                  {/* Garis kecil yang memanjang saat di-hover */}
+                  <span className="w-0 h-[2px] bg-blue-300 group-hover:w-4 transition-all duration-300 rounded-full" />
+                  {item.label}
+                  <ArrowRight size={14} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-300" />
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <div className="container mx-auto px-4 mt-10 pt-6 border-t border-blue-800 text-center text-sm text-blue-300">
-        © 2026 BKPSDM Kabupaten Buleleng. Hak cipta dilindungi.
+
+      {/* COPYRIGHT AREA */}
+      <div className="container mx-auto px-4 mt-12 pt-6 border-t border-blue-800 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p className="text-sm text-blue-200/70 font-medium">
+          © {tahun || '2026'} BKPSDM Kabupaten Buleleng. Hak cipta dilindungi.
+        </p>
+        <div className="flex gap-6 text-sm text-blue-200/70 font-medium">
+          <Link href="/kebijakan-privasi" className="hover:text-white transition-colors">Kebijakan Privasi</Link>
+          <Link href="/syarat-ketentuan" className="hover:text-white transition-colors">Syarat & Ketentuan</Link>
+        </div>
       </div>
     </footer>
   );

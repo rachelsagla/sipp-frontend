@@ -10,7 +10,6 @@ export default function LoginPage() {
       {/* Container Utama */}
       <div className="w-full max-w-[1100px] bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col lg:flex-row min-h-[650px]">
         
-        {/* BAGIAN KIRI: GAMBAR GEDUNG */}
         <div className="relative w-full lg:w-[70%] min-h-[300px] lg:min-h-full flex-1 bg-slate-200">
           <Image
             src="/gedung-bkpsdm.png"
