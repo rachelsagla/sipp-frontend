@@ -1,3 +1,4 @@
+//src\components\beranda\IndeksKepuasan.tsx
 'use client';
 
 import { Star } from 'lucide-react';

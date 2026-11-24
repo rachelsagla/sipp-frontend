@@ -1,3 +1,4 @@
+// src/components/admin/survei/SurveiModals.tsx
 "use client";
 import { useState } from "react";
 import { X, Check, Copy, AlertTriangle, Trash2 } from "lucide-react";
@@ -9,7 +10,7 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-8">
-        <div className="flex justify-between items-center mb-6 border-b pb-4"><h3 className="font-bold text-xl">{modal.data?.id ? "Edit" : "Tambah"} {modal.type}</h3><button onClick={() => setModal({ type: null, data: null })} className="text-gray-400 hover:text-red-500"><X size={24} /></button></div>
+        <div className="flex justify-between items-center mb-6 border-b pb-4"><h3 className="font-bold text-lg">{modal.data?.id ? "Edit" : "Tambah"} {modal.type}</h3><button onClick={() => setModal({ type: null, data: null })} className="text-gray-400 hover:text-danger-500"><X size={24} /></button></div>
         <form onSubmit={onSave} className="space-y-5 text-sm">
           {modal.type === "periode" && (
             <>
@@ -34,14 +35,14 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
               <div className="flex items-center gap-2 mt-4"><input type="checkbox" id="statusJL" className="w-4 h-4" checked={formData.status === true || formData.status === 1} onChange={e => setFormData({...formData, status: e.target.checked})} /><label htmlFor="statusJL" className="font-medium">Status Aktif</label></div>
             </>
           )}
-          <div className="pt-6 border-t flex justify-end gap-3 mt-8"><button type="button" onClick={() => setModal({ type: null, data: null })} className="px-6 py-3 border border-gray-300 rounded-lg font-semibold hover:bg-gray-50">Batal</button><button type="submit" className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold flex items-center gap-2 hover:bg-blue-700"><Check size={18}/> Simpan</button></div>
+          <div className="pt-6 border-t flex justify-end gap-3 mt-8"><button type="button" onClick={() => setModal({ type: null, data: null })} className="px-6 py-3 border border-gray-300 rounded-lg font-semibold hover:bg-gray-50">Batal</button><button type="submit" className="px-6 py-3 bg-primary-700 text-white rounded-lg font-semibold flex items-center gap-2 hover:bg-primary-800"><Check size={18}/> Simpan</button></div>
         </form>
       </div>
     </div>
   );
 }
 
- export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
+export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
   if (!detailRes) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -49,8 +50,8 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
         
         <div className="flex justify-between items-center p-6 border-b bg-gray-50/50 shrink-0">
-          <h3 className="font-bold text-lg text-gray-900">Detail Jawaban Responden</h3>
-          <button onClick={() => setDetailRes(null)} className="text-gray-400 hover:text-red-500 p-1 rounded-full hover:bg-red-50 transition">
+          <h3 className="font-bold text-base text-gray-900">Detail Jawaban Responden</h3>
+          <button onClick={() => setDetailRes(null)} className="text-gray-400 hover:text-danger-500 p-1 rounded-full hover:bg-danger-50 transition">
             <X size={24} />
           </button>
         </div>
@@ -75,14 +76,31 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
               <span className="text-gray-500 block text-xs mb-1">Pendidikan</span>
               <b className="text-gray-900">{detailRes.pendidikan_terakhir}</b>
             </div>
+
+            {/* 4 FIELD BARU DISESUAIKAN DENGAN API DOCS */}
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Tanggal Menerima Layanan</span>
+              <b className="text-gray-900">{detailRes.tanggal_menerima_layanan || '-'}</b>
+            </div>
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Pekerjaan</span>
+              <b className="text-gray-900">{detailRes.pekerjaan || '-'}</b>
+            </div>
+            <div>
+              <span className="text-gray-500 block text-xs mb-1">Disabilitas</span>
+              <b className="text-gray-900">
+                {detailRes.is_disabilitas ? `Ya - ${detailRes.jenis_disabilitas}` : 'Tidak'}
+              </b>
+            </div>
+
           </div>
           <div className="space-y-3">
             {detailRes.jawaban?.map((j: any, idx: number) => (
               <div key={idx} className="flex justify-between border-b border-gray-100 pb-3 text-sm items-start gap-6 last:border-0">
-                <span className="text-gray-700 leading-relaxed text-[15px]">
+                <span className="text-gray-700 leading-relaxed text-base">
                   <span className="font-bold text-gray-400 mr-1">{j.urutan}.</span> {j.teks_pertanyaan}
                 </span>
-                <span className="font-bold text-blue-700 bg-blue-50 px-4 py-1.5 rounded-lg shrink-0 text-base">
+                <span className="font-bold text-primary-700 bg-primary-50 px-4 py-1.5 rounded-lg shrink-0 text-base">
                   {j.nilai}
                 </span>
               </div>
@@ -111,21 +129,21 @@ export function DeleteRespondenModal({ deleteTarget, setDeleteTarget, onConfirm 
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-warning-50 text-warning-600 rounded-full flex items-center justify-center shrink-0">
               <Trash2 size={24} />
             </div>
-            <h3 className="font-bold text-lg text-gray-900">Hapus Responden?</h3>
+            <h3 className="font-bold text-base text-gray-900">Hapus Responden?</h3>
           </div>
-          <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-red-500" disabled={isSubmitting}><X size={20} /></button>
+          <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-danger-500" disabled={isSubmitting}><X size={20} /></button>
         </div>
         
-        <div className="flex items-start gap-3 bg-orange-50 text-orange-700 p-4 rounded-lg mb-6">
+        <div className="flex items-start gap-3 bg-warning-50 text-warning-700 p-4 rounded-lg mb-6">
           <p className="text-sm leading-relaxed">Data survei dari <b>"{deleteTarget.nama}"</b> akan dihapus dari daftar aktif. Tindakan ini tidak dapat dikembalikan dari UI.</p>
         </div>
         
         <div className="flex justify-end gap-3">
           <button onClick={() => setDeleteTarget(null)} disabled={isSubmitting} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Batal</button>
-          <button onClick={handleConfirm} disabled={isSubmitting} className="px-5 py-2.5 bg-orange-600 text-white rounded-lg font-semibold hover:bg-orange-700 disabled:opacity-50">
+          <button onClick={handleConfirm} disabled={isSubmitting} className="px-5 py-2.5 bg-warning-600 text-white rounded-lg font-semibold hover:bg-warning-700 disabled:opacity-50">
             {isSubmitting ? "Memproses..." : "Ya, Hapus"}
           </button>
         </div>
@@ -134,24 +152,22 @@ export function DeleteRespondenModal({ deleteTarget, setDeleteTarget, onConfirm 
   );
 }
 
-// 🆕 FUNGSI ForceDeleteRespondenModal DIHAPUS TOTAL
-
 export function DeleteEntityModal({ target, setTarget, onConfirm, isDeleting }: any) {
   if (!target) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold text-lg text-red-600">Hapus {target.type}?</h3>
-          <button onClick={() => setTarget(null)} className="text-gray-400 hover:text-red-500" disabled={isDeleting}><X size={20} /></button>
+          <h3 className="font-bold text-base text-danger-600">Hapus {target.type}?</h3>
+          <button onClick={() => setTarget(null)} className="text-gray-400 hover:text-danger-500" disabled={isDeleting}><X size={20} /></button>
         </div>
-        <div className="flex items-start gap-3 bg-red-50 text-red-700 p-4 rounded-lg mb-6">
+        <div className="flex items-start gap-3 bg-danger-50 text-danger-700 p-4 rounded-lg mb-6">
           <AlertTriangle size={24} className="shrink-0 mt-0.5" />
           <p className="text-sm leading-relaxed">Yakin ingin menghapus <b>{target.name}</b>? Tindakan ini tidak dapat dibatalkan.</p>
         </div>
         <div className="flex justify-end gap-3">
           <button onClick={() => setTarget(null)} className="px-5 py-2.5 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50" disabled={isDeleting}>Batal</button>
-          <button onClick={onConfirm} disabled={isDeleting} className="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 disabled:opacity-50 flex items-center gap-2">
+          <button onClick={onConfirm} disabled={isDeleting} className="px-5 py-2.5 bg-danger-600 text-white rounded-lg font-semibold hover:bg-danger-700 disabled:opacity-50 flex items-center gap-2">
             {isDeleting ? "Menghapus..." : "Hapus"}
           </button>
         </div>
@@ -177,11 +193,11 @@ export function CloneModal({ showClone, setShowClone, selectedPeriode, periodeLi
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <h3 className="font-bold text-lg mb-4 border-b pb-2">Salin Pertanyaan</h3>
+        <h3 className="font-bold text-base mb-4 border-b pb-2">Salin Pertanyaan</h3>
         <form onSubmit={handleClone} className="space-y-4 text-sm">
           <div><label className="block mb-2 font-medium">Pilih Periode Sumber</label><select required className="w-full border border-gray-300 rounded-lg p-3" value={sourcePeriode} onChange={e => setSourcePeriode(e.target.value)}><option value="">— Pilih Periode —</option>{periodeList.filter((p: any) => p.id !== selectedPeriode).map((p: any) => <option key={p.id} value={p.id}>{p.nama}</option>)}</select></div>
-          <div className="bg-blue-50 text-blue-800 p-3 rounded-lg text-xs">Pertanyaan akan disalin ke: <b>{periodeList.find((p: any) => p.id === selectedPeriode)?.nama}</b></div>
-          <div className="pt-4 flex justify-end gap-2"><button type="button" onClick={() => setShowClone(false)} className="px-4 py-2 border rounded-lg font-semibold">Batal</button><button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold flex items-center gap-2"><Copy size={16}/> Salin</button></div>
+          <div className="bg-primary-50 text-primary-800 p-3 rounded-lg text-xs">Pertanyaan akan disalin ke: <b>{periodeList.find((p: any) => p.id === selectedPeriode)?.nama}</b></div>
+          <div className="pt-4 flex justify-end gap-2"><button type="button" onClick={() => setShowClone(false)} className="px-4 py-2 border rounded-lg font-semibold">Batal</button><button type="submit" className="px-4 py-2 bg-primary-700 text-white rounded-lg font-semibold flex items-center gap-2 hover:bg-primary-800"><Copy size={16}/> Salin</button></div>
         </form>
       </div>
     </div>

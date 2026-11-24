@@ -52,7 +52,6 @@ export default function AdminSurvei() {
   const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
 
-  //  STATE UNTUK TEMPAT SAMPAH
   const [showTrashModal, setShowTrashModal] = useState(false);
   const [trashedResponden, setTrashedResponden] = useState<any[]>([]);
   const [isLoadingTrashed, setIsLoadingTrashed] = useState(false);
@@ -193,9 +192,6 @@ export default function AdminSurvei() {
     } catch (err: any) { showApiError(err, "Gagal mengubah status"); }
   };
 
-  // ==========================================
-  // REVISI: PENANGANAN ERROR HAPUS RESPONDEN
-  // ==========================================
   const confirmDeleteResponden = async () => {
     if (!deleteTarget) return;
     try {
@@ -204,7 +200,6 @@ export default function AdminSurvei() {
       setDeleteTarget(null);
       api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
     } catch (err: any) { 
-      // showApiError sudah menangani 403, 422, dan 500 (database)
       showApiError(err, "Gagal menghapus responden"); 
     }
   };
@@ -215,7 +210,6 @@ export default function AdminSurvei() {
     else setFormData(data || { status: true, urutan: 1 });
   };
 
-  // FUNGSI TEMPAT SAMPAH
   const handleOpenTrash = async () => {
     setShowTrashModal(true);
     setIsLoadingTrashed(true);
@@ -229,9 +223,6 @@ export default function AdminSurvei() {
     }
   };
 
-  // ==========================================
-  // REVISI: PENANGANAN ERROR RESTORE RESPONDEN
-  // ==========================================
   const handleRestoreResponden = async (id: string) => {
     setRestoringId(id);
     try {
@@ -243,7 +234,6 @@ export default function AdminSurvei() {
       
       api.get(`/admin/survei/responden?periode_id=${selectedPeriode}`).then(r => setDataResponden(r.data?.data?.responden || []));
     } catch (err: any) {
-      // showApiError menangkap 422 "Tidak bisa restore..." dari backend
       showApiError(err, "Gagal memulihkan responden");
     } finally {
       setRestoringId(null);
@@ -253,13 +243,13 @@ export default function AdminSurvei() {
   return (
     <div className="-mt-6 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
-        <h1 className="text-2xl font-bold text-gray-900">Kelola Survei</h1>
-        {isSuperAdmin && <span className="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">Mode Superadmin</span>}
+        <h1 className="text-xl font-bold text-gray-900">Kelola Survei</h1>
+        {isSuperAdmin && <span className="bg-primary-100 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">Mode Superadmin</span>}
       </div>
 
       <div className="flex gap-6 border-b border-gray-200 overflow-x-auto">
         {TABS.map((t, i) => (
-          <button key={i} onClick={() => setActiveTab(i)} className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap ${activeTab === i ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500"}`}>{t}</button>
+          <button key={i} onClick={() => setActiveTab(i)} className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap ${activeTab === i ? "border-primary-600 text-primary-600" : "border-transparent text-gray-500"}`}>{t}</button>
         ))}
       </div>
 
@@ -329,12 +319,12 @@ export default function AdminSurvei() {
             </button>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-danger-50 text-danger-500 rounded-full flex items-center justify-center mb-4">
                 <AlertTriangle size={32} />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Hapus Semua Pertanyaan?</h3>
+              <h3 className="text-base font-bold text-gray-900 mb-2">Hapus Semua Pertanyaan?</h3>
               <p className="text-sm text-gray-600 leading-relaxed mb-1">
-                Anda akan menghapus <span className="font-bold text-red-600">{pertanyaanList?.length || 0} pertanyaan</span> pada periode ini.
+                Anda akan menghapus <span className="font-bold text-danger-600">{pertanyaanList?.length || 0} pertanyaan</span> pada periode ini.
               </p>
               <p className="text-xs text-gray-500 mb-6">
                 Tindakan ini tidak dapat dibatalkan.
@@ -351,7 +341,7 @@ export default function AdminSurvei() {
                 <button
                   onClick={executeDeleteAllPertanyaan}
                   disabled={isDeletingAll}
-                  className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-danger-600 text-white rounded-lg text-sm font-semibold hover:bg-danger-700 disabled:opacity-50"
                 >
                   {isDeletingAll ? "Menghapus..." : "Ya, Hapus Semua"}
                 </button>
@@ -366,8 +356,8 @@ export default function AdminSurvei() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl p-6 relative animate-fadeIn flex flex-col max-h-[85vh]">
             <div className="flex justify-between items-center mb-4 pb-4 border-b">
-              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-orange-500"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-warning-500"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 Responden Terhapus (Tempat Sampah)
               </h3>
               <button onClick={() => setShowTrashModal(false)} className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
@@ -393,7 +383,6 @@ export default function AdminSurvei() {
                   </thead>
                   <tbody>
                     {trashedResponden.map((r: any) => {
-                      // Format tanggal biar lebih rapi dan gak makan tempat
                       let tanggalRapi = r.deleted_at;
                       if (tanggalRapi) {
                         try {
@@ -413,7 +402,7 @@ export default function AdminSurvei() {
                             <button
                               onClick={() => handleRestoreResponden(r.id)}
                               disabled={restoringId === r.id}
-                              className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50"
+                              className="bg-primary-50 text-primary-600 hover:bg-primary-100 px-4 py-2 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50"
                             >
                               {restoringId === r.id ? "Memulihkan..." : "Pulihkan"}
                             </button>

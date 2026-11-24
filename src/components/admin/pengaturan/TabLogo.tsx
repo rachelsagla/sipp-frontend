@@ -1,8 +1,9 @@
+// src/components/admin/pengaturan/TabLogo.tsx
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { Image as ImageIcon, Upload, Trash2, Loader2, AlertTriangle, X } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import { fetchPengaturan, uploadLogo, deleteLogo } from '@/lib/api/pengaturan';
 
 export default function TabLogo() {
@@ -19,7 +20,7 @@ export default function TabLogo() {
         const response = await fetchPengaturan();
         setLogoUrl(response?.data?.logo_url || '');
       } catch (error) {
-        toast.error('Gagal memuat data logo');
+        showToast.error({ message: 'Gagal memuat data logo' });
       } finally {
         setIsLoading(false);
       }
@@ -34,14 +35,14 @@ export default function TabLogo() {
     // Validasi Frontend: Tipe File
     const validTypes = ['image/png', 'image/jpeg', 'image/svg+xml'];
     if (!validTypes.includes(file.type)) {
-      toast.error('Format file harus PNG, JPG, atau SVG');
+      showToast.error({ message: 'Format file harus PNG, JPG, atau SVG' });
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
     // Validasi Frontend: Ukuran File (Max 500KB)
     if (file.size > 500 * 1024) {
-      toast.error('Ukuran file maksimal 500 KB');
+      showToast.error({ message: 'Ukuran file maksimal 500 KB' });
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -50,9 +51,9 @@ export default function TabLogo() {
     try {
       const response = await uploadLogo(file);
       setLogoUrl(response?.data?.logo_url || '');
-      toast.success('Logo berhasil diunggah');
+      showToast.success({ message: 'Logo berhasil diunggah' });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal mengunggah logo');
+      showToast.error({ message: error?.response?.data?.message || 'Gagal mengunggah logo' });
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -64,10 +65,10 @@ export default function TabLogo() {
     try {
       await deleteLogo();
       setLogoUrl('');
-      toast.success('Logo berhasil dihapus');
+      showToast.success({ message: 'Logo berhasil dihapus' });
       setShowModal(false);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal menghapus logo');
+      showToast.error({ message: error?.response?.data?.message || 'Gagal menghapus logo' });
     } finally {
       setIsDeleting(false);
     }
@@ -76,7 +77,7 @@ export default function TabLogo() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#005b9f]" />
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary-700" />
         <p>Memuat data logo...</p>
       </div>
     );
@@ -86,11 +87,11 @@ export default function TabLogo() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+        <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
           <ImageIcon size={20} />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-gray-800">Logo Instansi</h2>
+          <h2 className="text-base font-semibold text-gray-800">Logo Instansi</h2>
           <p className="text-sm text-gray-500">Logo yang tampil di header publik. PNG/JPG/SVG, maks 500 KB.</p>
         </div>
       </div>
@@ -108,7 +109,7 @@ export default function TabLogo() {
           )}
           {isUploading && (
             <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm">
-              <Loader2 size={24} className="animate-spin text-[#005b9f]" />
+              <Loader2 size={24} className="animate-spin text-primary-700" />
             </div>
           )}
         </div>
@@ -129,7 +130,7 @@ export default function TabLogo() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
-                className="flex items-center gap-2 bg-[#005b9f] hover:bg-[#004a82] text-white px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-70"
+                className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-70"
               >
                 <Upload size={16} /> {isUploading ? 'Mengunggah...' : 'Choose File'}
               </button>
@@ -142,7 +143,7 @@ export default function TabLogo() {
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 text-red-600 hover:text-red-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-red-200 hover:bg-red-50"
+              className="flex items-center gap-2 text-danger-600 hover:text-danger-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-danger-200 hover:bg-danger-50"
             >
               <Trash2 size={16} /> Hapus Logo
             </button>
@@ -156,11 +157,11 @@ export default function TabLogo() {
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
             <div className="p-6">
               <div className="flex items-center gap-4 mb-4">
-                <div className="p-3 bg-red-100 text-red-600 rounded-full">
+                <div className="p-3 bg-danger-50 text-danger-600 rounded-full">
                   <AlertTriangle size={24} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Hapus Logo Instansi?</h3>
+                  <h3 className="text-base font-bold text-gray-900">Hapus Logo Instansi?</h3>
                   <p className="text-sm text-gray-500 mt-1">Tindakan ini tidak dapat dibatalkan. Logo akan dihapus dari penyimpanan server.</p>
                 </div>
               </div>
@@ -177,7 +178,7 @@ export default function TabLogo() {
                   type="button"
                   onClick={confirmDelete}
                   disabled={isDeleting}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-70"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-danger-600 rounded-lg hover:bg-danger-700 disabled:opacity-70"
                 >
                   {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                   {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}

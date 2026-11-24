@@ -1,3 +1,4 @@
+// src/components/beranda/CtaSection.tsx
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,8 +17,8 @@ export default function CtaSection() {
   return (
     <div className="grid md:grid-cols-2 gap-6 my-8 container mx-auto px-4">
       
-      {/* CARD SURVEI BIRU */}
-      <div className="bg-[#1d4ed8] text-white p-8 rounded-2xl flex flex-col justify-between shadow-lg">
+      {/* CARD SURVEI */}
+      <div className="bg-primary-700 text-white p-8 rounded-2xl flex flex-col justify-between shadow-lg">
         <div>
           <div className="bg-white/20 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
             <Star size={24} />
@@ -25,7 +26,7 @@ export default function CtaSection() {
           <h3 className="text-2xl font-bold mb-2">
             Survei Kepuasan {periode ? periode.nama : "Masyarakat"}
           </h3>
-          <p className="text-blue-100 mb-6">
+          <p className="text-primary-100 mb-6">
             Bagikan pengalaman Anda dalam menerima layanan BKPSDM. Hanya butuh 3-5 menit.
           </p>
         </div>
@@ -34,7 +35,7 @@ export default function CtaSection() {
           {periode ? (
             <Link 
               href="/survei" 
-              className="bg-white text-[#1d4ed8] w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors shadow-sm"
+              className="bg-white text-primary-700 w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors shadow-sm"
             >
               Isi Survei Sekarang <ArrowRight size={18} />
             </Link>
@@ -48,10 +49,10 @@ export default function CtaSection() {
         </div>
       </div>
 
-      {/* CARD PENGADUAN PUTIH */}
+      {/* CARD PENGADUAN */}
       <div className="bg-white border border-gray-100 p-8 rounded-2xl flex flex-col justify-between shadow-sm">
         <div>
-          <div className="bg-blue-50 text-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+          <div className="bg-primary-50 text-primary-700 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
             <MessageSquare size={24} />
           </div>
           <h3 className="text-2xl font-bold text-gray-800 mb-2">
@@ -65,18 +66,17 @@ export default function CtaSection() {
         <div className="flex gap-3">
           <Link 
             href="/pengaduan" 
-            className="bg-[#1d4ed8] text-white px-5 py-2.5 rounded-lg font-bold hover:bg-[#0077b3] transition-colors flex-1 text-center"
+            className="bg-primary-700 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-primary-800 transition-colors flex-1 text-center"
           >
             Buat Pengaduan
-          </Link>
+          </Link> 
           
           <Link 
             href="/pengaduan/cek" 
-            className="border border-[#1d4ed8] text-[#1d4ed8] px-5 py-2.5 rounded-lg font-bold hover:bg-blue-50 transition-colors flex-1 text-center"
+            className="border border-primary-700 text-primary-700 px-5 py-2.5 rounded-lg font-bold hover:bg-primary-50 transition-colors flex-1 text-center"
           >
             Cek Status Tiket
           </Link>
-
         </div>
       </div>
 

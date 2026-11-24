@@ -1,8 +1,9 @@
+// src/components/admin/pengaturan/TabBerandaToggle.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { LayoutDashboard, Save, Loader2, Eye, EyeOff, Check } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import { fetchPengaturan, updatePengaturan } from '@/lib/api/pengaturan';
 
 export default function TabBerandaToggle() {
@@ -31,7 +32,7 @@ export default function TabBerandaToggle() {
           kartu_kontak: beranda?.kartu_kontak ?? true,
         });
       } catch (error) {
-        toast.error('Gagal memuat pengaturan tampilan beranda');
+        showToast.error({ message: 'Gagal memuat pengaturan tampilan beranda' });
       } finally {
         setIsLoading(false);
       }
@@ -53,9 +54,9 @@ export default function TabBerandaToggle() {
     setIsSaving(true);
     try {
       await updatePengaturan(formData);
-      toast.success('Tampilan beranda berhasil disimpan');
+      showToast.success({ message: 'Tampilan beranda berhasil disimpan' });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal menyimpan tampilan beranda');
+      showToast.error({ message: error?.response?.data?.message || 'Gagal menyimpan tampilan beranda' });
     } finally {
       setIsSaving(false);
     }
@@ -65,7 +66,7 @@ export default function TabBerandaToggle() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#005b9f]" />
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary-700" />
         <p>Memuat pengaturan tampilan beranda...</p>
       </div>
     );
@@ -83,11 +84,11 @@ export default function TabBerandaToggle() {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Header Section */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+        <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
           <LayoutDashboard size={20} />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-gray-800">Tampilan Beranda</h2>
+          <h2 className="text-base font-semibold text-gray-800">Tampilan Beranda</h2>
           <p className="text-sm text-gray-500">Atur infografis dan kartu yang tampil di halaman beranda publik.</p>
         </div>
       </div>
@@ -108,19 +109,19 @@ export default function TabBerandaToggle() {
                 className={`
                   flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all duration-200 select-none
                   ${isActive 
-                    ? 'border-[#0088cc] bg-blue-50/30' 
+                    ? 'border-primary-300 bg-primary-50/30' 
                     : 'border-gray-200 bg-gray-50 hover:bg-gray-100'}
                 `}
               >
                 <div className="flex items-center gap-3">
                   {/* Custom Checkbox/Toggle Visual */}
-                  <div className={`flex items-center justify-center w-5 h-5 rounded border transition-colors ${isActive ? 'bg-[#005b9f] border-[#005b9f] text-white' : 'bg-white border-gray-300'}`}>
+                  <div className={`flex items-center justify-center w-5 h-5 rounded border transition-colors ${isActive ? 'bg-primary-700 border-primary-700 text-white' : 'bg-white border-gray-300'}`}>
                     {isActive && <Check size={14} strokeWidth={3} />}
                   </div>
                   
                   <div className="flex items-center gap-2">
                     {isActive ? (
-                      <Eye size={16} className="text-[#005b9f]" />
+                      <Eye size={16} className="text-primary-700" />
                     ) : (
                       <EyeOff size={16} className="text-gray-400" />
                     )}
@@ -133,7 +134,7 @@ export default function TabBerandaToggle() {
                 {/* Badge Status */}
                 <span className={`
                   px-3 py-1 rounded-full text-xs font-medium transition-colors
-                  ${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'}
+                  ${isActive ? 'bg-success-50 text-success-700' : 'bg-gray-200 text-gray-500'}
                 `}>
                   {isActive ? 'Tampil' : 'Disembunyikan'}
                 </span>
@@ -148,7 +149,7 @@ export default function TabBerandaToggle() {
         <button
           type="submit"
           disabled={isSaving}
-          className="flex items-center gap-2 bg-[#005b9f] hover:bg-[#004a82] text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isSaving ? (
             <Loader2 size={18} className="animate-spin" />

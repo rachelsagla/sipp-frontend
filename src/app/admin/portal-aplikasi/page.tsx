@@ -1,3 +1,4 @@
+// src/app/admin/portal-aplikasi/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,15 +13,15 @@ function ConfirmModal({ isOpen, onClose, onConfirm, title, description, isLoadin
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 rounded-full bg-red-100 text-red-600">
+          <div className="p-3 rounded-full bg-danger-100 text-danger-600">
             <AlertTriangle size={24} />
           </div>
-          <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+          <h3 className="text-base font-bold text-gray-900">{title}</h3>
         </div>
         <p className="text-sm text-gray-600 mb-6">{description}</p>
         <div className="flex justify-end gap-3">
           <button onClick={onClose} disabled={isLoading} className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Batal</button>
-          <button onClick={onConfirm} disabled={isLoading} className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-red-600 hover:bg-red-700 flex items-center gap-2">
+          <button onClick={onConfirm} disabled={isLoading} className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-danger-600 hover:bg-danger-700 flex items-center gap-2">
             {isLoading ? <Loader2 size={16} className="animate-spin" /> : null}
             {isLoading ? 'Menghapus...' : 'Ya, Hapus'}
           </button>
@@ -109,7 +110,7 @@ export default function AdminPortalPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <button 
           onClick={() => { setEditData(null); setIsModalOpen(true); }} 
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
+          className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
         >
           <Plus size={16} /> Tambah Aplikasi
         </button>
@@ -122,13 +123,13 @@ export default function AdminPortalPage() {
               placeholder="Cari nama aplikasi..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500" 
+              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500" 
             />
           </div>
           <select 
             value={filterStatus} 
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-blue-500 bg-white"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white"
           >
             <option value="">Semua Aplikasi</option>
             <option value="1">Aktif</option>
@@ -160,7 +161,7 @@ export default function AdminPortalPage() {
                         {item.logo ? (
                           <img src={item.logo} alt={item.nama} className="w-10 h-10 object-contain rounded-md border bg-white p-1" />
                         ) : (
-                          <div className="w-10 h-10 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">
+                          <div className="w-10 h-10 rounded-md bg-primary-100 text-primary-600 flex items-center justify-center font-bold text-base">
                             {item.nama.charAt(0)}
                           </div>
                         )}
@@ -171,7 +172,7 @@ export default function AdminPortalPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline flex items-center gap-1">
                         Kunjungi <ExternalLink size={14} />
                       </a>
                     </td>
@@ -179,17 +180,16 @@ export default function AdminPortalPage() {
                     <td className="px-6 py-4 text-center">
                       <button 
                         onClick={() => handleToggle(item.id, item.status === 1 || item.status === true)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${item.status === 1 || item.status === true ? 'bg-green-500' : 'bg-gray-300'}`}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${item.status === 1 || item.status === true ? 'bg-success-500' : 'bg-gray-300'}`}
                       >
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${item.status === 1 || item.status === true ? 'translate-x-6' : 'translate-x-1'}`} />
                       </button>
                     </td>
                     <td className="px-6 py-4 flex justify-end gap-3">
-                      <button onClick={() => { setEditData(item); setIsModalOpen(true); }} className="text-gray-400 hover:text-blue-600" title="Edit">
+                      <button onClick={() => { setEditData(item); setIsModalOpen(true); }} className="text-gray-400 hover:text-primary-600" title="Edit">
                         <Edit size={16} />
                       </button>
-                      {/*  Ubah pemanggilan handleDelete */}
-                      <button onClick={() => handleDeleteClick(item)} className="text-gray-400 hover:text-red-600" title="Hapus">
+                      <button onClick={() => handleDeleteClick(item)} className="text-gray-400 hover:text-danger-600" title="Hapus">
                         <Trash2 size={16} />
                       </button>
                     </td>

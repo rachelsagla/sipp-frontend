@@ -1,3 +1,4 @@
+// src/components/admin/survei/TabPeriode.tsx
 "use client";
 import { useState } from "react";
 import { Plus, Edit, Trash2, Power, CalendarPlus, CalendarSync, Info } from "lucide-react";
@@ -45,14 +46,14 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
           {/* Tombol Setup 4 Triwulan (Hijau) */}
           <button 
             onClick={() => setShowSetup(true)} 
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors"
+            className="bg-success-600 hover:bg-success-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors"
           >
             <CalendarPlus size={16} /> Setup 4 Triwulan
           </button>
           {/* Tombol Tambah Manual (Biru) */}
           <button 
             onClick={() => openModal("periode")} 
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors"
+            className="bg-primary-700 hover:bg-primary-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors"
           >
             <Plus size={16} /> Tambah Manual
           </button>
@@ -80,15 +81,15 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
                 <td className="p-4 text-gray-600">{p?.tanggal_mulai || "-"} — {p?.tanggal_selesai || "-"}</td>
                 <td className="p-4">
                   <div className="flex flex-col gap-1 items-start">
-                    <span className={`px-2 py-1 rounded text-xs font-bold ${p?.status === 'aktif' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <span className={`px-2 py-1 rounded text-xs font-bold ${p?.status === 'aktif' ? 'bg-success-50 text-success-700' : 'bg-gray-100 text-gray-600'}`}>
                       {p?.status || "nonaktif"}
                     </span>
                     {inRange ? (
-                      <span className="text-[10px] font-medium text-blue-600 flex items-center gap-1" title="Tanggal hari ini masuk dalam rentang periode ini.">
+                      <span className="text-[10px] font-medium text-primary-600 flex items-center gap-1" title="Tanggal hari ini masuk dalam rentang periode ini.">
                         <CalendarSync size={10} /> Dalam rentang
                       </span>
                     ) : (
-                      <span className="text-[10px] font-medium text-amber-600 flex items-center gap-1" title="Tanggal hari ini belum masuk dalam periode ini.">
+                      <span className="text-[10px] font-medium text-warning-600 flex items-center gap-1" title="Tanggal hari ini belum masuk dalam periode ini.">
                         <CalendarSync size={10} /> Di luar rentang
                       </span>
                     )}
@@ -98,15 +99,15 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
                   <div className="flex gap-3 justify-center items-center">
                     <button 
                       onClick={() => handleToggle("periode", p?.id, p?.status === 'aktif' ? 'nonaktifkan' : 'aktifkan')} 
-                      className="hover:text-green-500" 
+                      className="hover:text-success-600" 
                       title="Paksa Aktif/Nonaktif Manual"
                     >
                       <Power size={16} />
                     </button>
-                    <button onClick={() => openModal("periode", p)} className="hover:text-blue-500" title="Edit Periode">
+                    <button onClick={() => openModal("periode", p)} className="hover:text-primary-600" title="Edit Periode">
                       <Edit size={16} />
                     </button>
-                    <button onClick={() => onDeleteClick(p?.id, p?.nama)} className="hover:text-red-500" title="Hapus Periode">
+                    <button onClick={() => onDeleteClick(p?.id, p?.nama)} className="hover:text-danger-600" title="Hapus Periode">
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -122,10 +123,10 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 animate-fadeIn">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-success-50 text-success-600 rounded-full flex items-center justify-center">
                 <CalendarPlus size={20} />
               </div>
-              <h3 className="text-xl font-bold text-gray-900">Setup 4 Triwulan</h3>
+              <h3 className="text-lg font-bold text-gray-900">Setup 4 Triwulan</h3>
             </div>
             
             <p className="text-sm text-gray-500 mb-6">
@@ -137,13 +138,13 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
               type="number"
               value={tahun}
               onChange={(e) => setTahun(Number(e.target.value))}
-              className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none mb-4 text-lg font-semibold"
+              className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-success-600 focus:border-success-600 outline-none mb-4 text-base font-semibold"
               placeholder="Contoh: 2027"
             />
 
-            <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg flex gap-2 mb-6">
-              <Info size={16} className="text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-700 leading-relaxed">
+            <div className="bg-warning-50 border border-warning-200 p-3 rounded-lg flex gap-2 mb-6">
+              <Info size={16} className="text-warning-600 shrink-0 mt-0.5" />
+              <p className="text-xs text-warning-700 leading-relaxed">
                 Jika tahun tersebut sudah memiliki periode, sistem hanya akan menimpa periode yang <strong>belum memiliki responden</strong>.
               </p>
             </div>
@@ -159,7 +160,7 @@ export default function TabPeriode({ periodeList, openModal, handleToggle, onDel
               <button
                 onClick={handleSetupTahun}
                 disabled={isSubmitting}
-                className="flex-1 px-4 py-3 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                className="flex-1 px-4 py-3 bg-success-600 text-white rounded-lg text-sm font-semibold hover:bg-success-700 disabled:opacity-50"
               >
                 {isSubmitting ? "Memproses..." : "Buat 4 Triwulan"}
               </button>

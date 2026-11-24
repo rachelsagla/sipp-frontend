@@ -1,3 +1,4 @@
+// src/components/layout/TopBar.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -30,7 +31,7 @@ export default function TopBar() {
   }, []);
 
   return (
-    <div className="bg-blue-800 text-white text-xs">
+    <div className="bg-primary-800 text-white text-xs">
       <div className="container mx-auto px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p className="font-semibold tracking-wider uppercase text-center sm:text-left">
           Portal BKPSDM Kabupaten Buleleng

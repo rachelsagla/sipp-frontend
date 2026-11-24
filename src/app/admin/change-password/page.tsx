@@ -1,3 +1,4 @@
+// src/app/admin/change-password/page.tsx
 'use client';
 
 import { useAuthStore } from '@/store/authStore';
@@ -11,7 +12,7 @@ export default function AdminChangePasswordPage() {
     <div className="p-4 sm:p-6 w-full">
       <div className="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+          <div className="w-14 h-14 bg-primary-50 text-primary-600 rounded-full flex items-center justify-center mx-auto mb-3">
             <KeyRound size={26} />
           </div>
           <h1 className="text-xl font-bold text-gray-900">Ubah Password</h1>

@@ -1,3 +1,4 @@
+// src/components/admin/user/UserFormModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -123,7 +124,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header Modal */}
         <div className="flex justify-between items-center p-5 border-b border-gray-100">
-          <h3 className="text-lg font-bold text-gray-800">
+          <h3 className="text-base font-bold text-gray-800">
             {userToEdit ? 'Edit Akun' : 'Tambah Akun Baru'}
           </h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -141,7 +142,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
               required
               value={formData.name}
               onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none"
+              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 outline-none"
             />
           </div>
 
@@ -156,12 +157,12 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
               maxLength={18}
               value={formData.nip}
               onChange={handleNipChange}
-              className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-[#0088cc] outline-none ${
-                nipError ? 'border-red-400' : 'border-gray-300'
+              className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary-300 outline-none ${
+                nipError ? 'border-danger-400' : 'border-gray-300'
               }`}
               placeholder="198001012005011001"
             />
-            {nipError && <p className="text-xs text-red-600 mt-1">{nipError}</p>}
+            {nipError && <p className="text-xs text-danger-600 mt-1">{nipError}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -172,7 +173,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
                 value={formData.role}
                 onChange={handleChange}
                 disabled={!!userToEdit} // 🆕 Role immutable saat edit
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 outline-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
               >
                 <option value="operator">Operator</option>
                 <option value="admin">Admin</option>
@@ -189,7 +190,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
                   required
                   value={formData.bidang_id || ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none bg-white"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 outline-none bg-white"
                 >
                   <option value="" disabled>Pilih Bidang</option>
                   {bidangList.map((b) => (
@@ -207,7 +208,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
               id="is_active"
               checked={formData.is_active}
               onChange={handleChange}
-              className="w-5 h-5 text-[#005b9f] rounded focus:ring-[#005b9f]"
+              className="w-5 h-5 text-primary-700 rounded focus:ring-primary-700"
             />
             <label htmlFor="is_active" className="text-sm text-gray-700 font-medium cursor-pointer">
               Akun Aktif
@@ -227,7 +228,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
             <button
               type="submit"
               disabled={isSaving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#005b9f] rounded-lg hover:bg-[#004a82] disabled:opacity-70"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-700 rounded-lg hover:bg-primary-800 disabled:opacity-70"
             >
               {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               {isSaving ? 'Menyimpan...' : 'Simpan'}

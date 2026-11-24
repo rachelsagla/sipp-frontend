@@ -1,8 +1,9 @@
+// src/components/admin/pengaturan/TabRunningText.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Type, Info, Save, Loader2, Eye, EyeOff, Megaphone } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import { fetchPengaturan, updateRunningText } from '@/lib/api/pengaturan';
 
 export default function TabRunningText() {
@@ -19,7 +20,7 @@ export default function TabRunningText() {
         setTeks(rt?.teks || '');
         setAktif(rt?.aktif ?? false);
       } catch (error) {
-        toast.error('Gagal memuat data running text');
+        showToast.error({ message: 'Gagal memuat data running text' });
       } finally {
         setIsLoading(false);
       }
@@ -30,16 +31,16 @@ export default function TabRunningText() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (teks.trim() === '') {
-      toast.error('Teks running wajib diisi.');
+      showToast.error({ message: 'Teks running wajib diisi.' });
       return;
     }
 
     setIsSaving(true);
     try {
       await updateRunningText({ running_text: teks, running_text_aktif: aktif });
-      toast.success('Running text berhasil disimpan');
+      showToast.success({ message: 'Running text berhasil disimpan' });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal menyimpan running text');
+      showToast.error({ message: error?.response?.data?.message || 'Gagal menyimpan running text' });
     } finally {
       setIsSaving(false);
     }
@@ -48,7 +49,7 @@ export default function TabRunningText() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#005b9f]" />
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary-700" />
         <p>Memuat data running text...</p>
       </div>
     );
@@ -59,15 +60,15 @@ export default function TabRunningText() {
       {/* Header Section */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+          <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
             <Megaphone size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">Running Text Beranda</h2>
+            <h2 className="text-base font-semibold text-gray-800">Running Text Beranda</h2>
             <p className="text-sm text-gray-500">Teks berjalan yang tampil di bagian atas halaman publik.</p>
           </div>
         </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-medium ${aktif ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+        <span className={`px-3 py-1 rounded-full text-xs font-medium ${aktif ? 'bg-success-50 text-success-700' : 'bg-gray-100 text-gray-600'}`}>
           {aktif ? 'Aktif' : 'Nonaktif'}
         </span>
       </div>
@@ -75,8 +76,8 @@ export default function TabRunningText() {
       {/* Preview Section (Mockup sesuai prototype) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Preview</label>
-        <div className="relative bg-[#003c6c] rounded-lg overflow-hidden flex items-center h-10">
-          <div className="bg-yellow-400 text-black text-xs font-bold px-3 h-full flex items-center shrink-0">
+        <div className="relative bg-primary-800 rounded-lg overflow-hidden flex items-center h-10">
+          <div className="bg-warning-500 text-black text-xs font-bold px-3 h-full flex items-center shrink-0">
             INFO
           </div>
           <div className="flex-1 px-4 text-white text-sm truncate">
@@ -103,7 +104,7 @@ export default function TabRunningText() {
             onChange={(e) => setTeks(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all resize-none pb-8"
+            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all resize-none pb-8"
             placeholder="Masukkan teks pengumuman atau informasi penting..."
           />
           <span className="absolute bottom-3 right-4 text-xs text-gray-400 font-medium bg-white px-1">
@@ -123,7 +124,7 @@ export default function TabRunningText() {
             <button
               type="button"
               onClick={() => setAktif(!aktif)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${aktif ? 'bg-[#005b9f]' : 'bg-gray-300'}`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${aktif ? 'bg-primary-700' : 'bg-gray-300'}`}
             >
               <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${aktif ? 'translate-x-6' : 'translate-x-1'}`} />
             </button>
@@ -132,7 +133,7 @@ export default function TabRunningText() {
               Tampilkan di beranda
             </div>
           </div>
-          <span className={`text-xs font-medium ${aktif ? 'text-green-600' : 'text-gray-500'}`}>
+          <span className={`text-xs font-medium ${aktif ? 'text-success-600' : 'text-gray-500'}`}>
             {aktif ? 'Tampil' : 'Disembunyikan'}
           </span>
         </div>
@@ -143,7 +144,7 @@ export default function TabRunningText() {
         <button
           type="submit"
           disabled={isSaving}
-          className="flex items-center gap-2 bg-[#005b9f] hover:bg-[#004a82] text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
           {isSaving ? 'Menyimpan...' : 'Simpan Running Text'}

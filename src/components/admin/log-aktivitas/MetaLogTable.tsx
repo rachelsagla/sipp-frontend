@@ -1,3 +1,4 @@
+// src/components/admin/log-aktivitas/MetaLogTable.tsx
 'use client';
 
 import { useState, useEffect } from 'react';

@@ -12,14 +12,13 @@ export default function ExportButton() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
+        className="flex items-center gap-2 bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-800 transition-colors"
       >
         <Download size={16} />
         Export Laporan
       </button>
 
-      {/* Modal dirender di sini, di file terpisah. 
-          Turbopack tidak akan kebingungan karena ini murni Client Component */}
+      
       <ExportPengaduanModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </>
   );

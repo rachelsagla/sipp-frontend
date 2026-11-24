@@ -1,3 +1,4 @@
+// src/app/admin/informasi-pelayanan/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -63,16 +64,16 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-bold text-gray-900">{initialData ? 'Edit Kategori' : 'Tambah Kategori'}</h3>
+          <h3 className="text-base font-bold text-gray-900">{initialData ? 'Edit Kategori' : 'Tambah Kategori'}</h3>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"><X size={20} /></button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Kategori <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Kategori <span className="text-danger-500">*</span></label>
             <input
               type="text" required value={formData.nama_kategori} 
               onChange={(e) => setFormData({ ...formData, nama_kategori: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
               placeholder="Contoh: Kenaikan Pangkat"
             />
           </div>
@@ -86,11 +87,11 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
                 const val = e.target.value.replace(/\D/g, '');
                 setFormData({ ...formData, urutan: val });
               }}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 text-sm ${isDuplicate ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'}`}
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 text-sm ${isDuplicate ? 'border-danger-500 focus:ring-danger-500' : 'border-gray-300 focus:ring-primary-500'}`}
               placeholder="Contoh: 1"
             />
             {isDuplicate && (
-              <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-danger-500 mt-1.5 flex items-center gap-1">
                 <AlertTriangle size={12} /> Urutan {formData.urutan} sudah dipakai kategori lain. Silakan ganti.
               </p>
             )}
@@ -100,7 +101,7 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
             <button 
               type="submit" 
               disabled={isLoading || isDuplicate || !formData.urutan} 
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? <Loader2 size={16} className="animate-spin" /> : null} Simpan
             </button>
@@ -118,15 +119,15 @@ function ConfirmModal({ isOpen, onClose, onConfirm, title, description, isLoadin
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95">
         <div className="flex items-center gap-3 mb-4">
-          <div className={`p-3 rounded-full ${isDanger ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}`}>
+          <div className={`p-3 rounded-full ${isDanger ? 'bg-danger-100 text-danger-600' : 'bg-warning-100 text-warning-600'}`}>
             {isDanger ? <Trash2 size={24} /> : <AlertTriangle size={24} />}
           </div>
-          <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+          <h3 className="text-base font-bold text-gray-900">{title}</h3>
         </div>
         <p className="text-sm text-gray-600 mb-6">{description}</p>
         <div className="flex justify-end gap-3">
           <button onClick={onClose} disabled={isLoading} className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Batal</button>
-          <button onClick={onConfirm} disabled={isLoading} className={`px-4 py-2 text-sm font-medium text-white rounded-lg ${isDanger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}`}>
+          <button onClick={onConfirm} disabled={isLoading} className={`px-4 py-2 text-sm font-medium text-white rounded-lg ${isDanger ? 'bg-danger-600 hover:bg-danger-700' : 'bg-primary-600 hover:bg-primary-700'}`}>
             {isLoading ? 'Memproses...' : 'Ya, Lanjutkan'}
           </button>
         </div>
@@ -151,7 +152,6 @@ export default function InformasiPelayananPage() {
   const [isDokumenModalOpen, setIsDokumenModalOpen] = useState(false);
   const [selectedLayanan, setSelectedLayanan] = useState<any>(null);
 
-  // 🆕 Hapus tipe 'force'
   const [confirmData, setConfirmData] = useState<{ isOpen: boolean, id: string, type: 'delete' | 'restore' | 'delete_kat' | null }>({ isOpen: false, id: '', type: null });
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -235,7 +235,6 @@ export default function InformasiPelayananPage() {
   };
 
   const getConfirmText = () => {
-    // 🆕 Hapus blok 'force'
     if (confirmData.type === 'delete') return { title: 'Pindah ke Arsip?', desc: 'Layanan ini akan dipindahkan ke tab Arsip Terhapus.', danger: false };
     if (confirmData.type === 'restore') return { title: 'Pulihkan Layanan?', desc: 'Layanan ini akan dikembalikan ke daftar aktif.', danger: false };
     if (confirmData.type === 'delete_kat') return { title: 'Hapus Kategori?', desc: 'Kategori akan dihapus. Pastikan tidak ada layanan aktif di dalamnya.', danger: true };
@@ -248,15 +247,15 @@ export default function InformasiPelayananPage() {
       {/* Header & Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div className="flex border-b border-gray-200 w-full lg:w-auto">
-          <button onClick={() => setActiveTab('layanan')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'layanan' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+          <button onClick={() => setActiveTab('layanan')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'layanan' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             <List size={16} /> Daftar Layanan
           </button>
-          <button onClick={() => setActiveTab('kategori')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'kategori' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+          <button onClick={() => setActiveTab('kategori')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'kategori' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             <Tag size={16} /> Kategori
           </button>
           {/* 🆕 Tab Arsip hanya muncul untuk Superadmin */}
           {isSuperadmin && (
-            <button onClick={() => setActiveTab('trash')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'trash' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            <button onClick={() => setActiveTab('trash')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'trash' ? 'border-danger-600 text-danger-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <Archive size={16} /> Arsip Terhapus
             </button>
           )}
@@ -270,12 +269,12 @@ export default function InformasiPelayananPage() {
             </div>
           )}
           {activeTab === 'layanan' && (
-            <button onClick={() => { setEditDataLayanan(null); setIsLayananModalOpen(true); }} className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition shrink-0">
+            <button onClick={() => { setEditDataLayanan(null); setIsLayananModalOpen(true); }} className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition shrink-0">
               <Plus size={16} /> Tambah Layanan
             </button>
           )}
           {activeTab === 'kategori' && (
-            <button onClick={() => { setEditDataKategori(null); setIsKategoriModalOpen(true); }} className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition shrink-0">
+            <button onClick={() => { setEditDataKategori(null); setIsKategoriModalOpen(true); }} className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition shrink-0">
               <Plus size={16} /> Tambah Kategori
             </button>
           )}
@@ -320,29 +319,28 @@ export default function InformasiPelayananPage() {
                       </td>
                       <td className="px-6 py-4 text-gray-600">{item.kategori?.nama_kategori || '-'}</td>
                       <td className="px-6 py-4">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${item.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${item.status === 'published' ? 'bg-success-100 text-success-700' : 'bg-warning-100 text-warning-700'}`}>
                           {item.status === 'published' ? 'Diterbitkan' : 'Draft'}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => { setSelectedLayanan(item); setIsDokumenModalOpen(true); }} className="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium">
+                        <button onClick={() => { setSelectedLayanan(item); setIsDokumenModalOpen(true); }} className="inline-flex items-center gap-1 text-primary-600 hover:underline font-medium">
                           <FileText size={14} /> {item.jumlah_dokumen || 0}
                         </button>
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-3">
                           {activeTab === 'trash' ? (
-                            // 🆕 Hanya Tombol Restore (Tanpa Force Delete)
-                            <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'restore' })} className="text-gray-500 hover:text-green-600" title="Pulihkan"><RotateCcw size={18} /></button>
+                            <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'restore' })} className="text-gray-500 hover:text-success-600" title="Pulihkan"><RotateCcw size={18} /></button>
                           ) : (
                             <>
                               <button onClick={() => handleToggleVisibility(item.id, item.status)} className="text-gray-400 hover:text-gray-700">
                                 {item.status === 'published' ? <Eye size={18} /> : <EyeOff size={18} />}
                               </button>
-                              <button onClick={() => { setEditDataLayanan(item); setIsLayananModalOpen(true); }} className="text-gray-400 hover:text-blue-600">
+                              <button onClick={() => { setEditDataLayanan(item); setIsLayananModalOpen(true); }} className="text-gray-400 hover:text-primary-600">
                                 <Pencil size={18} />
                               </button>
-                              <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'delete' })} className="text-gray-400 hover:text-red-600">
+                              <button onClick={() => setConfirmData({ isOpen: true, id: item.id, type: 'delete' })} className="text-gray-400 hover:text-danger-600">
                                 <Trash2 size={18} />
                               </button>
                             </>
@@ -363,8 +361,8 @@ export default function InformasiPelayananPage() {
                       <td className="px-6 py-4 text-gray-600">{kat.urutan}</td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-3">
-                          <button onClick={() => { setEditDataKategori(kat); setIsKategoriModalOpen(true); }} className="text-gray-400 hover:text-blue-600"><Pencil size={18} /></button>
-                          <button onClick={() => setConfirmData({ isOpen: true, id: kat.id, type: 'delete_kat' })} className="text-gray-400 hover:text-red-600"><Trash2 size={18} /></button>
+                          <button onClick={() => { setEditDataKategori(kat); setIsKategoriModalOpen(true); }} className="text-gray-400 hover:text-primary-600"><Pencil size={18} /></button>
+                          <button onClick={() => setConfirmData({ isOpen: true, id: kat.id, type: 'delete_kat' })} className="text-gray-400 hover:text-danger-600"><Trash2 size={18} /></button>
                         </div>
                       </td>
                     </tr>

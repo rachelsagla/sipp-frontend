@@ -1,3 +1,4 @@
+// src/components/admin/DokumenModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -95,7 +96,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
       <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-[90vh] overflow-y-auto">
         
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-xl font-bold text-gray-900">Kelola Dokumen — {layananJudul}</h2>
+          <h2 className="text-lg font-bold text-gray-900">Kelola Dokumen — {layananJudul}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={24} /></button>
         </div>
         
@@ -109,7 +110,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
               <select 
                 value={jenis} 
                 onChange={(e) => setJenis(e.target.value)} 
-                className="border border-gray-300 rounded-lg px-4 py-2.5 text-sm w-full md:w-64 focus:ring-2 focus:ring-blue-500 bg-white"
+                className="border border-gray-300 rounded-lg px-4 py-2.5 text-sm w-full md:w-64 focus:ring-2 focus:ring-primary-500 bg-white"
               >
                 <option value="SOP">SOP</option>
                 <option value="Standar Pelayanan">Standar Pelayanan</option>
@@ -122,14 +123,14 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
                   type="file" 
                   accept=".pdf,.doc,.docx"
                   onChange={(e) => setFile(e.target.files?.[0] || null)} 
-                  className="w-full text-gray-500 file:mr-4 file:py-1.5 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" 
+                  className="w-full text-gray-500 file:mr-4 file:py-1.5 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer" 
                 />
               </div>
               
               <button 
                 type="submit" 
                 disabled={uploading} 
-                className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50 whitespace-nowrap transition"
+                className="w-full md:w-auto bg-primary-700 hover:bg-primary-800 text-white px-8 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50 whitespace-nowrap transition"
               >
                 {uploading ? 'Loading...' : '+ Tambah'}
               </button>
@@ -157,13 +158,13 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
                       <td className="px-6 py-4 text-gray-600">{doc.jenis}</td>
                       <td className="px-6 py-4 text-gray-800">
                         <div className="flex items-center gap-2 font-medium">
-                          <FileText size={16} className="text-blue-500" /> 
+                          <FileText size={16} className="text-primary-500" /> 
                           {doc.nama_file}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600">{doc.jumlah_unduhan || 0}</td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => handleDeleteClick(doc)} className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded-md transition">
+                        <button onClick={() => handleDeleteClick(doc)} className="text-danger-500 hover:text-danger-700 p-2 bg-danger-50 rounded-md transition">
                           <Trash2 size={16} />
                         </button>
                       </td>
@@ -183,10 +184,10 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 rounded-full bg-red-100 text-red-600">
+              <div className="p-3 rounded-full bg-danger-50 text-danger-600">
                 <AlertTriangle size={24} />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Hapus Dokumen?</h3>
+              <h3 className="text-base font-bold text-gray-900">Hapus Dokumen?</h3>
             </div>
             <p className="text-sm text-gray-600 mb-6">
               Apakah Anda yakin ingin menghapus dokumen <strong>{docToDelete.nama_file}</strong>? Tindakan ini tidak dapat dibatalkan.
@@ -202,7 +203,7 @@ export default function DokumenModal({ isOpen, onClose, layananId, layananJudul 
               <button 
                 onClick={executeDelete} 
                 disabled={isDeleting} 
-                className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-red-600 hover:bg-red-700 flex items-center gap-2"
+                className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-danger-600 hover:bg-danger-700 flex items-center gap-2"
               >
                 {isDeleting ? <Loader2 size={16} className="animate-spin" /> : null}
                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}

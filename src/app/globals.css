@@ -1,43 +1,209 @@
+/* src/app/globals.css */
 @import "tailwindcss";
 
-:root {
-  --background: #f9fafb;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-background: #f9fafb;
+  --color-foreground: #171717;
+  
+  /* PRIMARY (Berdasarkan Palet Navy Baru) */
+  --color-primary-50:  #f0f7ff; /* Warna paling terang */
+  --color-primary-100: #C1E8FF; /* Sesuai gambar */
+  --color-primary-200: #7DA0CA; /* Sesuai gambar */
+  --color-primary-300: #5483B3; /* Sesuai gambar */
+  --color-primary-500: #3b82f6; /* Cadangan */
+  
+  /* KITA UBAH BAGIAN INI */
+  --color-primary-600: #052659; /* Biru kedua dari atas (jadi hover button) */
+  --color-primary-700: #052659; /* Biru kedua dari atas (jadi warna utama button & link) */
+  --color-primary-800: #021024; /* Biru paling atas (jadi warna hover yg lebih gelap) */
+  --color-primary-900: #010a18; 
+  
+  /* SUCCESS */
+  --color-success-50:  #ecfdf5;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  /* DANGER */
+  --color-danger-50:  #fff1f2;
+  --color-danger-500: #f43f5e;
+  --color-danger-600: #e11d48;
+  --color-danger-700: #be123c;
+
+  /* WARNING */
+  --color-warning-50:  #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  /* INFO */
+  --color-info-50:  #eff6ff;
+  --color-info-600: #2563eb;
+
+  /* GRAY */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
   }
-  100% {
-    transform: translateX(-50%);
-  }
 }
 
-.animate-marquee {
-  animation: marquee 10s linear infinite;
+/* ANIMASI TOAST */
+@keyframes toast-enter {
+  0%   { opacity: 0; transform: translateX(120%); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes toast-exit {
+  0%   { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(120%); }
+}
+.animate-toast-enter {
+  animation: toast-enter 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+}
+.animate-toast-exit {
+  animation: toast-exit 0.25s ease-in forwards;
 }
 
+/* ANIMASI KENBURNS (HERO) */
 @keyframes kenburns {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.1);
-  }
+  0% { transform: scale(1); }
+  100% { transform: scale(1.1); }
 }
-
 .animate-kenburns {
   animation: kenburns 20s ease-out infinite alternate;
+}
+
+/* ANIMASI MARQUEE (RUNNING TEXT) */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* UTILITY SCROLLBAR HIDE */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 
+   PRELOADER WRAPPER
+*/
+.js-preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  opacity: 1;
+  visibility: visible;
+  z-index: 9999;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.js-preloader.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 
+   LOADER JELLY (BARU)
+*/
+.jelly {
+  --uib-size: 50px; 
+  --uib-speed: 0.8s;
+  --uib-color: #0f172a; /* Warna Hitam Elegan */
+  position: relative;
+  height: calc(var(--uib-size) / 2);
+  width: var(--uib-size);
+  filter: url('#uib-jelly-ooze');
+  animation: rotate72317 calc(var(--uib-speed) * 2) linear infinite;
+}
+
+.jelly::before,
+.jelly::after {
+  content: '';
+  position: absolute;
+  top: 0%;
+  left: 25%;
+  width: 50%;
+  height: 100%;
+  background: var(--uib-color);
+  border-radius: 100%;
+}
+
+.jelly::before {
+  animation: shift-left var(--uib-speed) ease infinite;
+}
+
+.jelly::after {
+  animation: shift-right var(--uib-speed) ease infinite;
+}
+
+.jelly-maker {
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+@keyframes rotate72317 {
+  0%,
+  49.999%,
+  100% {
+    transform: none;
+  }
+  50%,
+  99.999% {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes shift-left {
+  0%,
+  100% {
+    transform: translateX(0%);
+  }
+  50% {
+    transform: scale(0.65) translateX(-75%);
+  }
+}
+
+@keyframes shift-right {
+  0%,
+  100% {
+    transform: translateX(0%);
+  }
+  50% {
+    transform: scale(0.65) translateX(75%);
+  }
+}
+
+@theme {
+  /* ukuran font agar sedikit lebih kecil */
+  --text-base: 15px; 
+  --text-sm: 13px;
+  --text-lg: 17px;
 }

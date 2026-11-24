@@ -1,3 +1,4 @@
+// src\components\operator\pengaduan\OperatorDetailModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -11,6 +12,9 @@ import {
   balasPengaduanOperator, 
   updateStatusPengaduanOperator
 } from '@/lib/api/pengaduan';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
 export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRefresh }: any) {
   const [data, setData] = useState<any>(null);
@@ -104,7 +108,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+      <Card padding="none" className="rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
         
         <div className="flex justify-between items-start p-6 border-b border-gray-100">
           <div>
@@ -143,7 +147,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <Card padding="md" className="shadow-sm">
               <div className="flex items-center gap-2 mb-3 text-gray-700 font-semibold text-sm">
                 <MessageSquare size={16} /> ISI PENGADUAN
               </div>
@@ -169,7 +173,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                       </div>
                     </div>
                   ) : (
-                    <a href={fileUrl} target="_blank" rel="noreferrer" className="text-sm text-[#0088cc] hover:underline inline-flex items-center gap-2 font-medium bg-blue-50 px-4 py-2 rounded-lg">
+                    <a href={fileUrl} target="_blank" rel="noreferrer" className="text-sm text-primary-700 hover:underline inline-flex items-center gap-2 font-medium bg-primary-50 px-4 py-2 rounded-lg">
                       <Paperclip size={16} /> Buka Lampiran (PDF/Dokumen)
                     </a>
                   )}
@@ -179,9 +183,9 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                   <p className="text-xs text-gray-400 italic">Tidak ada lampiran.</p>
                 </div>
               )}
-            </div>
+            </Card>
 
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col flex-1">
+            <Card padding="md" className="shadow-sm flex flex-col flex-1">
               <div className="flex items-center gap-2 mb-4 text-gray-700 font-semibold text-sm">
                 <MessageSquare size={16} /> PERCAKAPAN ({data?.thread?.length || 0})
               </div>
@@ -192,13 +196,13 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                   return (
                     <div key={i} className={`flex flex-col ${isOp ? 'items-end' : 'items-start'}`}>
                       <div className="flex items-center gap-2 mb-1 px-1">
-                        {isOp ? <Shield size={12} className="text-blue-500" /> : <User size={12} className="text-gray-500" />}
+                        {isOp ? <Shield size={12} className="text-primary-500" /> : <User size={12} className="text-gray-500" />}
                         <span className="text-xs font-semibold text-gray-600">{chat?.penulis_nama || (isOp ? 'Operator' : 'Pengadu')}</span>
                         <span className="text-[10px] text-gray-400">
                           {chat?.created_at ? new Date(chat.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : ''}
                         </span>
                       </div>
-                      <div className={`max-w-[85%] p-3 rounded-lg text-sm ${isOp ? 'bg-blue-50 text-blue-900 border border-blue-100 rounded-tr-none' : 'bg-gray-100 text-gray-800 rounded-tl-none'}`}>
+                      <div className={`max-w-[85%] p-3 rounded-lg text-sm ${isOp ? 'bg-primary-50 text-primary-900 border border-primary-100 rounded-tr-none' : 'bg-gray-100 text-gray-800 rounded-tl-none'}`}>
                         {chat?.isi_balasan}
                       </div>
                     </div>
@@ -213,28 +217,28 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                     <textarea
                       rows={3} value={balasan} onChange={(e) => setBalasan(e.target.value)}
                       placeholder="Tulis tanggapan..."
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] text-sm resize-none"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-600 text-sm resize-none focus:outline-none"
                     />
                     <div className="flex justify-end">
-                      <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-[#0088cc] text-white rounded-lg font-medium hover:bg-[#0077b3] disabled:opacity-50 flex items-center gap-2 text-sm transition-colors">
-                        <Send size={16} /> Kirim
-                      </button>
+                      <Button type="submit" variant="primary" isLoading={isSubmitting}>
+                        {!isSubmitting && <Send size={16} />} Kirim
+                      </Button>
                     </div>
                   </div>
                 </form>
               )}
-            </div>
+            </Card>
           </div>
 
           <div className="w-full lg:w-80 flex flex-col gap-4">
             
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
+            <Card padding="md" className="shadow-sm space-y-4">
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Status</p>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                  status === 'menunggu_konfirmasi' ? 'bg-orange-100 text-orange-700' :
-                  status === 'selesai' ? 'bg-green-100 text-green-700' :
-                  status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                  status === 'menunggu_konfirmasi' ? 'bg-warning-100 text-warning-700' :
+                  status === 'selesai' ? 'bg-success-100 text-success-700' :
+                  status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-700'
                 }`}>
                   {status?.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Baru'}
                 </span>
@@ -243,39 +247,37 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               <div className="space-y-2 pt-2">
                 {status === 'menunggu_konfirmasi' && (
                   <>
-                    <button 
+                    <Button 
+                      variant={hasFeedback ? 'success' : 'outline'}
                       onClick={() => handleUpdateStatus('selesai')} 
                       disabled={!hasFeedback}
                       title={!hasFeedback ? "Pengadu belum memberikan feedback." : ""}
-                      className={`w-full px-4 py-2.5 text-sm font-medium rounded-lg disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
-                        hasFeedback ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-500'
-                      }`}
+                      className="w-full"
                     >
                       <CheckCircle size={16} /> Selesai
-                    </button>
-                    {!hasFeedback && <p className="text-xs text-red-500 text-center italic">Menunggu feedback pengadu</p>}
+                    </Button>
+                    {!hasFeedback && <p className="text-xs text-danger-500 text-center italic">Menunggu feedback pengadu</p>}
                   </>
                 )}
 
                 {(status === 'baru_diteruskan' || status === 'diproses') && (
-                  <button 
+                  <Button 
+                    variant="primary"
                     onClick={() => handleUpdateStatus('menunggu_konfirmasi')} 
                     disabled={!data?.bisa_selesai} 
                     title={!data?.bisa_selesai ? "Balas pengaduan terlebih dahulu sebelum menyelesaikan." : ""}
-                    className="w-full px-4 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full"
                   >
                     Selesai Ditangani
-                  </button>
+                  </Button>
                 )}
-
-
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <Card padding="md" className="shadow-sm">
               <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Operator</p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold">
                   {namaOperator.charAt(0)}
                 </div>
                 <div>
@@ -283,9 +285,9 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                   <p className="text-xs text-gray-500">{bidangOperator}</p>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <Card padding="md" className="shadow-sm">
               <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Info Tambahan</p>
               <div className="space-y-3 text-sm text-gray-600">
                 <div className="flex justify-between">
@@ -296,59 +298,41 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
                 </div>
                 <div className="flex justify-between">
                   <span>Sisa auto-selesai</span>
-                  <span className="font-medium text-orange-600">
+                  <span className="font-medium text-warning-600">
                     {getSisaAutoSelesai()}
                   </span>
                 </div>
               </div>
-            </div>
+            </Card>
             
             {hasFeedback && (
-              <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <Card padding="md" className="shadow-sm">
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Feedback Pengadu</p>
                 <div className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold ${
-                  data?.status_kepuasan === 'puas' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'
+                  data?.status_kepuasan === 'puas' ? 'bg-success-50 text-success-700 border border-success-100' : 'bg-danger-50 text-danger-700 border border-danger-100'
                 }`}>
                   {data?.status_kepuasan === 'puas' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
                   {data?.status_kepuasan === 'puas' ? 'Puas' : 'Tidak Puas'}
                 </div>
                 
                 {data?.status_kepuasan === 'tidak_puas' && data?.alasan_tidak_puas && (
-                  <div className="mt-3 bg-red-50 border border-red-100 p-3 rounded-lg">
-                    <p className="text-xs text-red-600 italic leading-relaxed">
+                  <div className="mt-3 bg-danger-50 border border-danger-100 p-3 rounded-lg">
+                    <p className="text-xs text-danger-600 italic leading-relaxed">
                       "{data.alasan_tidak_puas}"
                     </p>
                   </div>
                 )}
-              </div>
+              </Card>
             )}
 
           </div>
         </div>
-      </div>
+      </Card>
 
-     
-      {previewImage && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
-          onClick={() => setPreviewImage(null)}
-        >
-          <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
-            <button 
-              onClick={() => setPreviewImage(null)} 
-              className="absolute -top-12 right-0 md:-right-12 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full transition-colors"
-            >
-              <X size={24} />
-            </button>
-            <img 
-              src={previewImage} 
-              alt="Preview Lampiran" 
-              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl cursor-default" 
-              onClick={(e) => e.stopPropagation()} 
-            />
-          </div>
-        </div>
-      )}
+      <ImagePreviewModal 
+        src={previewImage} 
+        onClose={() => setPreviewImage(null)} 
+      />
     </div>
   );
 }

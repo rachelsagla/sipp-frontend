@@ -1,12 +1,15 @@
+// src/components/admin/pengaduan/DaftarPengaduanTab.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, RefreshCw, Eye, Send, ThumbsUp, ThumbsDown, Download } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Search, RefreshCw, Eye, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { showToast } from '@/lib/toast';
 import api from '@/lib/axios';
 import DetailModal from './DetailModal';
 import ForwardModal from './ForwardModal';
 import PengaduanBaruPopup from '@/components/pengaduan/PengaduanBaruPopup';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
 
 export default function DaftarPengaduanTab() {
   const [data, setData] = useState<any[]>([]);
@@ -18,7 +21,6 @@ export default function DaftarPengaduanTab() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isForwardOpen, setIsForwardOpen] = useState(false);
 
-  // State untuk melacak antrean "Pengaduan Baru" dari Popup
   const [newQueue, setNewQueue] = useState<any[]>([]);
 
   const [userRole, setUserRole] = useState<'admin' | 'superadmin'>('admin');
@@ -39,7 +41,7 @@ export default function DaftarPengaduanTab() {
       const resultData = res?.data?.data || res?.data || res || [];
       setData(resultData);
     } catch (error) {
-      toast.error('Gagal memuat daftar pengaduan.');
+      showToast.error({ message: 'Gagal memuat daftar pengaduan.' });
     } finally {
       setIsLoading(false);
     }
@@ -47,7 +49,6 @@ export default function DaftarPengaduanTab() {
 
   useEffect(() => {
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -61,25 +62,6 @@ export default function DaftarPengaduanTab() {
     fetchData();
   };
 
-  const handleExport = () => {
-    if (data.length === 0) return toast.error('Tidak ada data untuk diexport');
-    const headers = ['Kode Tiket', 'Kategori', 'Status', 'Kepuasan', 'Tanggal'];
-    const rows = data.map((item: any) => [
-      item.kode_tiket || '-',
-      item.kategori?.nama_kategori || '-',
-      item.status || '-',
-      item.status_kepuasan || '-',
-      item.created_at ? new Date(item.created_at).toLocaleDateString('id-ID') : '-'
-    ]);
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.href = encodeURI(csvContent);
-    link.download = `Data_Pengaduan_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const counts = {
     baru: data.filter((d: any) => d?.status === 'baru').length,
     diteruskan: data.filter((d: any) => d?.status === 'baru_diteruskan').length,
@@ -91,10 +73,10 @@ export default function DaftarPengaduanTab() {
   const getStatusBadge = (status: string) => {
     switch (status?.toLowerCase()) {
       case 'baru': return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">Baru</span>;
-      case 'baru_diteruskan': return <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-semibold">Diteruskan</span>;
-      case 'diproses': return <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-semibold">Diproses</span>;
-      case 'menunggu_konfirmasi': return <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">Menunggu Konfirmasi</span>;
-      case 'selesai': return <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-semibold">Selesai</span>;
+      case 'baru_diteruskan': return <span className="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-semibold">Diteruskan</span>;
+      case 'diproses': return <span className="px-2 py-1 bg-warning-100 text-warning-700 rounded text-xs font-semibold">Diproses</span>;
+      case 'menunggu_konfirmasi': return <span className="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-semibold">Menunggu Konfirmasi</span>;
+      case 'selesai': return <span className="px-2 py-1 bg-success-100 text-success-700 rounded text-xs font-semibold">Selesai</span>;
       default: return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">{status}</span>;
     }
   };
@@ -105,26 +87,21 @@ export default function DaftarPengaduanTab() {
     setIsForwardOpen(true); 
   };
 
-  // FUNGSI BARU: Menerima antrean dari popup
   const handleBukaDetailFromPopup = (item: any, queue: any[]) => {
     setSelectedPengaduan(item);
-    setNewQueue(queue); // Simpan antrean
+    setNewQueue(queue); 
     setIsDetailOpen(true);
   };
 
-  // FUNGSI BARU: Pindah ke pengaduan berikutnya di antrean
   const handleNextDetail = () => {
     const currentIndex = newQueue.findIndex(q => q?.id === selectedPengaduan?.id);
     
     if (currentIndex !== -1 && currentIndex < newQueue.length - 1) {
-      // Jika masih ada antrean berikutnya, ganti ID yang dipilih
       setSelectedPengaduan(newQueue[currentIndex + 1]);
-      // Note: Modal Detail akan otomatis fetch ID baru ini karena prop-nya berubah
     } else {
-      // Jika sudah habis, tutup modal dan beri notifikasi
       setIsDetailOpen(false);
       setNewQueue([]);
-      toast.success('Semua pengaduan baru telah selesai dibaca.');
+      showToast.success({ message: 'Semua pengaduan baru telah selesai dibaca.' });
     }
   };
 
@@ -132,29 +109,29 @@ export default function DaftarPengaduanTab() {
     <>
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <Card padding="sm">
             <p className="text-sm text-gray-500 mb-1">Baru</p>
-            <p className="text-2xl font-bold text-gray-800">{counts.baru}</p>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+            <p className="text-xl font-bold text-gray-800">{counts.baru}</p>
+          </Card>
+          <Card padding="sm">
             <p className="text-sm text-gray-500 mb-1">Diteruskan</p>
-            <p className="text-2xl font-bold text-gray-800">{counts.diteruskan}</p>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+            <p className="text-xl font-bold text-gray-800">{counts.diteruskan}</p>
+          </Card>
+          <Card padding="sm">
             <p className="text-sm text-gray-500 mb-1">Diproses</p>
-            <p className="text-2xl font-bold text-gray-800">{counts.diproses}</p>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+            <p className="text-xl font-bold text-gray-800">{counts.diproses}</p>
+          </Card>
+          <Card padding="sm">
             <p className="text-sm text-gray-500 mb-1">Menunggu Konfirmasi</p>
-            <p className="text-2xl font-bold text-gray-800">{counts.menunggu}</p>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+            <p className="text-xl font-bold text-gray-800">{counts.menunggu}</p>
+          </Card>
+          <Card padding="sm">
             <p className="text-sm text-gray-500 mb-1">Selesai</p>
-            <p className="text-2xl font-bold text-gray-800">{counts.selesai}</p>
-          </div>
+            <p className="text-xl font-bold text-gray-800">{counts.selesai}</p>
+          </Card>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap gap-4 items-center">
+        <Card padding="sm" className="flex flex-wrap gap-4 items-center">
           <form onSubmit={handleSearchSubmit} className="flex-1 min-w-[200px] relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
@@ -162,13 +139,13 @@ export default function DaftarPengaduanTab() {
               placeholder="Cari kode tiket..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-600 focus:outline-none"
             />
           </form>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-white"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-600 bg-white focus:outline-none"
           >
             <option value="">Semua Status</option>
             <option value="baru">Baru</option>
@@ -177,15 +154,12 @@ export default function DaftarPengaduanTab() {
             <option value="menunggu_konfirmasi">Menunggu Konfirmasi</option>
             <option value="selesai">Selesai</option>
           </select>
-          <button onClick={handleReset} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center gap-2">
+          <Button variant="outline" onClick={handleReset}>
             <RefreshCw size={16} /> Reset
-          </button>
-          <button onClick={handleExport} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center gap-2">
-            <Download size={16} /> Export
-          </button>
-        </div>
+          </Button>
+        </Card>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <Card padding="none" className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
@@ -213,8 +187,8 @@ export default function DaftarPengaduanTab() {
                       </td>
                       <td className="px-6 py-4">{getStatusBadge(item?.status)}</td>
                       <td className="px-6 py-4">
-                        {item?.status_kepuasan === 'puas' ? <ThumbsUp className="text-green-500" size={18} /> : 
-                         item?.status_kepuasan === 'tidak_puas' ? <ThumbsDown className="text-red-500" size={18} /> : '-'}
+                        {item?.status_kepuasan === 'puas' ? <ThumbsUp className="text-success-500" size={18} /> : 
+                         item?.status_kepuasan === 'tidak_puas' ? <ThumbsDown className="text-danger-500" size={18} /> : '-'}
                       </td>
                       <td className="px-6 py-4 text-gray-600">
                         {item?.created_at ? new Date(item.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-'}
@@ -223,7 +197,7 @@ export default function DaftarPengaduanTab() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => { setSelectedPengaduan(item); setNewQueue([]); setIsDetailOpen(true); }}
-                            className="p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                            className="p-2 text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
                             title="Lihat Detail"
                           >
                             <Eye size={16} />
@@ -231,7 +205,7 @@ export default function DaftarPengaduanTab() {
                           {item?.status === 'baru' && (
                             <button
                               onClick={() => { setSelectedPengaduan(item); setIsForwardOpen(true); }}
-                              className="p-2 text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                              className="p-2 text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
                               title="Teruskan ke Operator"
                             >
                               <Send size={16} />
@@ -245,16 +219,15 @@ export default function DaftarPengaduanTab() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       </div>
 
-      {/* MODAL DETAIL (Menerima fungsi onNext) */}
       <DetailModal
         isOpen={isDetailOpen}
         onClose={() => { setIsDetailOpen(false); setNewQueue([]); }}
         pengaduanId={selectedPengaduan?.id}
         onForward={handleForwardFromDetail}
-        onNext={newQueue.length > 0 ? handleNextDetail : undefined} // <-- Hanya kirim onNext jika dari antrean
+        onNext={newQueue.length > 0 ? handleNextDetail : undefined}
       />
 
       <ForwardModal
@@ -264,7 +237,6 @@ export default function DaftarPengaduanTab() {
         onSuccess={() => fetchData()}
       />
 
-      {/* POPUP NOTIFIKASI BARU (Mengirim antrean ke handleBukaDetailFromPopup) */}
       <PengaduanBaruPopup
         role={userRole}
         onBukaDetail={handleBukaDetailFromPopup}

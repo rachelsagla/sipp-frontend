@@ -1,3 +1,4 @@
+// src/app/operator/layout.tsx
 'use client';
 
 import { useEffect } from 'react';
@@ -45,7 +46,11 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
   if (isLoading || !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-        <div className="w-10 h-10 border-4 border-[#005b9f] border-t-transparent rounded-full animate-spin mb-4"></div>
+        {/* 👇 PERBAIKAN HYDRATION ERROR: Pakai inline style agar server & client 100% sama 👇 */}
+        <div 
+          className="w-10 h-10 border-4 border-t-transparent rounded-full animate-spin mb-4"
+          style={{ borderColor: '#052659', borderTopColor: 'transparent' }}
+        ></div>
         <p className="text-gray-500 font-medium animate-pulse">Memvalidasi sesi login...</p>
       </div>
     );
@@ -72,7 +77,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
             href="/operator/pengaduan"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
               pathname.startsWith('/operator/pengaduan')
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-primary-700 text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
@@ -83,7 +88,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
             href="/operator/change-password"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
               pathname.startsWith('/operator/change-password')
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-primary-700 text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
@@ -94,7 +99,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
 
         <div className="p-4 border-t border-gray-100">
           <div className="flex items-center gap-3 mb-4 px-2">
-            <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold shrink-0">
+            <div className="w-9 h-9 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold shrink-0">
               {displayName.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -104,7 +109,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 text-sm text-red-600 font-medium px-4 py-2 hover:bg-red-50 w-full rounded-lg transition-colors border border-red-100"
+            className="flex items-center justify-center gap-2 text-sm text-danger-600 font-medium px-4 py-2 hover:bg-danger-50 w-full rounded-lg transition-colors border border-danger-100"
           >
             <LogOut size={16} /> Keluar
           </button>
@@ -123,7 +128,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
               <p className="text-sm font-bold text-gray-800">{displayName}</p>
               <p className="text-xs text-gray-500">NIP: {user.nip || '-'}</p>
             </div>
-            <span className="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-md border border-blue-100">
+            <span className="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1.5 rounded-md border border-primary-100">
               {displayBidang}
             </span>
           </div>

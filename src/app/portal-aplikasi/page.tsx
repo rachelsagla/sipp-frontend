@@ -1,3 +1,4 @@
+// src/app/portal-aplikasi/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -28,8 +29,12 @@ export default function PortalAplikasiPublikPage() {
         <div className="container mx-auto max-w-5xl">
           
           <div className="text-center mb-10">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">Portal Aplikasi Kepegawaian</h1>
-            <p className="text-gray-600">Akses cepat ke berbagai aplikasi kepegawaian di lingkungan BKPSDM Kabupaten Buleleng.</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+              Portal Aplikasi Kepegawaian
+            </h1>
+            <p className="text-gray-600 text-sm md:text-base">
+              Akses cepat ke berbagai aplikasi kepegawaian di lingkungan BKPSDM Kabupaten Buleleng.
+            </p>
           </div>
 
           {loading ? (
@@ -52,19 +57,19 @@ export default function PortalAplikasiPublikPage() {
                   href={app.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-lg hover:border-blue-200 transition-all group flex items-start gap-4"
+                  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-lg hover:border-primary-200 transition-all group flex items-start gap-4"
                 >
                   {app.logo ? (
                     <img src={app.logo} alt={app.nama} className="w-14 h-14 object-contain rounded-lg border p-1 shrink-0 bg-gray-50" />
                   ) : (
-                    <div className="w-14 h-14 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-2xl shrink-0">
+                    <div className="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-xl shrink-0">
                       {app.nama.charAt(0)}
                     </div>
                   )}
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition">{app.nama}</h3>
-                      <ExternalLink size={16} className="text-gray-300 group-hover:text-blue-600 transition" />
+                      <h3 className="font-bold text-gray-900 group-hover:text-primary-600 transition truncate">{app.nama}</h3>
+                      <ExternalLink size={16} className="text-gray-300 group-hover:text-primary-600 transition shrink-0" />
                     </div>
                     <p className="text-sm text-gray-500 mt-1 line-clamp-2">{app.deskripsi_singkat}</p>
                   </div>
@@ -72,7 +77,7 @@ export default function PortalAplikasiPublikPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-white rounded-xl border">
+            <div className="text-center py-12 bg-white rounded-xl border border-gray-100">
               <p className="text-gray-500">Belum ada aplikasi portal yang aktif.</p>
             </div>
           )}

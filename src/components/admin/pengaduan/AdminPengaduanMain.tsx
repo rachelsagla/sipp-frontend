@@ -6,7 +6,7 @@ import { List, BarChart2, Tags } from 'lucide-react';
 import DaftarPengaduanTab from './DaftarPengaduanTab';
 import StatistikTab from './StatistikTab';
 import KategoriTab from './KategoriTab';
-import ExportButton from './ExportButton'; // <-- Panggil komponen baru
+import ExportButton from './ExportButton';
 import { useAuthStore } from '@/store/authStore';
 
 export default function AdminPengaduanMain() {
@@ -20,9 +20,8 @@ export default function AdminPengaduanMain() {
       
       <div className="mb-6">
         <div className="flex justify-between items-center mb-1">
-          <h1 className="text-2xl font-bold text-gray-900">Pengaduan</h1>
+          <h1 className="text-xl font-bold text-gray-900">Pengaduan</h1>
           
-          {/* TOMBOL EXPORT DIPANGGIL DARI FILE BARU */}
           {canExport && <ExportButton />}
         </div>
         
@@ -30,7 +29,7 @@ export default function AdminPengaduanMain() {
           <button
             onClick={() => setActiveTab('daftar')}
             className={`flex items-center gap-2 pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === 'daftar' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              activeTab === 'daftar' ? 'border-primary-700 text-primary-700' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
             <List size={18} /> Daftar Pengaduan
@@ -38,7 +37,7 @@ export default function AdminPengaduanMain() {
           <button
             onClick={() => setActiveTab('statistik')}
             className={`flex items-center gap-2 pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === 'statistik' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              activeTab === 'statistik' ? 'border-primary-700 text-primary-700' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
             <BarChart2 size={18} /> Statistik
@@ -46,7 +45,7 @@ export default function AdminPengaduanMain() {
           <button
             onClick={() => setActiveTab('kategori')}
             className={`flex items-center gap-2 pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === 'kategori' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              activeTab === 'kategori' ? 'border-primary-700 text-primary-700' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
             <Tags size={18} /> Kategori

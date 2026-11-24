@@ -1,4 +1,4 @@
-// src\components\beranda\HeroSection.tsx
+// src/components/beranda/HeroSection.tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
@@ -6,14 +6,7 @@ export default function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
-  // desclaimer yaa pliss baca 
-  // Set false = Pakai Gambar (Hero-bg.jpg)
-  // Set true = Pakai Video (Hero-bg.mp4 / Cloudinary)
-  // =========================================================
   const GANTI_KE_VIDEO = true; 
-
-  // 🆕 URL Video dari Cloudinary dengan optimasi otomatis (q_auto,f_auto)
-  // Parameter ini bikin video otomatis kompres & ringan tanpa mengurangi kualitas visual.
   const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
 
   useEffect(() => {
@@ -69,7 +62,6 @@ export default function HeroSection() {
               transition: 'transform 0.1s ease-out',
             }}
           >
-            {/* LOGIKA SWITCH: KALAU VARIABEL GANTI_KE_VIDEO TRUE, PAKAI VIDEO. KALAU FALSE, PAKAI GAMBAR */}
             {GANTI_KE_VIDEO ? (
               <video
                 autoPlay
@@ -77,10 +69,8 @@ export default function HeroSection() {
                 loop
                 playsInline
                 className="w-full h-full object-cover"
-                // 🆕 Poster tetap pakai file lokal sebagai fallback sebelum video loading
                 poster="/hero-bg.jpg" 
               >
-                {/* 🆕 Source diarahkan ke URL Cloudinary yang sudah dioptimasi */}
                 <source src={CLOUDINARY_VIDEO_URL} type="video/mp4" />
                 Browser Anda tidak mendukung video tag.
               </video>
@@ -94,8 +84,10 @@ export default function HeroSection() {
               />
             )}
             
-            {/* Overlay Gelap (Wajib ada biar teks putih kebaca) */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/60 to-slate-900/20"></div>
+            {/* ==================================================== */}
+            {/* REVISI OVERLAY: Pakai warna hitam pekat di kiri       */}
+            {/* ==================================================== */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/20"></div>
           </div>
 
           {/* TEKS HERO */}
@@ -104,15 +96,15 @@ export default function HeroSection() {
             style={{ opacity: textOpacity, transition: 'opacity 0.1s ease-out' }}
           >
             <div className="max-w-2xl">
-              <div className="w-16 h-1 bg-blue-500 mb-6 rounded-full"></div>
-              <p className="text-sm md:text-base font-semibold text-blue-300 mb-3 tracking-widest uppercase">
+              <div className="w-16 h-1 bg-primary-500 mb-6 rounded-full"></div>
+              <p className="text-sm md:text-base font-semibold text-primary-300 mb-3 tracking-widest uppercase">
                 Portal Resmi BKPSDM Kabupaten Buleleng
               </p>
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-6 tracking-tight drop-shadow-2xl">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] mb-6 tracking-tight drop-shadow-2xl">
                 Sistem Informasi <br/>
                 Pelayanan Publik
               </h1>
-              <p className="text-base md:text-lg text-slate-200 leading-relaxed max-w-xl drop-shadow-md">
+              <p className="text-sm md:text-base text-primary-100 leading-relaxed max-w-xl drop-shadow-md">
                 Satu pintu informasi dan layanan administrasi kepegawaian untuk ASN dan masyarakat Kabupaten Buleleng.
               </p>
             </div>

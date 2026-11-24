@@ -1,9 +1,12 @@
+// src/components/admin/pengaduan/ForwardModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import { getOperatorByKategori, forwardPengaduanAdmin } from '@/lib/api/pengaduan';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
 
 interface Props {
   isOpen: boolean;
@@ -19,7 +22,6 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
 
   useEffect(() => {
     const fetchOperators = async () => {
-      // Reset state setiap kali modal dibuka
       setOperators([]);
       setSelectedOperator('');
 
@@ -29,7 +31,6 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
 
         const res = await getOperatorByKategori(kategoriId);
         
-        // 👇 KODE SUPER AMAN: Menangani berbagai format response backend 👇
         let operatorArray = [];
         if (Array.isArray(res)) {
           operatorArray = res;
@@ -41,7 +42,7 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
         
         setOperators(operatorArray);
       } catch (error) {
-        toast.error('Gagal memuat daftar operator.');
+        showToast.error({ message: 'Gagal memuat daftar operator.' });
       }
     };
     if (isOpen) fetchOperators();
@@ -49,16 +50,22 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
 
   const handleForward = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedOperator) return toast.error('Pilih operator terlebih dahulu.');
+    if (!selectedOperator) return showToast.warning({ message: 'Pilih operator terlebih dahulu.' });
 
     setIsLoading(true);
     try {
       await forwardPengaduanAdmin(pengaduan.id, selectedOperator);
-      toast.success('Pengaduan berhasil diteruskan ke operator!');
+      showToast.success({ 
+        title: 'Berhasil Diteruskan',
+        message: 'Pengaduan berhasil diteruskan ke operator!' 
+      });
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal meneruskan pengaduan.');
+      showToast.error({ 
+        title: 'Gagal Meneruskan',
+        message: error?.response?.data?.message || 'Gagal meneruskan pengaduan.' 
+      });
     } finally {
       setIsLoading(false);
     }
@@ -68,10 +75,10 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <Card padding="none" className="rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
         <div className="flex justify-between items-center p-6 border-b border-gray-100">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Teruskan Pengaduan</h3>
+            <h3 className="text-base font-bold text-gray-900">Teruskan Pengaduan</h3>
             <p className="text-xs text-gray-500 mt-1">Kode: {pengaduan?.kode_tiket}</p>
           </div>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
@@ -85,7 +92,7 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
             <select
               value={selectedOperator}
               onChange={(e) => setSelectedOperator(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#1d4ed8] focus:border-[#1d4ed8] text-sm"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-700 focus:border-primary-700 text-sm focus:outline-none"
             >
               <option value="">-- Pilih Operator --</option>
               {operators?.map((op: any) => (
@@ -93,28 +100,28 @@ export default function ForwardModal({ isOpen, onClose, pengaduan, onSuccess }: 
               ))}
             </select>
             
-            {/* Info jika kosong */}
             {operators?.length === 0 && (
-              <p className="text-xs text-red-500 mt-2 bg-red-50 p-2 rounded">
+              <p className="text-xs text-danger-500 mt-2 bg-danger-50 p-2 rounded">
                 Tidak ada operator untuk kategori ini. Pastikan backend mengembalikan data yang benar.
               </p>
             )}
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm">
+            <Button type="button" variant="outline" onClick={onClose}>
               Batal
-            </button>
-            <button 
-              type="submit" 
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={isLoading}
               disabled={isLoading || operators?.length === 0}
-              className="px-4 py-2 bg-[#1d4ed8] text-white rounded-lg font-medium hover:bg-[#1e40af] transition-colors disabled:opacity-70 flex items-center gap-2 text-sm"
             >
-              <Send size={16} /> {isLoading ? 'Memproses...' : 'Teruskan'}
-            </button>
+              {!isLoading && <Send size={16} />} Teruskan
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,10 +1,11 @@
+// src/components/admin/pengaturan/TabProfilKontak.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { 
   MapPin, Phone, Mail, Clock, Users, UserCircle, Save, Loader2 
 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import { fetchPengaturan, updatePengaturan } from '@/lib/api/pengaturan';
 
 export default function TabProfilKontak() {
@@ -39,7 +40,7 @@ export default function TabProfilKontak() {
           kepala_badan_nip: data?.kepala_badan?.nip || '',
         });
       } catch (error) {
-        toast.error('Gagal memuat data pengaturan');
+        showToast.error({ message: 'Gagal memuat data pengaturan' });
       } finally {
         setIsLoading(false);
       }
@@ -73,13 +74,13 @@ export default function TabProfilKontak() {
         jumlah_pegawai: Number(formData.jumlah_pegawai),
       });
       
-      toast.success('Profil & Kontak berhasil disimpan');
+      showToast.success({ message: 'Profil & Kontak berhasil disimpan' });
     } catch (error: any) {
       const errorMessage = error?.response?.data?.errors?.kontak_email?.[0] 
         || error?.response?.data?.message 
         || error?.message 
         || 'Gagal menyimpan pengaturan';
-      toast.error(errorMessage);
+      showToast.error({ message: errorMessage });
     } finally {
       setIsSaving(false);
     }
@@ -89,7 +90,7 @@ export default function TabProfilKontak() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#005b9f]" />
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary-700" />
         <p>Memuat data profil & kontak...</p>
       </div>
     );
@@ -100,11 +101,11 @@ export default function TabProfilKontak() {
       {/* SECTION 1: KONTAK INSTANSI */}
       <div>
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+          <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
             <Phone size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">Kontak BKPSDM</h2>
+            <h2 className="text-base font-semibold text-gray-800">Kontak BKPSDM</h2>
             <p className="text-sm text-gray-500">Informasi ini tampil di header, footer, dan beranda publik.</p>
           </div>
         </div>
@@ -121,7 +122,7 @@ export default function TabProfilKontak() {
               onChange={handleChange}
               rows={3}
               placeholder="Masukkan alamat lengkap..."
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all resize-none"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all resize-none"
             />
           </div>
 
@@ -137,7 +138,7 @@ export default function TabProfilKontak() {
                 value={formData.kontak_telepon}
                 onChange={handleChange}
                 placeholder="(0362) XXXXXXX"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
               />
             </div>
 
@@ -152,7 +153,7 @@ export default function TabProfilKontak() {
                 value={formData.kontak_email}
                 onChange={handleChange}
                 placeholder="email@bkpsdm.go.id"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
               />
             </div>
           </div>
@@ -168,7 +169,7 @@ export default function TabProfilKontak() {
               value={formData.kontak_jam}
               onChange={handleChange}
               placeholder="Senin-Jumat 08.00-15.30 WITA"
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
             />
           </div>
         </div>
@@ -179,11 +180,11 @@ export default function TabProfilKontak() {
       {/* SECTION 2: DATA PEGAWAI & KEPALA BADAN */}
       <div>
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+          <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
             <Users size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">Data Kepegawaian</h2>
+            <h2 className="text-base font-semibold text-gray-800">Data Kepegawaian</h2>
             <p className="text-sm text-gray-500">Informasi jumlah pegawai dan pejabat instansi.</p>
           </div>
         </div>
@@ -202,7 +203,7 @@ export default function TabProfilKontak() {
               value={formData.jumlah_pegawai || ''}
               onChange={handleChange}
               placeholder="Contoh: 90"
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all max-w-xs"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all max-w-xs"
             />
           </div>
 
@@ -218,7 +219,7 @@ export default function TabProfilKontak() {
                 value={formData.kepala_badan_nama}
                 onChange={handleChange}
                 placeholder="Nama Lengkap & Gelar"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
               />
             </div>
 
@@ -233,7 +234,7 @@ export default function TabProfilKontak() {
                 value={formData.kepala_badan_nip}
                 onChange={handleChange}
                 placeholder="19700101 199501 1 001"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] focus:border-[#0088cc] outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
               />
             </div>
           </div>
@@ -245,7 +246,7 @@ export default function TabProfilKontak() {
         <button
           type="submit"
           disabled={isSaving}
-          className="flex items-center gap-2 bg-[#005b9f] hover:bg-[#004a82] text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-6 py-2.5 rounded-lg font-medium transition-all disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isSaving ? (
             <Loader2 size={18} className="animate-spin" />

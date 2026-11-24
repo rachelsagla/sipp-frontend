@@ -1,3 +1,4 @@
+// src/components/admin/LoginForm.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -105,27 +106,27 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {countdown > 0 && (
-        <div className="p-4 text-sm text-red-800 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3">
-          <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+        <div className="p-4 text-sm text-danger-800 rounded-2xl bg-danger-50 border border-danger-200 flex items-start gap-3">
+          <AlertCircle size={20} className="text-danger-500 shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold block text-red-900 mb-1">Akses Ditangguhkan</span>
-            <span className="text-red-700">Coba lagi dalam <strong className="text-red-900">{countdown} detik</strong>.</span>
+            <span className="font-bold block text-danger-900 mb-1">Akses Ditangguhkan</span>
+            <span className="text-danger-700">Coba lagi dalam <strong className="text-danger-900">{countdown} detik</strong>.</span>
           </div>
         </div>
       )}
 
       {error && countdown === 0 && (
-        <div className="p-3.5 text-sm text-red-800 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2.5">
-          <AlertCircle size={18} className="text-red-500 shrink-0" />
+        <div className="p-3.5 text-sm text-danger-800 rounded-xl bg-danger-50 border border-danger-200 flex items-center gap-2.5">
+          <AlertCircle size={18} className="text-danger-500 shrink-0" />
           <span className="font-medium">{error}</span>
         </div>
       )}
 
       {/* Input NIP */}
       <div>
-        <label className="block text-[13px] font-bold text-slate-700 mb-1.5 tracking-wide">NIP</label>
+        <label className="block text-sm font-bold text-slate-700 mb-1.5 tracking-wide">NIP</label>
         <div className="relative group">
-          <CreditCard size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+          <CreditCard size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600 transition-colors" />
           <input
             type="text"
             inputMode="numeric"
@@ -134,47 +135,47 @@ export default function LoginForm() {
             onChange={handleNipChange}
             maxLength={18}
             disabled={countdown > 0}
-            className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-[15px] font-normal text-slate-900 placeholder-slate-400 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed outline-none transition-all ${
-              nipError ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : 'border-slate-300'
+            className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 text-base font-normal text-slate-900 placeholder-slate-400 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed outline-none transition-all ${
+              nipError ? 'border-danger-400 focus:border-danger-500 focus:ring-danger-500' : 'border-slate-300'
             }`}
             placeholder="198001012005011001"
             autoComplete="username"
           />
         </div>
-        {nipError && <p className="text-[12px] text-red-500 font-medium mt-1.5">{nipError}</p>}
+        {nipError && <p className="text-xs text-danger-500 font-medium mt-1.5">{nipError}</p>}
       </div>
 
       {/* Input Password */}
       <div>
-        <label className="block text-[13px] font-bold text-slate-700 mb-1.5 tracking-wide">KATA SANDI</label>
+        <label className="block text-sm font-bold text-slate-700 mb-1.5 tracking-wide">KATA SANDI</label>
         <div className="relative group">
-          <Lock size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+          <Lock size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600 transition-colors" />
           <input
             type={showPassword ? 'text' : 'password'}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={countdown > 0}
-            className="w-full pl-12 pr-12 py-3.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-[15px] font-normal text-slate-900 placeholder-slate-400 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed outline-none transition-all"
+            className="w-full pl-12 pr-12 py-3.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 text-base font-normal text-slate-900 placeholder-slate-400 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed outline-none transition-all"
             placeholder="••••••••"
             autoComplete="current-password"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary-600 transition-colors"
           >
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
-        <p className="text-[12px] text-slate-500 font-medium mt-2">
+        <p className="text-xs text-slate-500 font-medium mt-2">
           Default akun baru: 8 digit terakhir NIP.
         </p>
       </div>
 
       {/* Info Lupa Password - DIPERLEBAR */}
       <div className="flex w-full">
-        <div className="flex items-start gap-2 text-[13px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 w-full">
+        <div className="flex items-start gap-2 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 w-full">
           <HelpCircle size={16} className="text-slate-400 shrink-0 mt-0.5" />
           <span>
             Lupa password? Hubungi <strong className="text-slate-800">Superadmin</strong> untuk melakukan reset.
@@ -186,7 +187,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={isLoading || countdown > 0}
-        className="w-full mt-2 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[15px] rounded-lg transition-colors flex justify-center items-center gap-2 disabled:bg-slate-300 disabled:cursor-not-allowed"
+        className="w-full mt-2 py-3.5 bg-primary-700 hover:bg-primary-800 text-white font-semibold text-base rounded-lg transition-colors flex justify-center items-center gap-2 disabled:bg-slate-300 disabled:cursor-not-allowed"
       >
         {isLoading ? <Loader2 size={20} className="animate-spin" /> : 'Masuk ke Dashboard'}
         {countdown > 0 && ` (Tunggu ${countdown}s)`}

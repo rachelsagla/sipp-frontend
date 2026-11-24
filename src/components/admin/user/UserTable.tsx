@@ -1,3 +1,4 @@
+// src/components/admin/user/UserTable.tsx
 'use client';
 
 import { Edit, Trash2, Power, KeyRound, ShieldAlert } from 'lucide-react';
@@ -20,8 +21,8 @@ export default function UserTable({
   // Fungsi pewarnaan badge role (TIDAK DIUBAH)
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case 'superadmin': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'admin': return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'superadmin': return 'bg-primary-50 text-primary-700 border-primary-200';
+      case 'admin': return 'bg-info-50 text-info-600 border-info-600/20';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
@@ -74,8 +75,8 @@ export default function UserTable({
                   )}
                 </td>
                 <td className="px-6 py-4">
-                  <span className={`flex items-center gap-1.5 text-xs font-medium ${user.is_active ? 'text-green-600' : 'text-red-600'}`}>
-                    <span className={`w-2 h-2 rounded-full ${user.is_active ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <span className={`flex items-center gap-1.5 text-xs font-medium ${user.is_active ? 'text-success-600' : 'text-danger-600'}`}>
+                    <span className={`w-2 h-2 rounded-full ${user.is_active ? 'bg-success-500' : 'bg-danger-500'}`} />
                     {user.is_active ? 'Aktif' : 'Nonaktif'}
                   </span>
                 </td>
@@ -88,7 +89,7 @@ export default function UserTable({
                       {/* TOMBOL EDIT */}
                       <button 
                         onClick={() => onEdit(user)}
-                        className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                        className="p-2 text-warning-600 hover:bg-warning-50 rounded-lg transition-colors"
                         title="Edit Akun"
                       >
                         <Edit size={18} />
@@ -97,7 +98,7 @@ export default function UserTable({
                       {/*TOMBOL RESET PASSWORD */}
                       <button 
                         onClick={() => onResetPassword(user)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                         title="Reset Password"
                       >
                         <KeyRound size={18} />
@@ -107,7 +108,7 @@ export default function UserTable({
                       {!isSelf && (
                         <button 
                           onClick={() => onToggle(user)}
-                          className={`p-2 rounded-lg transition-colors ${user.is_active ? 'text-gray-600 hover:bg-gray-100' : 'text-green-600 hover:bg-green-50'}`}
+                          className={`p-2 rounded-lg transition-colors ${user.is_active ? 'text-gray-600 hover:bg-gray-100' : 'text-success-600 hover:bg-success-50'}`}
                           title={user.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                         >
                           <Power size={18} />
@@ -118,7 +119,7 @@ export default function UserTable({
                       {!isSelf && (
                         <button 
                           onClick={() => onDelete(user)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-danger-600 hover:bg-danger-50 rounded-lg transition-colors"
                           title="Hapus Akun"
                         >
                           <Trash2 size={18} />

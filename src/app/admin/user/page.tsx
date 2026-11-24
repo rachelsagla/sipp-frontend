@@ -1,9 +1,9 @@
+// src/app/admin/user/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Plus, Search, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-// Hapus restoreUser dari import
 import { 
   getUsers, User, getBidangList, Bidang, 
   deleteUser, toggleUserStatus, resetUserPassword 
@@ -31,7 +31,6 @@ export default function ManajemenUserPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   
-  // Hapus tipe 'restore' dari state
   const [confirmAction, setConfirmAction] = useState<{ type: 'delete' | 'toggle' | 'reset', user: User } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -61,13 +60,12 @@ export default function ManajemenUserPage() {
     setIsFormOpen(true);
   };
 
-  // Update parameter type
   const handleOpenConfirm = (type: 'delete' | 'toggle' | 'reset', user: User) => {
     setConfirmAction({ type, user });
     setIsConfirmOpen(true);
   };
 
-    const executeAction = async () => {
+  const executeAction = async () => {
     if (!confirmAction) return;
     setIsProcessing(true);
     
@@ -75,16 +73,11 @@ export default function ManajemenUserPage() {
       const { type, user } = confirmAction;
       
       if (type === 'reset') {
-        // Tangkap response dari backend
         const res = await resetUserPassword(user.id);
-        
-        // Hitung 8 digit terakhir NIP untuk ditampilkan
         const defaultPassword = user.nip ? user.nip.slice(-8) : '********';
-        
-        // Tampilkan pesan dari backend + password barunya
         toast.success(
           res?.message || `Password berhasil direset. Password default: ${defaultPassword}`, 
-          { duration: 6000 } // Tampil lebih lama (6 detik) biar Superadmin sempat baca
+          { duration: 6000 }
         );
       } else {
         if (type === 'delete') await deleteUser(user.id);
@@ -120,12 +113,12 @@ export default function ManajemenUserPage() {
     <div className="-mt-5 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Manajemen Akun</h1>
+          <h1 className="text-xl font-bold text-gray-900">Manajemen Akun</h1>
           <p className="text-sm text-gray-500 mt-1">Kelola akun admin, superadmin, dan operator bidang.</p>
         </div>
         
         {canManage && (
-          <button onClick={() => handleOpenForm()} className="flex items-center gap-2 bg-[#005b9f] hover:bg-[#004a82] text-white px-5 py-2.5 rounded-lg font-medium transition-all">
+          <button onClick={() => handleOpenForm()} className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-all">
             <Plus size={18} /> Tambah Akun
           </button>
         )}
@@ -135,10 +128,9 @@ export default function ManajemenUserPage() {
         <div className="p-4 border-b border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            {/* 🆕 Ubah placeholder search */}
-            <input type="text" placeholder="Cari nama atau NIP..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none" />
+            <input type="text" placeholder="Cari nama atau NIP..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none" />
           </div>
-          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0088cc] outline-none bg-white min-w-[150px]">
+          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="px-4 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none bg-white min-w-[150px]">
             <option value="">Semua Role</option>
             <option value="superadmin">Superadmin</option>
             <option value="admin">Admin</option>
@@ -148,8 +140,8 @@ export default function ManajemenUserPage() {
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-            <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#005b9f]" />
-            <p>Memuat data akun...</p>
+            <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary-700" />
+            <p className="text-sm">Memuat data akun...</p>
           </div>
         ) : (
           <UserTable 
@@ -157,8 +149,7 @@ export default function ManajemenUserPage() {
             onEdit={(user) => handleOpenForm(user)}
             onDelete={(user) => handleOpenConfirm('delete', user)}
             onToggle={(user) => handleOpenConfirm('toggle', user)}
-            onResetPassword={(user) => handleOpenConfirm('reset', user)} //Prop baru
-            // onRestore DIHAPUS (Sesuai Breaking Change #6)
+            onResetPassword={(user) => handleOpenConfirm('reset', user)}
           />
         )}
       </div>

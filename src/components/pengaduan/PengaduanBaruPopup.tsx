@@ -1,8 +1,12 @@
+// src\components\pengaduan\PengaduanBaruPopup.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Bell, X, Eye } from 'lucide-react';
 import api from '@/lib/axios';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Badge from '@/components/ui/Badge';
 
 interface Props {
   role: 'admin' | 'superadmin' | 'operator';
@@ -43,10 +47,13 @@ export default function PengaduanBaruPopup({ role, onBukaDetail }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <Card
+        padding="none"
+        className="rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      >
         
         {/* Header Biru */}
-        <div className="bg-[#1d4ed8] p-6 text-white relative">
+        <div className="bg-primary-700 p-6 text-white relative">
           <button onClick={() => setIsOpen(false)} className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors">
             <X size={24} />
           </button>
@@ -56,7 +63,7 @@ export default function PengaduanBaruPopup({ role, onBukaDetail }: Props) {
             </div>
             <div>
               <h2 className="text-xl font-bold">Ada {dataBaru.length} Pengaduan Baru!</h2>
-              <p className="text-blue-100 text-sm mt-1">
+              <p className="text-primary-100 text-sm mt-1">
                 {role === 'operator' 
                   ? 'Pengaduan baru diteruskan ke bidang Anda. Mohon segera ditindaklanjuti.' 
                   : 'Pengaduan baru masuk. Mohon segera ditindaklanjuti.'}
@@ -70,23 +77,25 @@ export default function PengaduanBaruPopup({ role, onBukaDetail }: Props) {
           {dataBaru.map((item: any) => (
             <div key={item?.id} className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
               <div>
-                <span className="inline-block px-2.5 py-1 bg-blue-50 text-[#1d4ed8] text-xs font-semibold rounded-md mb-2">
+                <Badge variant="primary" className="mb-2">
                   {item?.kategori?.nama_kategori || item?.nama_kategori || 'Tanpa Kategori'}
-                </span>
+                </Badge>
                 <h3 className="font-mono font-bold text-gray-900 text-lg">{item?.kode_tiket || '-'}</h3>
                 <p className="text-xs text-gray-500 mt-1">
                   Masuk: {item?.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '-'}
                 </p>
               </div>
-              <button
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => {
                   setIsOpen(false);
                   onBukaDetail(item, dataBaru); // Kirim antrean (queue)
                 }}
-                className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 bg-[#1d4ed8] text-white rounded-lg text-sm font-medium hover:bg-[#1e40af] transition-colors"
+                className="shrink-0"
               >
                 <Eye size={16} /> Buka & Baca
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -98,7 +107,7 @@ export default function PengaduanBaruPopup({ role, onBukaDetail }: Props) {
           </button>
         </div>
 
-      </div>
+      </Card>
     </div>
   );
 }

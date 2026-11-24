@@ -1,9 +1,9 @@
+// src/app/admin/pengaturan/page.tsx
 'use client';
 
 import { useState } from 'react';
 import { User, LayoutDashboard, Type, Image as ImageIcon } from 'lucide-react';
 
-// Import komponen tab (akan kita buat pada langkah-langkah selanjutnya)
 import TabProfilKontak from '@/components/admin/pengaturan/TabProfilKontak';
 import TabBerandaToggle from '@/components/admin/pengaturan/TabBerandaToggle';
 import TabRunningText from '@/components/admin/pengaturan/TabRunningText';
@@ -22,9 +22,10 @@ export default function PengaturanPage() {
   return (
       <div className="-mt-8 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-6"></div>
+      
       {/* Header Halaman */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">Pengaturan</h1>
+        <h1 className="text-xl font-bold text-gray-800">Pengaturan</h1>
         <p className="text-sm text-gray-500 mt-1">
           Kelola informasi profil instansi, tampilan beranda, running text, dan logo.
         </p>
@@ -45,12 +46,12 @@ export default function PengaturanPage() {
                   flex items-center gap-2 px-6 py-4 text-sm font-medium transition-all duration-200 whitespace-nowrap
                   ${
                     isActive
-                      ? 'text-[#005b9f] border-b-2 border-[#005b9f] bg-white'
-                      : 'text-gray-500 hover:text-[#1d4ed8] hover:bg-gray-100/50 border-b-2 border-transparent'
+                      ? 'text-primary-700 border-b-2 border-primary-700 bg-white'
+                      : 'text-gray-500 hover:text-primary-600 hover:bg-gray-100/50 border-b-2 border-transparent'
                   }
                 `}
               >
-                <Icon size={18} className={isActive ? 'text-[#005b9f]' : 'text-gray-400'} />
+                <Icon size={18} className={isActive ? 'text-primary-700' : 'text-gray-400'} />
                 {tab.label}
               </button>
             );

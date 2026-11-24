@@ -1,3 +1,4 @@
+// src\components\operator\pengaduan\DaftarPengaduanOperatorTab.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -5,7 +6,9 @@ import { Search, RefreshCw, Eye, ThumbsUp, ThumbsDown, Download } from 'lucide-r
 import toast from 'react-hot-toast';
 import api from '@/lib/axios';
 import OperatorDetailModal from './OperatorDetailModal';
-import PengaduanBaruPopup from '@/components/pengaduan/PengaduanBaruPopup';
+import PengaduanBaruPopup from './PengaduanBaruPopup';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
 
 export default function DaftarPengaduanOperatorTab() {
   const [data, setData] = useState<any[]>([]);
@@ -79,9 +82,9 @@ export default function DaftarPengaduanOperatorTab() {
     switch (status?.toLowerCase()) {
       case 'baru': return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">Baru</span>;
       case 'baru_diteruskan': return <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">Tugas Baru</span>;
-      case 'diproses': return <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-semibold">Diproses</span>;
-      case 'menunggu_konfirmasi': return <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-semibold">Menunggu Konfirmasi</span>;
-      case 'selesai': return <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-semibold">Selesai</span>;
+      case 'diproses': return <span className="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-semibold">Diproses</span>;
+      case 'menunggu_konfirmasi': return <span className="px-2 py-1 bg-warning-100 text-warning-700 rounded text-xs font-semibold">Menunggu Konfirmasi</span>;
+      case 'selesai': return <span className="px-2 py-1 bg-success-100 text-success-700 rounded text-xs font-semibold">Selesai</span>;
       default: return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">{status}</span>;
     }
   };
@@ -110,45 +113,45 @@ export default function DaftarPengaduanOperatorTab() {
       <div className="space-y-6">
         {/* 5 Card Ringkasan */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+          <Card padding="sm" className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-gray-500"><RefreshCw size={20}/></div>
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Baru</p>
               <p className="text-xl font-bold text-gray-800">{counts.baru}</p>
             </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+          </Card>
+          <Card padding="sm" className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600"><RefreshCw size={20}/></div>
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Baru Diteruskan</p>
               <p className="text-xl font-bold text-gray-800">{counts.diteruskan}</p>
             </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600"><Eye size={20}/></div>
+          </Card>
+          <Card padding="sm" className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600"><Eye size={20}/></div>
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Diproses</p>
               <p className="text-xl font-bold text-gray-800">{counts.diproses}</p>
             </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-orange-500"><RefreshCw size={20}/></div>
+          </Card>
+          <Card padding="sm" className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-lg bg-warning-50 flex items-center justify-center text-warning-600"><RefreshCw size={20}/></div>
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Menunggu Konfirmasi</p>
               <p className="text-xl font-bold text-gray-800">{counts.menunggu}</p>
             </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center text-green-500"><ThumbsUp size={20}/></div>
+          </Card>
+          <Card padding="sm" className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-lg bg-success-50 flex items-center justify-center text-success-600"><ThumbsUp size={20}/></div>
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Selesai</p>
               <p className="text-xl font-bold text-gray-800">{counts.selesai}</p>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap gap-4 items-center">
+        <Card padding="sm" className="flex flex-wrap gap-4 items-center">
           <form onSubmit={handleSearchSubmit} className="flex-1 min-w-[200px] relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
@@ -156,13 +159,13 @@ export default function DaftarPengaduanOperatorTab() {
               placeholder="Cari kode tiket atau isi..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-600 focus:outline-none"
             />
           </form>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-white"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-600 bg-white focus:outline-none"
           >
             <option value="">Semua Status</option>
             <option value="baru_diteruskan">Tugas Baru</option>
@@ -170,16 +173,16 @@ export default function DaftarPengaduanOperatorTab() {
             <option value="menunggu_konfirmasi">Menunggu Konfirmasi</option>
             <option value="selesai">Selesai</option>
           </select>
-          <button onClick={handleReset} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center gap-2">
+          <Button variant="outline" onClick={handleReset}>
             <RefreshCw size={16} /> Reset
-          </button>
-          <button onClick={handleExport} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center gap-2">
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
             <Download size={16} /> Export
-          </button>
-        </div>
+          </Button>
+        </Card>
 
         {/* Tabel Data */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <Card padding="none" className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
@@ -208,15 +211,15 @@ export default function DaftarPengaduanOperatorTab() {
                       <td className="px-6 py-4">
                         {getStatusBadge(item?.status)}
                         {item?.status === 'menunggu_konfirmasi' && (
-                          <p className="text-[10px] text-orange-500 mt-1">Auto-selesai: 5 hari</p>
+                          <p className="text-[10px] text-warning-500 mt-1">Auto-selesai: 5 hari</p>
                         )}
                       </td>
                       
                       <td className="px-6 py-4">
                         {item?.status_kepuasan === 'puas' ? (
-                          <ThumbsUp className="text-green-500" size={18} />
+                          <ThumbsUp className="text-success-500" size={18} />
                         ) : item?.status_kepuasan === 'tidak_puas' ? (
-                          <ThumbsDown className="text-red-500" size={18} />
+                          <ThumbsDown className="text-danger-500" size={18} />
                         ) : (
                           '-'
                         )}
@@ -228,7 +231,7 @@ export default function DaftarPengaduanOperatorTab() {
                       <td className="px-6 py-4">
                         <button
                           onClick={() => { setSelectedPengaduan(item); setNewQueue([]); setIsDetailOpen(true); }}
-                          className="p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                          className="p-2 text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
                           title="Lihat Detail"
                         >
                           <Eye size={16} />
@@ -240,7 +243,7 @@ export default function DaftarPengaduanOperatorTab() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* MODAL DETAIL */}

@@ -1,3 +1,4 @@
+// src/components/admin/pengaduan/ExportPengaduanModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -10,6 +11,8 @@ import {
   getFilenameFromHeaders,
   ExportFilterParams,
 } from '@/lib/api/pengaduan';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
 
 const BULAN_LABEL = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
@@ -30,7 +33,6 @@ const formatStatus = (status: string) => {
 };
 
 export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  // STATE FILTER
   const [filterMode, setFilterMode] = useState<'bulan' | 'tanggal'>('bulan');
   
   const [tahun, setTahun] = useState(new Date().getFullYear().toString());
@@ -44,7 +46,6 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
   const [isDownloadingExcel, setIsDownloadingExcel] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
-  // Reset form saat modal dibuka
   useEffect(() => {
     if (isOpen) {
       setFilterMode('bulan');
@@ -57,20 +58,17 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
     }
   }, [isOpen]);
 
-  
   if (!isOpen) return null;
 
-  // LOGIKA MENGAMBIL PARAMETER 
   const getParams = (): ExportFilterParams => {
     if (filterMode === 'bulan') {
       return {
         tahun,
-        bulan: bulan || undefined, // Jika "Semua Bulan", kirim undefined
+        bulan: bulan || undefined,
         bidang_id: bidangId || undefined,
       };
     }
     
-    // Mode Tanggal 
     return {
       dari: dari || undefined,
       sampai: sampai || undefined,
@@ -79,7 +77,6 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
   };
 
   const handlePreview = async () => {
-    // Validasi sederhana: Jika mode tanggal, pastikan keduanya terisi
     if (filterMode === 'tanggal' && (!dari || !sampai)) {
       return toast.error('Harap isi kedua tanggal (Dari & Sampai).');
     }
@@ -139,11 +136,10 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl p-6 relative flex flex-col max-h-[90vh]">
-        {/* Header Modal */}
+      <Card padding="none" className="rounded-2xl shadow-xl w-full max-w-4xl p-6 relative flex flex-col max-h-[90vh]">
         <div className="flex justify-between items-center mb-6 pb-4 border-b">
-          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <FileText className="text-blue-600" size={24} />
+          <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <FileText className="text-primary-700" size={24} />
             Export Laporan Pengaduan
           </h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
@@ -153,17 +149,15 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto flex-1 pr-2">
           
-          {/* Kolom Kiri: Form Filter */}
           <div className="space-y-4">
             <h4 className="font-semibold text-gray-700">Filter Laporan</h4>
             
-            {/* TOGGLE MODE FILTER */}
             <div className="flex bg-gray-100 p-1 rounded-xl mb-4">
               <button
                 type="button"
                 onClick={() => setFilterMode('bulan')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-lg transition-all ${
-                  filterMode === 'bulan' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  filterMode === 'bulan' ? 'bg-white text-primary-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <Calendar size={16} /> Bulan / Tahun
@@ -172,14 +166,13 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                 type="button"
                 onClick={() => setFilterMode('tanggal')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-lg transition-all ${
-                  filterMode === 'tanggal' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  filterMode === 'tanggal' ? 'bg-white text-primary-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <CalendarRange size={16} /> Rentang Tanggal
               </button>
             </div>
 
-            {/* KONDISIONAL: Tampilkan form sesuai mode */}
             {filterMode === 'bulan' ? (
               <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1">
                 <div>
@@ -187,7 +180,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                   <select 
                     value={tahun} 
                     onChange={(e) => setTahun(e.target.value)} 
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-600"
                   >
                     {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((y) => (
                       <option key={y} value={y.toString()}>{y}</option>
@@ -199,7 +192,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                   <select 
                     value={bulan} 
                     onChange={(e) => setBulan(e.target.value)} 
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-600"
                   >
                     <option value="">Semua Bulan (Setahun)</option>
                     {BULAN_LABEL.map((b, i) => (
@@ -216,7 +209,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                     type="date" 
                     value={dari} 
                     onChange={(e) => setDari(e.target.value)} 
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600" 
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600" 
                   />
                 </div>
                 <div>
@@ -225,23 +218,24 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                     type="date" 
                     value={sampai} 
                     onChange={(e) => setSampai(e.target.value)} 
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600" 
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600" 
                   />
                 </div>
               </div>
             )}
 
-            <button 
+            <Button 
+              variant="primary"
               onClick={handlePreview} 
               disabled={isPreviewing} 
-              className="w-full mt-4 bg-blue-600 text-white font-semibold py-2.5 rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+              isLoading={isPreviewing}
+              className="w-full mt-4"
             >
-              {isPreviewing ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />}
-              {isPreviewing ? 'Memuat Preview...' : 'Tampilkan Preview'}
-            </button>
+              {!isPreviewing && <FileText size={18} />}
+              Tampilkan Preview
+            </Button>
           </div>
 
-          {/* Kolom Kanan: Preview Area */}
           <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
             <h4 className="font-semibold text-gray-700 mb-3">Hasil Preview</h4>
             {!previewData ? (
@@ -259,7 +253,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-white p-3 rounded-lg border border-gray-200 text-center">
                     <p className="text-xs text-gray-500 mb-1">Total</p>
-                    <p className="text-2xl font-bold text-blue-600">{previewData.total}</p>
+                    <p className="text-xl font-bold text-primary-700">{previewData.total}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <p className="text-xs text-gray-500 mb-1 text-center">Status</p>
@@ -289,27 +283,31 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
 
                 <div className="pt-2">
                   <div className="flex gap-2">
-                    <button 
+                    <Button 
+                      variant="success"
                       onClick={() => handleDownload('excel')} 
                       disabled={!previewData.bisa_export || isDownloadingExcel || isDownloadingPdf} 
-                      className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                      isLoading={isDownloadingExcel}
+                      className="flex-1"
                     >
-                      {isDownloadingExcel ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />} Excel
-                    </button>
-                    <button 
+                      {!isDownloadingExcel && <FileSpreadsheet size={16} />} Excel
+                    </Button>
+                    <Button 
+                      variant="danger"
                       onClick={() => handleDownload('pdf')} 
                       disabled={!previewData.bisa_export || isDownloadingExcel || isDownloadingPdf} 
-                      className="flex-1 flex items-center justify-center gap-2 bg-rose-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 disabled:opacity-50"
+                      isLoading={isDownloadingPdf}
+                      className="flex-1"
                     >
-                      {isDownloadingPdf ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />} PDF
-                    </button>
+                      {!isDownloadingPdf && <FileIcon size={16} />} PDF
+                    </Button>
                   </div>
                 </div>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+// src/app/admin/profile/page.tsx
 'use client';
 
 import { useState } from 'react'; 
@@ -18,7 +19,7 @@ export default function ProfilePage() {
     <div className="-mt-8 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
     <div className="mb-6"></div>
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">Pengaturan Akun</h1>
+        <h1 className="text-xl font-bold text-gray-800">Pengaturan Akun</h1>
         <p className="text-sm text-gray-500 mt-1">Lihat informasi profil dan kelola keamanan akun Anda.</p>
       </div>
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -27,22 +28,22 @@ export default function ProfilePage() {
             onClick={() => setActiveTab('profil')}
             className={`flex items-center gap-2 px-6 py-4 text-sm font-medium transition-all whitespace-nowrap ${
               activeTab === 'profil'
-                ? 'text-[#005b9f] border-b-2 border-[#005b9f] bg-white'
-                : 'text-gray-500 hover:text-[#1d4ed8] border-b-2 border-transparent'
+                ? 'text-primary-700 border-b-2 border-primary-700 bg-white'
+                : 'text-gray-500 hover:text-primary-600 border-b-2 border-transparent'
             }`}
           >
-            <User size={18} className={activeTab === 'profil' ? 'text-[#005b9f]' : 'text-gray-400'} />
+            <User size={18} className={activeTab === 'profil' ? 'text-primary-700' : 'text-gray-400'} />
             Informasi Profil
           </button>
           <button
             onClick={() => setActiveTab('password')}
             className={`flex items-center gap-2 px-6 py-4 text-sm font-medium transition-all whitespace-nowrap ${
               activeTab === 'password'
-                ? 'text-[#005b9f] border-b-2 border-[#005b9f] bg-white'
-                : 'text-gray-500 hover:text-[#1d4ed8] border-b-2 border-transparent'
+                ? 'text-primary-700 border-b-2 border-primary-700 bg-white'
+                : 'text-gray-500 hover:text-primary-600 border-b-2 border-transparent'
             }`}
           >
-            <ShieldCheck size={18} className={activeTab === 'password' ? 'text-[#005b9f]' : 'text-gray-400'} />
+            <ShieldCheck size={18} className={activeTab === 'password' ? 'text-primary-700' : 'text-gray-400'} />
             Keamanan Password
           </button>
         </div>
@@ -51,13 +52,13 @@ export default function ProfilePage() {
           {activeTab === 'profil' && (
             <div className="space-y-5 max-w-2xl">
               <div className="flex items-center gap-3 mb-6 border-b border-gray-100 pb-3">
-                <div className="p-2 bg-blue-50 text-[#005b9f] rounded-lg">
+                <div className="p-2 bg-primary-50 text-primary-700 rounded-lg">
                   <User size={20} />
                 </div>
-                <h2 className="text-lg font-semibold text-gray-800">Informasi Profil</h2>
+                <h2 className="text-base font-semibold text-gray-800">Informasi Profil</h2>
               </div>
 
-              <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+              <div className="bg-warning-50 border border-warning-200 rounded-lg p-3 text-xs text-warning-800">
                 Nama, NIP, Role, dan Bidang hanya dapat diubah oleh <strong>Superadmin</strong> melalui menu Manajemen Akun.
                 Untuk mengubah password, buka tab <strong>Keamanan Password</strong>.
               </div>
@@ -121,10 +122,10 @@ export default function ProfilePage() {
           {activeTab === 'password' && (
             <div className="max-w-2xl">
               <div className="flex items-center gap-3 mb-6 border-b border-gray-100 pb-3">
-                <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                <div className="p-2 bg-warning-50 text-warning-600 rounded-lg">
                   <ShieldCheck size={20} />
                 </div>
-                <h2 className="text-lg font-semibold text-gray-800">Keamanan Password</h2>
+                <h2 className="text-base font-semibold text-gray-800">Keamanan Password</h2>
               </div>
               <ChangePasswordForm redirectTo="/admin/profile" forceMode={false} />
             </div>

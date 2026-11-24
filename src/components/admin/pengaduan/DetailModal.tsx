@@ -1,16 +1,19 @@
+// src/components/admin/pengaduan/DetailModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { X, Info, MessageSquare, ArrowRight, Loader2, CheckCircle2, Clock } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { showToast } from '@/lib/toast';
 import api from '@/lib/axios';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   pengaduanId: string | number | null;
   onForward: (item: any) => void;
-  onNext?: () => void; // <-- Prop Baru untuk Next
+  onNext?: () => void;
 }
 
 export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, onNext }: Props) {
@@ -27,7 +30,7 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
         const res = await api.get(`/admin/pengaduan/${pengaduanId}`);
         setData(res?.data?.data || res?.data || null);
       } catch (error) {
-        toast.error('Gagal memuat detail pengaduan.');
+        showToast.error({ message: 'Gagal memuat detail pengaduan.' });
         onClose();
       } finally {
         setIsLoading(false);
@@ -37,7 +40,6 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
     fetchDetail();
   }, [isOpen, pengaduanId, onClose]);
 
-  // Timer 2 detik (Akan otomatis reset jika ID pengaduan berubah)
   useEffect(() => {
     if (!isOpen) {
       setCountdown(2);
@@ -62,10 +64,10 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <Card padding="none" className="rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-lg font-bold text-gray-900">
             Baca Pengaduan — {data?.kode_tiket || '...'}
           </h2>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
@@ -131,8 +133,8 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
               </div>
 
               {data?.status === 'baru' && (
-                <div className="bg-[#fff9e6] border border-[#ffe58f] rounded-xl p-4 flex items-start gap-3">
-                  <Info className="text-[#faad14] shrink-0 mt-0.5" size={20} />
+                <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 flex items-start gap-3">
+                  <Info className="text-warning-500 shrink-0 mt-0.5" size={20} />
                   <p className="text-sm text-gray-800">
                     Pengaduan ini berstatus <strong>Baru</strong> dan belum diteruskan ke operator. Setelah membaca, silakan <strong>Teruskan ke Operator</strong> atau tandai dibaca untuk ditangani nanti.
                   </p>
@@ -152,33 +154,35 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
               </>
             ) : (
               <>
-                <CheckCircle2 size={18} className="text-green-600" />
-                <span className="text-green-600">Anda sudah membaca pengaduan ini</span>
+                <CheckCircle2 size={18} className="text-success-600" />
+                <span className="text-success-600">Anda sudah membaca pengaduan ini</span>
               </>
             )}
           </div>
           
           <div className="flex gap-2 w-full sm:w-auto">
-            <button 
-              onClick={onNext ? onNext : onClose} // <-- Jika ada onNext, jalankan onNext
+            <Button
+              variant="outline"
+              onClick={onNext ? onNext : onClose}
               disabled={countdown > 0}
-              className="flex-1 sm:flex-none px-4 py-2 border border-gray-300 bg-white rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 sm:flex-none"
             >
               Tandai & Berikutnya
-            </button>
+            </Button>
             {data?.status === 'baru' && (
-              <button 
+              <Button
+                variant="primary"
                 onClick={() => onForward(data)}
                 disabled={countdown > 0}
-                className="flex-1 sm:flex-none px-4 py-2 bg-[#1d4ed8] text-white rounded-lg text-sm font-medium hover:bg-[#1e40af] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none"
               >
                 Teruskan ke Operator <ArrowRight size={16} />
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
-      </div>
+      </Card>
     </div>
   );
 }

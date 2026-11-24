@@ -1,3 +1,4 @@
+// src/components/auth/ChangePasswordForm.tsx
 'use client';
 
 import { useState } from 'react';
@@ -75,106 +76,107 @@ export default function ChangePasswordForm({ redirectTo, forceMode = false }: Pr
     }
   };
 
+  const renderInput = (
+    label: string, 
+    value: string, 
+    onChange: (val: string) => void, 
+    show: boolean, 
+    setShow: (val: boolean) => void, 
+    errorKey: string, 
+    placeholder: string,
+    autoComplete: string
+  ) => {
+    const hasError = fieldErrors[errorKey];
+
+    return (
+      <div className="relative mb-8 group">
+        <label className="block text-xs font-bold text-gray-500 tracking-wider uppercase mb-2">
+          {label}
+        </label>
+        <div className="relative">
+          <input
+            type={show ? 'text' : 'password'}
+            required
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            autoComplete={autoComplete}
+            className={`w-full bg-transparent px-0 py-2 text-gray-900 font-medium text-base placeholder-gray-300 outline-none border-b-2 transition-colors duration-200 ${
+              hasError 
+                ? 'border-danger-500 focus:border-danger-500' 
+                : 'border-gray-200 focus:border-primary-600 hover:border-gray-300'
+            }`}
+            placeholder={placeholder}
+          />
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            className="absolute right-0 bottom-3 text-gray-400 hover:text-primary-600 transition-colors focus:outline-none"
+          >
+            {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+        {hasError && (
+          <p className="text-[11px] text-danger-600 font-medium mt-1.5 absolute -bottom-5">
+            {hasError}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="w-full">
       {forceMode && (
-        <div className="flex items-start gap-2.5 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
-          <AlertCircle size={18} className="text-amber-600 shrink-0 mt-0.5" />
-          <span>
-            Anda <strong>wajib mengganti password</strong> sebelum dapat mengakses halaman lain.
-          </span>
+        <div className="mb-8 p-4 bg-warning-50/50 border-l-4 border-l-warning-500 rounded-r-lg flex items-start gap-3">
+          <AlertCircle size={18} className="text-warning-600 shrink-0 mt-0.5" />
+          <p className="text-sm text-gray-700 leading-relaxed">
+            Demi keamanan, Anda <strong className="text-warning-700">wajib mengganti password</strong> sebelum dapat mengakses halaman lain.
+          </p>
         </div>
       )}
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Password Saat Ini</label>
-        <div className="relative">
-          <KeyRound size={18} className="absolute left-3 top-2.5 text-gray-400" />
-          <input
-            type={showCurrent ? 'text' : 'password'}
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            autoComplete="current-password"
-            className={`w-full pl-10 pr-10 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 ${
-              fieldErrors.current_password ? 'border-red-400' : 'border-gray-300'
-            }`}
-            placeholder="••••••••"
-          />
-          <button
-            type="button"
-            onClick={() => setShowCurrent((v) => !v)}
-            className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-          >
-            {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {fieldErrors.current_password && (
-          <p className="text-xs text-red-600 mt-1">{fieldErrors.current_password}</p>
-        )}
-      </div>
+      {renderInput(
+        'Password Saat Ini',
+        currentPassword,
+        setCurrentPassword,
+        showCurrent,
+        setShowCurrent,
+        'current_password',
+        'Masukkan password saat ini...',
+        'current-password'
+      )}
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Password Baru</label>
-        <div className="relative">
-          <input
-            type={showNew ? 'text' : 'password'}
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            autoComplete="new-password"
-            className={`w-full px-4 pr-10 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 ${
-              fieldErrors.password ? 'border-red-400' : 'border-gray-300'
-            }`}
-            placeholder="Minimal 8 karakter"
-          />
-          <button
-            type="button"
-            onClick={() => setShowNew((v) => !v)}
-            className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-          >
-            {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {fieldErrors.password && (
-          <p className="text-xs text-red-600 mt-1">{fieldErrors.password}</p>
-        )}
-      </div>
+      {renderInput(
+        'Password Baru',
+        newPassword,
+        setNewPassword,
+        showNew,
+        setShowNew,
+        'password',
+        'Minimal 8 karakter...',
+        'new-password'
+      )}
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password Baru</label>
-        <div className="relative">
-          <input
-            type={showConfirm ? 'text' : 'password'}
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            autoComplete="new-password"
-            className={`w-full px-4 pr-10 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 ${
-              fieldErrors.password_confirmation ? 'border-red-400' : 'border-gray-300'
-            }`}
-            placeholder="Ketik ulang password baru"
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirm((v) => !v)}
-            className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-          >
-            {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {fieldErrors.password_confirmation && (
-          <p className="text-xs text-red-600 mt-1">{fieldErrors.password_confirmation}</p>
-        )}
-      </div>
+      {renderInput(
+        'Konfirmasi Password Baru',
+        confirmPassword,
+        setConfirmPassword,
+        showConfirm,
+        setShowConfirm,
+        'password_confirmation',
+        'Ketik ulang password baru...',
+        'new-password'
+      )}
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full flex justify-center items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium text-sm transition disabled:opacity-70 disabled:cursor-not-allowed"
-      >
-        {isLoading ? <Loader2 size={18} className="animate-spin" /> : 'Simpan Password Baru'}
-      </button>
+      <div className="pt-6 mt-4 border-t border-gray-100">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full flex justify-center items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white py-3.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-primary-700/20 disabled:opacity-70 disabled:cursor-not-allowed disabled:shadow-none active:scale-[0.98]"
+        >
+          {isLoading ? <Loader2 size={18} className="animate-spin" /> : 'Simpan Password Baru'}
+        </button>
+      </div>
     </form>
   );
 }

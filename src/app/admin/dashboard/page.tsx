@@ -1,3 +1,4 @@
+// src/app/admin/dashboard/page.tsx
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -106,7 +107,7 @@ export default function DashboardPage() {
 
   if (!user) return null;
   if (loading) return <div className="p-8 text-center text-gray-500">Memuat data dashboard...</div>;
-  if (!data) return <div className="p-8 text-center text-red-500">Gagal memuat data.</div>;
+  if (!data) return <div className="p-8 text-center text-danger-500">Gagal memuat data.</div>;
 
   const statCards = [
     { title: 'Konten Layanan', value: data.stat_cards?.layanan?.total || 0, sub: `${data.stat_cards?.layanan?.kategori || 0} kategori`, icon: FileText },
@@ -117,9 +118,9 @@ export default function DashboardPage() {
   ];
 
   const ikmData = [
-    { name: 'IKM', value: Number(data.survei?.indeks?.ikm) || 0, color: '#1e3a8a' },
-    { name: 'IPKP', value: Number(data.survei?.indeks?.ipkp) || 0, color: '#3b82f6' },
-    { name: 'IPAK', value: Number(data.survei?.indeks?.ipak) || 0, color: '#93c5fd' },
+    { name: 'IKM', value: Number(data.survei?.indeks?.ikm) || 0, color: 'var(--color-primary-900)' },
+    { name: 'IPKP', value: Number(data.survei?.indeks?.ipkp) || 0, color: 'var(--color-primary-500)' },
+    { name: 'IPAK', value: Number(data.survei?.indeks?.ipak) || 0, color: 'var(--color-primary-300)' },
   ];
 
   const totalPengaduan = data.pengaduan?.total || 0;
@@ -131,21 +132,20 @@ export default function DashboardPage() {
   const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
 
   const pengaduanStatusData = [
-    { name: 'Baru', value: baru, color: '#93c5fd' },
-    { name: 'Diproses', value: diprosesFinal, color: '#3b82f6' },
-    { name: 'Selesai', value: selesai, color: '#1e40af' },
+    { name: 'Baru', value: baru, color: 'var(--color-primary-300)' },
+    { name: 'Diproses', value: diprosesFinal, color: 'var(--color-primary-500)' },
+    { name: 'Selesai', value: selesai, color: 'var(--color-primary-800)' },
   ];
 
-
   const tingkatKepuasanData = [
-    { name: 'Puas', value: data.pengaduan?.kepuasan?.puas || 0, color: '#10b981' },
-    { name: 'Tidak Puas', value: data.pengaduan?.kepuasan?.tidak_puas || 0, color: '#ef4444' },
+    { name: 'Puas', value: data.pengaduan?.kepuasan?.puas || 0, color: 'var(--color-success-500)' },
+    { name: 'Tidak Puas', value: data.pengaduan?.kepuasan?.tidak_puas || 0, color: 'var(--color-danger-500)' },
   ];
 
    return (
     <div className="-mt-6 px-8 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
-        <h2 className="text-2xl font-bold text-gray-900">Beranda Admin</h2>
+        <h2 className="text-xl font-bold text-gray-900">Beranda Admin</h2>
         <p className="text-sm text-gray-500 mt-1">Ringkasan data SIPP BKPSDM</p>
       </div>
 
@@ -153,11 +153,11 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {statCards.map((card, idx) => (
           <div key={idx} className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+            <div className="w-10 h-10 rounded-lg bg-primary-600 flex items-center justify-center mb-4">
               <card.icon size={20} className="text-white" />
             </div>
             <p className="text-xs text-gray-500 font-medium">{card.title}</p>
-            <p className="text-2xl font-bold text-gray-900">{card.value}</p>
+            <p className="text-xl font-bold text-gray-900">{card.value}</p>
             <p className="text-xs text-gray-400 mt-1">{card.sub}</p>
           </div>
         ))}
@@ -169,10 +169,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Star size={20} className="text-blue-600" />
+              <Star size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Indeks Kepuasan Pelayanan</h3>
             </div>
-            <Link href="/admin/survei" className="text-xs font-semibold bg-blue-50 text-blue-600 px-2 py-1 rounded">Lihat Detail &rarr;</Link>
+            <Link href="/admin/survei" className="text-xs font-semibold bg-primary-50 text-primary-600 px-2 py-1 rounded">Lihat Detail &rarr;</Link>
           </div>
           <p className="text-xs text-gray-500 mb-6">
             {data.periode_aktif ? `Periode ${data.periode_aktif.nama}` : 'Belum ada periode aktif'}
@@ -193,10 +193,10 @@ export default function DashboardPage() {
           <div className="grid grid-cols-3 gap-4 border-t pt-4">
             {ikmData.map((item, index) => (
               <div key={index} className="text-center">
-                <p className="text-xl font-bold text-gray-900">{item.value.toFixed(2)}</p>
+                <p className="text-lg font-bold text-gray-900">{item.value.toFixed(2)}</p>
                 
                 {item.value > 0 ? (
-                  <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                  <span className="text-[10px] bg-success-100 text-success-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
                     Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
                   </span>
                 ) : (
@@ -214,10 +214,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <MessageSquare size={20} className="text-blue-600" />
+              <MessageSquare size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Statistik Pengaduan</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs font-semibold bg-blue-50 text-blue-600 px-2 py-1 rounded">Lihat Semua &rarr;</Link>
+            <Link href="/admin/pengaduan" className="text-xs font-semibold bg-primary-50 text-primary-600 px-2 py-1 rounded">Lihat Semua &rarr;</Link>
           </div>
           
           <div className="flex flex-1 items-center justify-center mt-4">
@@ -230,7 +230,7 @@ export default function DashboardPage() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-2xl font-bold text-gray-900">{data.pengaduan?.total || 0}</span>
+                  <span className="text-xl font-bold text-gray-900">{data.pengaduan?.total || 0}</span>
                   <span className="text-[10px] text-gray-500 uppercase tracking-widest">Total</span>
                 </div>
              </div>
@@ -256,10 +256,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Star size={20} className="text-green-500" />
+              <Star size={20} className="text-success-500" />
               <h3 className="font-bold text-gray-900">Tingkat Kepuasan Pengaduan</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs text-blue-600 font-semibold">Selengkapnya &rarr;</Link>
+            <Link href="/admin/pengaduan" className="text-xs text-primary-600 font-semibold">Selengkapnya &rarr;</Link>
           </div>
           <p className="text-xs text-gray-500 mb-6">Feedback dari {data.pengaduan?.kepuasan?.puas + data.pengaduan?.kepuasan?.tidak_puas || 0} pengadu</p>
           
@@ -273,7 +273,7 @@ export default function DashboardPage() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-xl font-bold text-gray-900">{data.pengaduan?.kepuasan?.persen_puas || 0}%</span>
+                  <span className="text-lg font-bold text-gray-900">{data.pengaduan?.kepuasan?.persen_puas || 0}%</span>
                   <span className="text-[10px] text-gray-500 font-semibold uppercase">Puas</span>
                 </div>
              </div>
@@ -300,10 +300,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Activity size={20} className="text-blue-600" />
+              <Activity size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Pengaduan per Kategori</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs text-blue-600 font-semibold">Selengkapnya &rarr;</Link>
+            <Link href="/admin/pengaduan" className="text-xs text-primary-600 font-semibold">Selengkapnya &rarr;</Link>
           </div>
           <p className="text-xs text-gray-500 mb-4">5 kategori · Top 5</p>
           
@@ -312,9 +312,9 @@ export default function DashboardPage() {
               <BarChart data={pengaduanKategoriData} layout="vertical" margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <XAxis type="number" hide />
                 <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 9, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                <Bar dataKey="puas" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="tidakPuas" stackId="a" fill="#ef4444" />
-                <Bar dataKey="belum" stackId="a" fill="#e5e7eb" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="puas" stackId="a" fill="var(--color-success-500)" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="tidakPuas" stackId="a" fill="var(--color-danger-500)" />
+                <Bar dataKey="belum" stackId="a" fill="var(--color-gray-200)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -327,10 +327,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-4 border-b pb-2">
             <div className="flex items-center gap-2">
-               <MessageSquare size={18} className="text-blue-600" />
+               <MessageSquare size={18} className="text-primary-600" />
                <h3 className="font-bold text-gray-900">Pengaduan Terbaru</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs font-semibold text-blue-600">Semua &rarr;</Link>
+            <Link href="/admin/pengaduan" className="text-xs font-semibold text-primary-600">Semua &rarr;</Link>
           </div>
           <div className="divide-y divide-gray-100">
             {data.pengaduan_terbaru?.length > 0 ? (
@@ -341,8 +341,8 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                        item.status === 'baru' ? 'bg-amber-100 text-amber-700' :
-                        item.status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+                        item.status === 'baru' ? 'bg-warning-100 text-warning-700' :
+                        item.status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-success-100 text-success-700'
                       }`}>{item.status}</span>
                     </div>
                     <p className="text-sm text-gray-800 line-clamp-1 break-all">{item.isi_pengaduan || item.text}</p>
@@ -360,16 +360,16 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-4 border-b pb-2">
             <div className="flex items-center gap-2">
-               <Activity size={18} className="text-blue-600" />
+               <Activity size={18} className="text-primary-600" />
                <h3 className="font-bold text-gray-900">Aktivitas Terbaru</h3>
             </div>
-            <Link href="/admin/log-aktivitas" className="text-xs font-semibold text-blue-600">Semua &rarr;</Link>
+            <Link href="/admin/log-aktivitas" className="text-xs font-semibold text-primary-600">Semua &rarr;</Link>
           </div>
           <div className="divide-y divide-gray-100">
-            {filteredLogTerbaru.length > 0 ? ( // 🆕 Pakai filteredLogTerbaru
-              filteredLogTerbaru.map((item: any, idx: number) => ( // 🆕 Pakai filteredLogTerbaru
+            {filteredLogTerbaru.length > 0 ? ( 
+              filteredLogTerbaru.map((item: any, idx: number) => ( 
                 <div key={idx} className="py-3 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1 shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-primary-50 flex items-center justify-center text-primary-600 mt-1 shrink-0">
                      <Activity size={14} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -389,16 +389,16 @@ export default function DashboardPage() {
       {/* PERIODE SURVEI AKTIF */}
       <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
              <Calendar size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-               <h3 className="font-bold text-gray-900 text-lg">
+               <h3 className="font-bold text-gray-900 text-base">
                  {data.periode_aktif ? data.periode_aktif.nama : 'Tidak Ada Periode Aktif'}
                </h3>
                {data.periode_aktif && (
-                 <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
+                 <span className="bg-success-100 text-success-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
                )}
             </div>
             <p className="text-xs text-gray-500 mt-1">

@@ -1,3 +1,4 @@
+// src/components/admin/user/ConfirmActionModal.tsx
 'use client';
 
 import { AlertTriangle, Loader2, Power, RotateCcw, Trash2 } from 'lucide-react';
@@ -20,9 +21,9 @@ export default function ConfirmActionModal({
 
   // Konfigurasi warna berdasarkan tipe aksi
   const config = {
-    danger: { icon: Trash2, bg: 'bg-red-100', text: 'text-red-600', btn: 'bg-red-600 hover:bg-red-700' },
-    warning: { icon: Power, bg: 'bg-amber-100', text: 'text-amber-600', btn: 'bg-amber-600 hover:bg-amber-700' },
-    primary: { icon: RotateCcw, bg: 'bg-blue-100', text: 'text-blue-600', btn: 'bg-[#005b9f] hover:bg-[#004a82]' },
+    danger: { icon: Trash2, bg: 'bg-danger-50', text: 'text-danger-600', btn: 'bg-danger-600 hover:bg-danger-700' },
+    warning: { icon: Power, bg: 'bg-warning-50', text: 'text-warning-600', btn: 'bg-warning-600 hover:bg-warning-700' },
+    primary: { icon: RotateCcw, bg: 'bg-primary-50', text: 'text-primary-600', btn: 'bg-primary-700 hover:bg-primary-800' },
   };
 
   const style = config[actionType];
@@ -35,7 +36,7 @@ export default function ConfirmActionModal({
           <Icon size={32} />
         </div>
         
-        <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
+        <h3 className="text-base font-bold text-gray-900 mb-2">{title}</h3>
         <p className="text-sm text-gray-500 mb-6">{description}</p>
         
         <div className="flex justify-center gap-3">

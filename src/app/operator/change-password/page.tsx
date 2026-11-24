@@ -1,3 +1,4 @@
+// src/app/operator/change-password/page.tsx
 'use client';
 
 import { useAuthStore } from '@/store/authStore';
@@ -8,50 +9,25 @@ export default function OperatorChangePasswordPage() {
   const mustChangePassword = useAuthStore((s) => s.mustChangePassword);
 
   return (
-    // pt-2 (jarak atas tipis) biar gak kepotong navbar
-    <div className="w-full pt-2">
-      
-      {/* HEADER JUDUL (Sama persis kayak Superadmin) */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Pengaturan Akun</h1>
-        <p className="text-gray-500 text-sm mt-1">Lihat informasi profil dan kelola keamanan akun Anda.</p>
+    <div className="max-w-2xl mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Pengaturan Akun</h1>
+        <p className="text-gray-500 text-sm mt-1">Kelola informasi dan keamanan kata sandi akun Anda.</p>
       </div>
 
-      {/* CARD UTAMA */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden w-full">
-        
-        {/* TAB VISUAL (Garis biru) */}
-        <div className="flex border-b border-gray-200">
-          <div className="flex items-center gap-2 px-6 py-4 text-sm font-semibold border-b-2 border-blue-600 text-blue-600">
-            <ShieldCheck size={18} /> Keamanan Password
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10">
+        <div className="flex items-center gap-4 mb-8 pb-6 border-b border-gray-100">
+          <div className="w-12 h-12 bg-primary-50 text-primary-700 rounded-xl flex items-center justify-center shrink-0">
+            <ShieldCheck size={24} />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Ubah Kata Sandi</h2>
+            <p className="text-sm text-gray-500 mt-0.5">Gunakan kombinasi huruf, angka, dan simbol untuk keamanan ekstra.</p>
           </div>
         </div>
 
-        {/* ISI FORM */}
-        <div className="p-6 md:p-8">
-          
-          {/* Judul Kecil */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">
-              <ShieldCheck size={20} />
-            </div>
-            <h2 className="text-lg font-bold text-gray-900">Keamanan Password</h2>
-          </div>
-
-          {/* Wadah Form (Lebar maksimal 3xl, di tengah) */}
-          <div className="max-w-3xl">
-            {/* Alert Peringatan */}
-            {mustChangePassword && (
-              <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg text-sm">
-                Anda wajib mengganti password sebelum melanjutkan.
-              </div>
-            )}
-
-            {/* Form Asli Kamu (Langsung ditaruh sini, tanpa dibungkus kotak lagi) */}
-            <ChangePasswordForm redirectTo="/operator/pengaduan" forceMode={mustChangePassword} />
-          </div>
-
-        </div>
+        {/* forceMode=false karena ini ganti password sukarela */}
+        <ChangePasswordForm redirectTo="/operator/change-password" forceMode={false} />
       </div>
     </div>
   );

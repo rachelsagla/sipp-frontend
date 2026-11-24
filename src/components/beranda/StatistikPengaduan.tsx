@@ -1,3 +1,4 @@
+// src/components/beranda/StatistikPengaduan.tsx
 'use client';
 
 import { MessageSquare } from 'lucide-react';
@@ -16,19 +17,19 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
     {
       name: 'Baru',
       value: data.pengaduan.baru || 0,
-      color: '#3b82f6',       // biru sedang
+      color: 'var(--color-primary-500)',
       desc: 'Belum ditindaklanjuti',
     },
     {
       name: 'Diproses',
       value: data.pengaduan.diproses || 0,
-      color: '#1e40af',       // biru tua
+      color: 'var(--color-primary-800)',
       desc: 'Sedang ditindaklanjuti',
     },
     {
       name: 'Selesai',
       value: data.pengaduan.selesai || 0,
-      color: '#93c5fd',       // biru muda
+      color: 'var(--color-primary-300)',
       desc: 'Sudah ditangani',
     },
   ];
@@ -38,12 +39,12 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
       {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-2">
-          <MessageSquare size={22} className="text-blue-600" />
-          <h2 className="text-lg md:text-xl font-bold text-gray-900">
+          <MessageSquare size={22} className="text-primary-700" />
+          <h2 className="text-base md:text-lg font-bold text-gray-900">
             Statistik Pengaduan
           </h2>
         </div>
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600">
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-50 text-primary-700">
           Total {total}
         </span>
       </div>
@@ -87,11 +88,11 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
                   boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                 }}
                 labelStyle={{ display: 'none' }}
-/>
+              />
             </PieChart>
           </ResponsiveContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-2xl font-bold text-gray-900">{total}</p>
+            <p className="text-xl font-bold text-gray-900">{total}</p>
             <p className="text-xs text-gray-500 uppercase tracking-wider">
               Total
             </p>

@@ -1,3 +1,4 @@
+// src/components/layout/Footer.tsx
 'use client';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Clock, ArrowRight } from 'lucide-react';
@@ -49,12 +50,12 @@ export default function Footer() {
 
   return (
     // MENGGUNAKAN BIRU SOLID YANG SAMA DENGAN TEMA (TANPA GRADASI ANEH)
-    <footer className="bg-blue-900 text-white relative overflow-hidden">
+    <footer className="bg-primary-800 text-white relative overflow-hidden">
       
       {/* SENTUHAN MODERN: Efek Glow/Ambient tipis di pojok biar nggak flat banget */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl"></div>
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary-400/10 rounded-full blur-3xl"></div>
       </div>
 
       <div className="container mx-auto px-4 pt-16 pb-8 relative z-10 grid grid-cols-1 md:grid-cols-12 gap-12">
@@ -73,15 +74,15 @@ export default function Footer() {
                   }}
                 />
               ) : (
-                <span className="text-blue-900">S</span>
+                <span className="text-primary-800">S</span>
               )}
             </div>
             <div>
-              <h3 className="font-extrabold text-2xl tracking-tight">SIPP BKPSDM</h3>
-              <p className="text-sm text-blue-200 font-medium tracking-wide mt-1">Kabupaten Buleleng</p>
+              <h3 className="font-extrabold text-xl tracking-tight">SIPP BKPSDM</h3>
+              <p className="text-sm text-primary-200 font-medium tracking-wide mt-1">Kabupaten Buleleng</p>
             </div>
           </div>
-          <p className="text-sm text-blue-100/80 leading-relaxed max-w-md pr-4">
+          <p className="text-sm text-primary-100/80 leading-relaxed max-w-md pr-4">
             Sistem Informasi Pelayanan Publik BKPSDM Kabupaten Buleleng. Kami berkomitmen memberikan pelayanan terbaik untuk ASN dan masyarakat.
           </p>
         </div>
@@ -93,9 +94,9 @@ export default function Footer() {
             {kontak.map((item, index) => {
               const Icon = item.icon;
               return (
-                <li key={index} className="flex items-start gap-4 text-sm text-blue-100 group">
+                <li key={index} className="flex items-start gap-4 text-sm text-primary-100 group">
                   {/* Ikon dengan background biru lebih gelap biar kontras */}
-                  <div className="p-2.5 bg-blue-950/50 rounded-xl group-hover:bg-white group-hover:text-blue-900 transition-all duration-300 shadow-sm">
+                  <div className="p-2.5 bg-primary-950/50 rounded-xl group-hover:bg-white group-hover:text-primary-800 transition-all duration-300 shadow-sm">
                     <Icon size={18} className="shrink-0 transition-colors" />
                   </div>
                   <span className="mt-2 leading-relaxed group-hover:text-white transition-colors">{item.text}</span>
@@ -113,12 +114,12 @@ export default function Footer() {
               <li key={index}>
                 <Link 
                   href={item.href} 
-                  className="text-sm text-blue-100/90 hover:text-white transition-all duration-300 flex items-center gap-2 group w-fit"
+                  className="text-sm text-primary-100/90 hover:text-white transition-all duration-300 flex items-center gap-2 group w-fit"
                 >
                   {/* Garis kecil yang memanjang saat di-hover */}
-                  <span className="w-0 h-[2px] bg-blue-300 group-hover:w-4 transition-all duration-300 rounded-full" />
+                  <span className="w-0 h-[2px] bg-primary-300 group-hover:w-4 transition-all duration-300 rounded-full" />
                   {item.label}
-                  <ArrowRight size={14} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-300" />
+                  <ArrowRight size={14} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-primary-300" />
                 </Link>
               </li>
             ))}
@@ -127,11 +128,11 @@ export default function Footer() {
       </div>
 
       {/* COPYRIGHT AREA */}
-      <div className="container mx-auto px-4 mt-12 pt-6 border-t border-blue-800 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
-        <p className="text-sm text-blue-200/70 font-medium">
+      <div className="container mx-auto px-4 mt-12 pt-6 border-t border-primary-700 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p className="text-sm text-primary-200/70 font-medium">
           © {tahun || '2026'} BKPSDM Kabupaten Buleleng. Hak cipta dilindungi.
         </p>
-        <div className="flex gap-6 text-sm text-blue-200/70 font-medium">
+        <div className="flex gap-6 text-sm text-primary-200/70 font-medium">
           <Link href="/kebijakan-privasi" className="hover:text-white transition-colors">Kebijakan Privasi</Link>
           <Link href="/syarat-ketentuan" className="hover:text-white transition-colors">Syarat & Ketentuan</Link>
         </div>

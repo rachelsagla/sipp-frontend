@@ -1,3 +1,4 @@
+// src/components/beranda/InfografisGrid.tsx
 'use client';
 
 import { MessageSquare, ClipboardList, Users, Phone } from 'lucide-react';
@@ -18,24 +19,21 @@ function StaticCard({ card }: { card: any }) {
 
   return (
     <div
-      // h-full biar tingginya rata semua
-      className="relative group h-full bg-white rounded-2xl border border-gray-100 p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-blue-100 cursor-default flex flex-col"
+      className="relative group h-full bg-white rounded-2xl border border-gray-100 p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary-100 cursor-default flex flex-col"
     >
       <div className="relative z-10 flex flex-col h-full">
         
         {/* Ikon */}
-        <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-blue-100">
-          <Icon size={22} className="text-blue-600" />
+        <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary-100">
+          <Icon size={22} className="text-primary-700" />
         </div>
         
-        {/* Konten: mt-auto bikin teks nempel ke bawah biar sejajar */}
+        {/* Konten */}
         <div className="mt-auto">
           <p className="text-sm text-gray-500 font-medium mb-1 tracking-wide">{card.label}</p>
           
-          {/* Cek apakah ini kartu Jam Layanan (teksnya panjang). 
-              Kalau iya, font-nya dibikin lebih kecil (text-xl) biar proporsional. */}
           <p className={`font-extrabold text-gray-900 tracking-tight ${
-            card.label === 'Jam Layanan' ? 'text-xl md:text-2xl leading-tight' : 'text-3xl'
+            card.label === 'Jam Layanan' ? 'text-lg md:text-xl leading-tight' : 'text-2xl'
           }`}>
             {card.value}
           </p>

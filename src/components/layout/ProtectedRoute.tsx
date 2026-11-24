@@ -1,9 +1,10 @@
+// src/components/layout/ProtectedRoute.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
-import { useAuthStore } from '@/store/authStore'; // Pastikan path ini benar
+import toast from 'react-hot-toast'; // Tetap pakai react-hot-toast karena biasanya dipanggil di luar komponen visual
+import { useAuthStore } from '@/store/authStore';
 
 export default function ProtectedRoute({ 
   children, 
@@ -66,7 +67,7 @@ export default function ProtectedRoute({
   if (isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1d4ed8]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-700"></div>
       </div>
     );
   }

@@ -53,20 +53,16 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
     return Array.from(new Set(filters.moduls));
   }, [filters.moduls]);
 
-  // 🔥 REVISI: Tambahkan action baru sebagai fallback jika API belum mengembalikannya
   const uniqueActions = useMemo(() => {
     let actionsFromApi = Array.isArray(filters.actions) ? Array.from(new Set(filters.actions)) : [];
     
-    // Daftar action baru dari revisi backend
     const newActions = [
       { value: 'layanan.restore', label: 'Pulihkan Layanan' },
       { value: 'survei.responden.restore', label: 'Pulihkan Responden Survei' }
     ];
 
-    // Gabungkan dengan action dari API, pastikan tidak duplikat
     const combined = [...actionsFromApi];
     newActions.forEach(newAct => {
-      // Cek apakah action sudah ada (string atau object)
       const isExist = combined.some((act: any) => {
         const val = typeof act === 'string' ? act : act.value || act.action;
         return val === newAct.value;
@@ -134,17 +130,17 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
   const getActionBadge = (verb: string, label: string) => {
     const v = verb?.toLowerCase() || 'other';
     let Icon = Zap;
-    let colorClass = 'bg-[#f3f4f6] text-[#4b5563]';
+    let colorClass = 'bg-gray-100 text-gray-600';
 
-    if (v === 'login') { Icon = LogIn; colorClass = 'bg-[#d1fae5] text-[#065f46]'; } 
-    else if (v === 'logout') { Icon = LogOut; colorClass = 'bg-red-50 text-red-700'; } 
-    else if (v === 'create' || v === 'clone') { Icon = Plus; colorClass = 'bg-blue-50 text-blue-700'; } 
-    else if (v === 'update' || v === 'status' || v === 'toggle' || v === 'aktifkan' || v === 'nonaktifkan') { Icon = Edit; colorClass = 'bg-amber-50 text-amber-700'; } 
-    else if (v === 'delete' || v === 'force_delete') { Icon = Trash2; colorClass = 'bg-red-50 text-red-700'; } 
-    else if (v === 'failed') { Icon = XCircle; colorClass = 'bg-red-50 text-red-700'; } 
-    else if (v === 'restore' || v === 'reopen') { Icon = RotateCcw; colorClass = 'bg-emerald-50 text-emerald-700'; } 
-    else if (v === 'export') { Icon = FileText; colorClass = 'bg-purple-50 text-purple-700'; } 
-    else if (v === 'baca' || v === 'forward' || v === 'balas') { Icon = AlertCircle; colorClass = 'bg-indigo-50 text-indigo-700'; }
+    if (v === 'login') { Icon = LogIn; colorClass = 'bg-success-100 text-success-700'; } 
+    else if (v === 'logout') { Icon = LogOut; colorClass = 'bg-danger-50 text-danger-700'; } 
+    else if (v === 'create' || v === 'clone') { Icon = Plus; colorClass = 'bg-primary-50 text-primary-700'; } 
+    else if (v === 'update' || v === 'status' || v === 'toggle' || v === 'aktifkan' || v === 'nonaktifkan') { Icon = Edit; colorClass = 'bg-warning-50 text-warning-700'; } 
+    else if (v === 'delete' || v === 'force_delete') { Icon = Trash2; colorClass = 'bg-danger-50 text-danger-700'; } 
+    else if (v === 'failed') { Icon = XCircle; colorClass = 'bg-danger-50 text-danger-700'; } 
+    else if (v === 'restore' || v === 'reopen') { Icon = RotateCcw; colorClass = 'bg-success-50 text-success-700'; } 
+    else if (v === 'export') { Icon = FileText; colorClass = 'bg-primary-100 text-primary-700'; } 
+    else if (v === 'baca' || v === 'forward' || v === 'balas') { Icon = AlertCircle; colorClass = 'bg-primary-50 text-primary-600'; }
 
     return (
       <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${colorClass}`}>
@@ -174,7 +170,6 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
         <select value={selectedAction} onChange={e => setSelectedAction(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Semua Aksi</option>
           {uniqueActions.map((a: any, index: number) => {
-            // Handle apakah dari API berupa string atau object { value, label }
             const val = typeof a === 'string' ? a : a.value || a.action;
             const label = typeof a === 'string' ? a : a.label || a.value || a.action;
             return <option key={index} value={val}>{label}</option>;
@@ -222,11 +217,11 @@ export default function LogTable({ type, isSuperadmin }: { type: 'aktif' | 'arsi
                     <div className="flex justify-center gap-2">
                       
                       {isSuperadmin && type === 'aktif' && (
-                        <button onClick={() => setDeleteModal({ isOpen: true, id: item.id })} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors" title="Hapus ke Arsip"><Trash2 size={18} /></button>
+                        <button onClick={() => setDeleteModal({ isOpen: true, id: item.id })} className="p-1.5 text-danger-600 hover:bg-danger-50 rounded transition-colors" title="Hapus ke Arsip"><Trash2 size={18} /></button>
                       )}
                       
                       {isSuperadmin && type === 'arsip' && (
-                        <button onClick={() => handleRestore(item.id)} className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors" title="Pulihkan Log"><RotateCcw size={18} /></button>
+                        <button onClick={() => handleRestore(item.id)} className="p-1.5 text-success-600 hover:bg-success-50 rounded transition-colors" title="Pulihkan Log"><RotateCcw size={18} /></button>
                       )}
                       
                     </div>

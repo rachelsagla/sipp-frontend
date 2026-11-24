@@ -1,13 +1,15 @@
+// src/app/informasi-pelayanan/[id]/page.tsx
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Info, CheckCircle2, FolderOpen, FileText, Download, Clock } from 'lucide-react';
+import { ArrowLeft, Info, CheckCircle2, FolderOpen, FileText, Clock } from 'lucide-react';
 import TopBar from '@/components/layout/TopBar';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import api from '@/lib/axios'; 
+import DownloadButton from '@/components/ui/DownloadButton';
 
 function DetailLayananContent() {
   const params = useParams();
@@ -28,134 +30,140 @@ function DetailLayananContent() {
       .finally(() => setLoading(false));
   }, [params?.id]);
 
-  if (loading) return <div className="min-h-screen bg-slate-50 flex items-center justify-center font-medium">Memuat data...</div>;
-  if (!layanan) return <div className="min-h-screen bg-slate-50 flex items-center justify-center font-medium">Layanan tidak ditemukan atau masih berstatus draft.</div>;
+  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center font-medium text-gray-500">Memuat data...</div>;
+  if (!layanan) return <div className="min-h-screen bg-background flex items-center justify-center font-medium text-gray-500">Layanan tidak ditemukan.</div>;
 
-  // 👇 MAPPING SESUAI API DOCS 👇
-  // 1. Deskripsi & Isi
   const teksPenjelasan = layanan?.isi || 'Belum ada penjelasan lengkap.';
-  
-  // 2. Syarat (Array of strings)
   const listPersyaratan = Array.isArray(layanan?.syarat) ? layanan.syarat : [];
-  
-  // 3. Dokumen (Array of objects)
   const listDokumen = Array.isArray(layanan?.dokumen) ? layanan.dokumen : [];
 
   return (
-    <div className="container mx-auto max-w-4xl pt-8 px-4 pb-12">
-      <Link href="/informasi-pelayanan" className="inline-flex items-center gap-2 text-blue-600 font-medium mb-6 hover:underline">
-        <ArrowLeft size={18} /> Kembali ke Daftar Layanan
-      </Link>
-
-      {/* HERO SECTION */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight break-words">
-          {layanan?.judul}
-        </h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed break-words">
-          {layanan?.deskripsi}
-        </p>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto max-w-4xl pt-10 px-4 pb-24">
         
-        {layanan?.estimasi_waktu && (
-          <div className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-white border border-gray-200 rounded-full shadow-sm text-gray-700 font-medium">
-            <Clock size={18} className="text-blue-500" />
-            Estimasi waktu: <span className="text-blue-700 font-bold">{layanan.estimasi_waktu}</span>
-          </div>
-        )}
-      </div>
+        <Link 
+          href="/informasi-pelayanan" 
+          className="group inline-flex items-center gap-2 px-5 py-2.5 mb-8 bg-white border border-gray-200 rounded-full text-sm font-semibold text-gray-600 hover:text-primary-600 hover:border-primary-300 hover:shadow-sm transition-all duration-300"
+        >
+          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform duration-300" /> 
+          Kembali ke Daftar Layanan
+        </Link>
 
-      <div className="space-y-6">
-        {/* CARD 1: PENJELASAN (Menggunakan field `isi`) */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <Info size={22} />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900">Penjelasan Lengkap</h2>
-          </div>
-          <div className="text-gray-600 leading-relaxed space-y-4 break-words whitespace-pre-line">
-            {teksPenjelasan}
-          </div>
-        </div>
-
-        {/* CARD 2: PERSYARATAN  */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center shrink-0">
-              <CheckCircle2 size={22} />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900">Persyaratan</h2>
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-slide-in">
+          
+          <div className="p-8 md:p-10 border-b border-gray-100">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-4 leading-tight tracking-tight">
+              {layanan?.judul}
+            </h1>
+            <p className="text-base text-gray-600 leading-relaxed">
+              {layanan?.deskripsi}
+            </p>
           </div>
 
-          {listPersyaratan.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {listPersyaratan.map((syarat: string, index: number) => (
-                <div key={index} className="flex items-start gap-4 bg-gray-50/80 p-4 rounded-xl border border-gray-100">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
-                    {index + 1}
-                  </div>
-                  <span className="text-gray-700 font-medium text-sm break-words">{syarat}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 italic text-sm">Tidak ada persyaratan khusus.</p>
-          )}
-        </div>
-
-        {/* CARD 3: DOKUMEN (Menggunakan `download_url`) */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <FolderOpen size={22} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 bg-gray-50/50">
+            <div className="p-6 flex items-center gap-4">
+              <div className="p-3 bg-primary-100 text-primary-600 rounded-xl shrink-0">
+                <Clock size={20} />
               </div>
-              <h2 className="text-xl font-bold text-gray-900">Dokumen Pendukung</h2>
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Estimasi Waktu</p>
+                <p className="text-base font-bold text-gray-900">{layanan?.estimasi_waktu || 'Fleksibel'}</p>
+              </div>
             </div>
-            <span className="bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1 rounded-full">
-              {listDokumen.length} file
-            </span>
+            
+            <div className="p-6 flex items-center gap-4">
+              <div className="p-3 bg-success-100 text-success-600 rounded-xl shrink-0">
+                <CheckCircle2 size={20} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Persyaratan</p>
+                <p className="text-base font-bold text-gray-900">{listPersyaratan.length} Syarat</p>
+              </div>
+            </div>
+
+            <div className="p-6 flex items-center gap-4">
+              <div className="p-3 bg-primary-50 text-primary-700 rounded-xl shrink-0">
+                <FolderOpen size={20} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Dokumen</p>
+                <p className="text-base font-bold text-gray-900">{listDokumen.length} File</p>
+              </div>
+            </div>
           </div>
 
-          {listDokumen.length > 0 ? (
-            <div className="space-y-4">
-              {listDokumen.map((doc: any, index: number) => (
-                <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border border-gray-100 rounded-xl hover:bg-gray-50 transition">
-                  <div className="flex items-center gap-4 mb-4 sm:mb-0">
-                    <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
-                      <FileText size={24} className="text-gray-500" />
-                    </div>
-                    <div>
-                      <span className="inline-block bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded mb-1 uppercase tracking-wider">
-                        {doc?.jenis || 'FILE'}
+          <div className="p-8 md:p-10 space-y-10">
+            
+            <section>
+              <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-3 border-b border-gray-100">
+                <Info size={20} className="text-primary-500" /> Tentang Layanan
+              </h2>
+              <div className="text-gray-600 leading-relaxed text-[15px] whitespace-pre-line">
+                {teksPenjelasan}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-3 border-b border-gray-100">
+                <CheckCircle2 size={20} className="text-success-500" /> Dokumen Persyaratan
+              </h2>
+              {listPersyaratan.length > 0 ? (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {listPersyaratan.map((syarat: string, index: number) => (
+                    <li key={index} className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-500 text-xs font-bold shrink-0 mt-0.5">
+                        {index + 1}
                       </span>
-                      <h3 className="font-bold text-gray-900 break-words">{doc?.nama_file}</h3>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {doc?.jumlah_unduhan || 0} kali diunduh
-                      </p>
+                      <span className="text-sm text-gray-700 font-medium leading-relaxed">{syarat}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-500 text-sm italic">Tidak ada persyaratan khusus.</p>
+              )}
+            </section>
+
+            <section>
+              <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-3 border-b border-gray-100">
+                <FolderOpen size={20} className="text-primary-600" /> Unduh Dokumen
+              </h2>
+              <div className="space-y-3">
+                {listDokumen.length > 0 ? (
+                  listDokumen.map((doc: any, index: number) => (
+                    <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-xl border border-gray-200 hover:border-primary-300 transition-colors gap-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FileText size={20} className="text-gray-400 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-800 text-sm truncate" title={doc?.nama_file}>
+                            {doc?.nama_file}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-0.5">{doc?.jumlah_unduhan || 0} kali diunduh</p>
+                        </div>
+                      </div>
+                      <div className="shrink-0">
+                        <DownloadButton href={doc?.download_url} label="Unduh" />
+                      </div>
                     </div>
-                  </div>
-                  
-                  {/* 👇 Menggunakan `download_url` & tag <a> biasa sesuai aturan BREAKING CHANGES API 👇 */}
-                  <a 
-                    href={doc?.download_url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shrink-0"
-                  >
-                    <Download size={18} /> Unduh
-                  </a>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-              <FolderOpen size={32} className="mx-auto text-gray-400 mb-2" />
-              <p className="text-gray-500 italic text-sm">Belum ada dokumen terlampir.</p>
-            </div>
-          )}
+                  ))
+                ) : (
+                  <p className="text-center text-sm text-gray-500 py-6 italic">Belum ada dokumen terlampir.</p>
+                )}
+              </div>
+            </section>
+
+          </div>
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in {
+          animation: slideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+      `}</style>
     </div>
   );
 }
@@ -165,7 +173,7 @@ export default function DetailLayananPage() {
     <>
       <TopBar />
       <Header />
-      <main className="min-h-screen bg-slate-50">
+      <main className="bg-background">
         <Suspense fallback={<div className="text-center py-20 font-medium">Memuat halaman...</div>}>
           <DetailLayananContent />
         </Suspense>

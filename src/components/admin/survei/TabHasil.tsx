@@ -18,7 +18,7 @@ function formatBulan(bulan: string) {
 
 export default function TabHasil({
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode,
-  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick, onOpenTrash
+  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick
 }: any) {
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
 
@@ -31,10 +31,10 @@ export default function TabHasil({
   const displayData = dataResponden;
 
   const getMutu = (skor: number) => {
-    if (skor >= 88.31) return { huruf: "A", warna: "bg-green-500" };
-    if (skor >= 76.61) return { huruf: "B", warna: "bg-blue-500" };
-    if (skor >= 65.00) return { huruf: "C", warna: "bg-yellow-500" };
-    return { huruf: "D", warna: "bg-red-500" };
+    if (skor >= 88.31) return { huruf: "A", warna: "bg-success-500" };
+    if (skor >= 76.61) return { huruf: "B", warna: "bg-primary-500" };
+    if (skor >= 65.00) return { huruf: "C", warna: "bg-warning-500" };
+    return { huruf: "D", warna: "bg-danger-500" };
   };
 
   const chartTren = (dataTren?.labels || []).map((l: string, i: number) => {
@@ -119,7 +119,7 @@ export default function TabHasil({
             </PieChart>
           </ResponsiveContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-2xl font-bold text-gray-900">{total}</span>
+            <span className="text-xl font-bold text-gray-900">{total}</span>
             <span className="text-[10px] text-gray-500 uppercase">Total</span>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function TabHasil({
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">Periode:</span>
             <select
-              className="w-full sm:w-auto border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full sm:w-auto border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500 bg-white"
               value={selectedPeriode}
               onChange={(e) => setSelectedPeriode(e.target.value)}
             >
@@ -159,7 +159,7 @@ export default function TabHasil({
             <button
               onClick={() => handleExport("excel")}
               disabled={loadingExcel !== null || loadingPdf !== null}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition-colors disabled:opacity-50"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-success-50 text-success-700 border border-success-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-success-100 transition-colors disabled:opacity-50"
             >
               {loadingExcel === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
               Semua (Excel)
@@ -167,7 +167,7 @@ export default function TabHasil({
             <button
               onClick={() => handleExport("pdf")}
               disabled={loadingExcel !== null || loadingPdf !== null}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-rose-50 text-rose-700 border border-rose-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-rose-100 transition-colors disabled:opacity-50"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-danger-50 text-danger-700 border border-danger-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-danger-100 transition-colors disabled:opacity-50"
             >
               {loadingPdf === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />}
               Semua (PDF)
@@ -177,7 +177,7 @@ export default function TabHasil({
 
         <div className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Calendar size={18} className="text-blue-500" />
+            <Calendar size={18} className="text-primary-500" />
             <h4 className="text-sm font-bold text-gray-800">Preview Data per Bulan ({activeType})</h4>
             {loadingPreview && <Loader2 size={14} className="animate-spin text-gray-400 ml-1" />}
           </div>
@@ -197,7 +197,7 @@ export default function TabHasil({
                   key={row.bulan}
                   className={`group relative flex flex-col p-3 rounded-xl border transition-all duration-200 ${
                     row.bisa_export
-                      ? "border-gray-200 bg-white hover:border-blue-400 hover:shadow-md cursor-pointer"
+                      ? "border-gray-200 bg-white hover:border-primary-400 hover:shadow-md cursor-pointer"
                       : "border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed"
                   }`}
                 >
@@ -214,7 +214,7 @@ export default function TabHasil({
                       disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
                       className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
                         row.bisa_export 
-                          ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100" 
+                          ? "bg-success-50 text-success-700 hover:bg-success-100" 
                           : "bg-gray-200 text-gray-400"
                       }`}
                       title="Download Excel"
@@ -226,7 +226,7 @@ export default function TabHasil({
                       disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
                       className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
                         row.bisa_export 
-                          ? "bg-rose-50 text-rose-700 hover:bg-rose-100" 
+                          ? "bg-danger-50 text-danger-700 hover:bg-danger-100" 
                           : "bg-gray-200 text-gray-400"
                       }`}
                       title="Download PDF"
@@ -252,18 +252,18 @@ export default function TabHasil({
               onClick={() => setActiveType(type as any)}
               className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
                 isActive
-                  ? 'border-blue-600 ring-2 ring-blue-100 transform scale-[1.02]'
-                  : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
+                  ? 'border-primary-600 ring-2 ring-primary-100 transform scale-[1.02]'
+                  : 'border-gray-200 hover:border-primary-300 hover:shadow-md'
               }`}
             >
               <div className="flex justify-between items-start mb-2">
-                <h3 className={`font-bold uppercase text-lg ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>{type}</h3>
-                <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-blue-600' : 'bg-green-500'}`}>
+                <h3 className={`font-bold uppercase text-base ${isActive ? 'text-primary-700' : 'text-gray-500'}`}>{type}</h3>
+                <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-primary-700' : 'bg-success-500'}`}>
                   {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
                 </div>
               </div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className={`text-3xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
+                <span className={`text-2xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
                   {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
                 </span>
                 <span className="text-xs text-gray-500">skala 100</span>
@@ -275,7 +275,7 @@ export default function TabHasil({
 
       {/* CHART TREN */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-lg mb-6">Perbandingan {activeType} Antar Triwulan</h3>
+        <h3 className="font-bold text-gray-800 text-base mb-6">Perbandingan {activeType} Antar Triwulan</h3>
         <div className="h-64 mb-6">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartTren} barSize={60}>
@@ -321,12 +321,15 @@ export default function TabHasil({
 
       {/* DEMOGRAFI */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-lg mb-6">Demografi Responden</h3>
+        <h3 className="font-bold text-gray-800 text-base mb-6">Demografi Responden</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(() => {
             let L=0, P=0;
             let u2035=0, u3650=0, u5165=0;
-            let sd=0, smp=0, sma=0, d3=0, s1=0, s2=0, s3=0;
+            let tk=0, sd=0, smp=0, sma=0, d123=0, d4s1=0, s2=0, s3=0;
+            let asn=0, swasta=0, pelajar=0, pensiun=0, tni=0, wirausaha=0, petani=0, lainnya=0, polri=0, irt=0, freelance=0;
+            let difYa=0, difTidak=0;
+            let difFisik=0, difIntelektual=0, difMental=0, difSensorik=0;
 
             (dataResponden || []).forEach((r: any) => {
               if (r.jenis_kelamin === 'L') L++;
@@ -338,20 +341,58 @@ export default function TabHasil({
               else if (umur >= 51 && umur <= 65) u5165++;
 
               const pend = r.pendidikan || r.pendidikan_terakhir;
-              if (pend === 'SD') sd++;
-              else if (pend === 'SMP') smp++;
-              else if (pend === 'SMA/SMK' || pend === 'SMA') sma++;
-              else if (pend === 'D3' || pend === 'DIII') d3++;
-              else if (pend === 'S1') s1++;
+              if (pend === 'Tidak sekolah') tk++;
+              else if (pend === 'SD/Sederajat') sd++;
+              else if (pend === 'SMP/Sederajat') smp++;
+              else if (pend === 'SMA/Sederajat') sma++;
+              else if (pend === 'D1/D2/D3') d123++;
+              else if (pend === 'D4/S1') d4s1++;
               else if (pend === 'S2') s2++;
               else if (pend === 'S3') s3++;
+
+              if (r.pekerjaan === 'ASN') asn++;
+              else if (r.pekerjaan === 'Swasta') swasta++;
+              else if (r.pekerjaan === 'Pelajar/Mahasiswa') pelajar++;
+              else if (r.pekerjaan === 'Pensiun') pensiun++;
+              else if (r.pekerjaan === 'TNI') tni++;
+              else if (r.pekerjaan === 'Wirausaha') wirausaha++;
+              else if (r.pekerjaan === 'Petani/Nelayan') petani++;
+              else if (r.pekerjaan === 'Lainnya') lainnya++;
+              else if (r.pekerjaan === 'POLRI') polri++;
+              else if (r.pekerjaan === 'Ibu Rumah Tangga') irt++;
+              else if (r.pekerjaan === 'Pekerja Lepas/Freelance') freelance++;
+
+              if (r.is_disabilitas) {
+                difYa++;
+                if (r.jenis_disabilitas === 'Fisik') difFisik++;
+                else if (r.jenis_disabilitas === 'Intelektual') difIntelektual++;
+                else if (r.jenis_disabilitas === 'Mental') difMental++;
+                else if (r.jenis_disabilitas === 'Sensorik') difSensorik++;
+              } else {
+                difTidak++;
+              }
             });
 
             return (
               <>
                 {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
                 {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
-                {renderDonut([{ name: "SD", value: sd }, { name: "SMP", value: smp }, { name: "SMA", value: sma }, { name: "DIII", value: d3 }, { name: "S1", value: s1 }, { name: "S2", value: s2 }, { name: "S3", value: s3 }], "Pendidikan")}
+                {renderDonut([
+                  { name: "Tdk Sekolah", value: tk }, { name: "SD", value: sd }, { name: "SMP", value: smp }, 
+                  { name: "SMA", value: sma }, { name: "D1-D3", value: d123 }, { name: "D4/S1", value: d4s1 },
+                  { name: "S2", value: s2 }, { name: "S3", value: s3 }
+                ], "Pendidikan")}
+                {renderDonut([
+                  { name: "ASN", value: asn }, { name: "Swasta", value: swasta }, { name: "Pelajar/Mhs", value: pelajar },
+                  { name: "Pensiun", value: pensiun }, { name: "TNI", value: tni }, { name: "Wirausaha", value: wirausaha },
+                  { name: "Petani/Nelayan", value: petani }, { name: "Lainnya", value: lainnya }, { name: "POLRI", value: polri },
+                  { name: "IRT", value: irt }, { name: "Freelance", value: freelance }
+                ], "Pekerjaan")}
+                {renderDonut([{ name: "Ya", value: difYa }, { name: "Tidak", value: difTidak }], "Disabilitas")}
+                {renderDonut([
+                  { name: "Fisik", value: difFisik }, { name: "Intelektual", value: difIntelektual },
+                  { name: "Mental", value: difMental }, { name: "Sensorik", value: difSensorik }
+                ], "Jenis Disabilitas")}
               </>
             );
           })()}
@@ -360,7 +401,7 @@ export default function TabHasil({
 
       {/* NILAI PER PERTANYAAN */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-lg mb-6">Nilai per Pertanyaan {activeType}</h3>
+        <h3 className="font-bold text-gray-800 text-base mb-6">Nilai per Pertanyaan {activeType}</h3>
         <div className="space-y-4">
           {(dataHasil?.statistik_per_pertanyaan || [])
             .filter((q: any) => q.dipakai_untuk?.includes(activeType))
@@ -381,12 +422,12 @@ export default function TabHasil({
                 <div key={q.pertanyaan_id || i}>
                   <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
                     <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
-                    <span className="text-green-600 font-bold bg-green-50 px-2.5 py-1 rounded-md">
-                      {Number(skor).toFixed(2)} <span className="text-[10px] text-green-500 font-normal">/ {maxSkala}</span>
+                    <span className="text-success-600 font-bold bg-success-50 px-2.5 py-1 rounded-md">
+                      {Number(skor).toFixed(2)} <span className="text-[10px] text-success-500 font-normal">/ {maxSkala}</span>
                     </span>
                   </div>
                   <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
+                    <div className="bg-success-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
                   </div>
                 </div>
               );
@@ -406,34 +447,42 @@ export default function TabHasil({
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
-            <h3 className="font-bold text-gray-800 text-lg">Daftar Responden</h3>
+            <h3 className="font-bold text-gray-800 text-base">Daftar Responden</h3>
             <p className="text-xs text-gray-500">Data responden yang masih aktif.</p>
           </div>
-          
-          {isSuperAdmin && onOpenTrash && (
-            <button
-              onClick={onOpenTrash}
-              className="flex items-center gap-2 text-sm font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-              Tempat Sampah
-            </button>
-          )}
         </div>
 
         <table className="w-full text-left text-sm border-collapse">
-          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Nama</th><th className="p-3 border-b border-gray-200">JK</th><th className="p-3 border-b border-gray-200">Umur</th><th className="p-3 border-b border-gray-200">Pendidikan</th><th className="p-3 border-b border-gray-200">Layanan</th><th className="p-3 border-b border-gray-200">Waktu Submit</th><th className="p-3 border-b border-gray-200 text-center">Aksi</th></tr></thead>
+          <thead className="bg-gray-50 text-gray-600">
+            <tr>
+              <th className="p-3 border-b border-gray-200">Nama</th>
+              <th className="p-3 border-b border-gray-200">JK</th>
+              <th className="p-3 border-b border-gray-200">Umur</th>
+              <th className="p-3 border-b border-gray-200">Pendidikan</th>
+              <th className="p-3 border-b border-gray-200">Pekerjaan</th>
+              <th className="p-3 border-b border-gray-200">Disabilitas</th>
+              <th className="p-3 border-b border-gray-200">Layanan</th>
+              <th className="p-3 border-b border-gray-200">Waktu Submit</th>
+              <th className="p-3 border-b border-gray-200 text-center">Aksi</th>
+            </tr>
+          </thead>
           <tbody>
             {displayData.length === 0 ? (
-              <tr><td colSpan={7} className="text-center p-6 text-gray-500">Belum ada responden aktif.</td></tr>
+              <tr><td colSpan={9} className="text-center p-6 text-gray-500">Belum ada responden aktif.</td></tr>
             ) : (
               displayData.map((r: any) => (
                 <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="p-3 font-medium">{r.nama || r.nama_pengisi}</td>
-                  <td className="p-3">{r.jenis_kelamin}</td><td className="p-3">{r.umur}</td><td className="p-3">{r.pendidikan || r.pendidikan_terakhir}</td><td className="p-3">{r.jenis_layanan}</td><td className="p-3 text-gray-500">{r.submitted_at}</td>
+                  <td className="p-3">{r.jenis_kelamin}</td>
+                  <td className="p-3">{r.umur}</td>
+                  <td className="p-3">{r.pendidikan || r.pendidikan_terakhir}</td>
+                  <td className="p-3">{r.pekerjaan || '-'}</td>
+                  <td className="p-3">{r.is_disabilitas ? `Ya - ${r.jenis_disabilitas}` : 'Tidak'}</td>
+                  <td className="p-3">{r.jenis_layanan}</td>
+                  <td className="p-3 text-gray-500">{r.submitted_at}</td>
                   <td className="p-3 text-center flex items-center justify-center gap-2">
-                    <button onClick={() => onDetailClick(r.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
-                    {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-orange-500 hover:text-orange-700 bg-orange-50 p-1.5 rounded-md transition-colors" title="Hapus Responden"><Trash2 size={16} /></button>)}
+                    <button onClick={() => onDetailClick(r.id)} className="text-primary-500 hover:text-primary-700 bg-primary-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
+                    {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-warning-500 hover:text-warning-700 bg-warning-50 p-1.5 rounded-md transition-colors" title="Hapus Responden"><Trash2 size={16} /></button>)}
                   </td>
                 </tr>
               ))

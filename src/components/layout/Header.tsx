@@ -1,3 +1,4 @@
+// src/components/layout/Header.tsx
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -69,11 +70,11 @@ function HeaderContent({ logo: propLogo }: { logo?: string }) {
         
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className={`relative w-10 h-10 rounded-full overflow-hidden border-2 transition-all duration-500 ${isTransparent ? 'border-white/50 group-hover:border-white' : 'border-transparent group-hover:border-blue-100'}`}>
+          <div className={`relative w-10 h-10 rounded-full overflow-hidden border-2 transition-all duration-500 ${isTransparent ? 'border-white/50 group-hover:border-white' : 'border-transparent group-hover:border-primary-100'}`}>
             {logo ? (
               <Image src={logo} alt="Logo" fill className="object-cover" unoptimized />
             ) : (
-              <div className="w-full h-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg">S</div>
+              <div className="w-full h-full bg-primary-700 text-white flex items-center justify-center font-bold text-lg">S</div>
             )}
           </div>
           <div className="transition-transform duration-300">
@@ -98,14 +99,14 @@ function HeaderContent({ logo: propLogo }: { logo?: string }) {
               >
                 <span className={`transition-colors duration-300 ${
                   isActive 
-                    ? (isTransparent ? 'text-white' : 'text-blue-600') 
+                    ? (isTransparent ? 'text-white' : 'text-primary-700') 
                     : (isTransparent ? 'text-white/80 hover:text-white' : 'text-gray-600 hover:text-gray-900')
                 }`}>
                   {item.label}
                 </span>
                 {/* Garis bawah animasi */}
                 <span className={`absolute bottom-0 left-0 w-full h-0.5 transform origin-center transition-transform duration-300 ease-out ${
-                  isTransparent ? 'bg-white' : 'bg-blue-600'
+                  isTransparent ? 'bg-white' : 'bg-primary-700'
                 } ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
               </Link>
             );
@@ -115,7 +116,7 @@ function HeaderContent({ logo: propLogo }: { logo?: string }) {
         {/* MOBILE MENU BUTTON */}
         <button 
           className={`md:hidden p-2 rounded-lg transition-all duration-300 ${
-            isTransparent ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+            isTransparent ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:text-primary-700 hover:bg-primary-50'
           }`} 
           onClick={() => setMobileOpen(!mobileOpen)}
         >
@@ -133,7 +134,7 @@ function HeaderContent({ logo: propLogo }: { logo?: string }) {
                 key={item.href} 
                 href={item.href} 
                 onClick={() => setMobileOpen(false)} 
-                className={`block px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'}`}
+                className={`block px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-50 hover:text-primary-700'}`}
               >
                 {item.label}
               </Link>

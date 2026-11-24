@@ -1,3 +1,4 @@
+// src/components/admin/KategoriFormModal.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -44,7 +45,7 @@ export default function KategoriFormModal({ isOpen, onClose, onSuccess, initialD
       {/* 👇 max-w-xl untuk melebarkan modal 👇 */}
       <div className="bg-white rounded-xl shadow-xl w-full max-w-xl p-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-bold text-gray-900">
+          <h3 className="text-base font-bold text-gray-900">
             {initialData ? 'Edit Kategori' : 'Tambah Kategori'}
           </h3>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"><X size={20} /></button>
@@ -52,11 +53,11 @@ export default function KategoriFormModal({ isOpen, onClose, onSuccess, initialD
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Kategori <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Kategori <span className="text-danger-500">*</span></label>
             <input
               type="text" required value={formData.nama_kategori} 
               onChange={(e) => setFormData({ ...formData, nama_kategori: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
               placeholder="Contoh: Kenaikan Pangkat"
             />
           </div>
@@ -65,13 +66,13 @@ export default function KategoriFormModal({ isOpen, onClose, onSuccess, initialD
             <input
               type="number" min="1" max="999" value={formData.urutan} 
               onChange={(e) => setFormData({ ...formData, urutan: parseInt(e.target.value) || 1 })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Batal</button>
-            <button type="submit" disabled={isLoading} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-70">
+            <button type="submit" disabled={isLoading} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-700 rounded-lg hover:bg-primary-800 disabled:opacity-70">
               {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               {isLoading ? 'Menyimpan...' : 'Simpan'}
             </button>
