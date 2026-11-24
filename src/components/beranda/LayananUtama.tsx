@@ -111,11 +111,9 @@ export default function LayananUtama() {
               onClick={() => scrollByDirection('left')} 
               className="relative w-10 h-10 rounded-full border-2 border-slate-200 hover:border-slate-900 bg-white flex items-center justify-center overflow-hidden transition-colors duration-300 group"
             >
-              {/* Ikon awal (Hadap kiri, posisi tengah) */}
               <svg xmlns="http://www.w3.org/2000/svg" className="absolute w-4 h-4 fill-slate-600 group-hover:fill-slate-900 group-hover:-translate-x-8 transition-all duration-300 ease-in-out" viewBox="0 0 24 24" style={{ transform: 'rotate(180deg)' }}>
                 <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
               </svg>
-              {/* Ikon masuk (Hadap kiri, dari KANAN masuk ke tengah) */}
               <svg xmlns="http://www.w3.org/2000/svg" className="absolute w-4 h-4 fill-slate-600 translate-x-8 group-hover:fill-slate-900 group-hover:translate-x-0 transition-all duration-300 ease-in-out" viewBox="0 0 24 24" style={{ transform: 'rotate(180deg)' }}>
                 <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
               </svg>
@@ -126,11 +124,9 @@ export default function LayananUtama() {
               onClick={() => scrollByDirection('right')} 
               className="relative w-10 h-10 rounded-full border-2 border-slate-200 hover:border-slate-900 bg-white flex items-center justify-center overflow-hidden transition-colors duration-300 group"
             >
-              {/* Ikon awal (Hadap kanan, posisi tengah) */}
               <svg xmlns="http://www.w3.org/2000/svg" className="absolute w-4 h-4 fill-slate-600 group-hover:fill-slate-900 group-hover:translate-x-8 transition-all duration-300 ease-in-out" viewBox="0 0 24 24">
                 <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
               </svg>
-              {/* Ikon masuk (Hadap kanan, dari KIRI masuk ke tengah) */}
               <svg xmlns="http://www.w3.org/2000/svg" className="absolute w-4 h-4 fill-slate-600 -translate-x-8 group-hover:fill-slate-900 group-hover:translate-x-0 transition-all duration-300 ease-in-out" viewBox="0 0 24 24">
                 <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
               </svg>
@@ -163,7 +159,13 @@ export default function LayananUtama() {
               >
                 <Link href={`/informasi-pelayanan/${item?.id}`} className="block w-full h-[400px] relative rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 group overflow-hidden">
                   
-                  <div className="relative h-28 w-full bg-slate-800">
+                  {/* TAMBAHKAN: Garis Aksen Kiri */}
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-top duration-300 z-20"></div>
+                  
+                  {/* TAMBAHKAN: Gradien Halus Saat Hover */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary-50/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10"></div>
+
+                  <div className="relative h-28 w-full bg-slate-800 z-10">
                     <Image 
                       src="/card-photos.jpeg" 
                       alt="Gedung BKPSDM" 
@@ -173,7 +175,7 @@ export default function LayananUtama() {
                     <div className="absolute inset-0 bg-slate-900/30"></div>
                   </div>
 
-                  <div className="absolute top-[84px] left-1/2 -translate-x-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md border-[3px] border-white z-10 group-hover:scale-110 transition-transform overflow-hidden">
+                  <div className="absolute top-[84px] left-1/2 -translate-x-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md border-[3px] border-white z-20 group-hover:scale-110 transition-transform overflow-hidden">
                     <Image 
                       src="/logo-bkpsdm.png" 
                       alt="Logo BKPSDM" 
@@ -183,7 +185,7 @@ export default function LayananUtama() {
                     />
                   </div>
 
-                  <div className="pt-10 px-6 pb-6 flex flex-col h-[272px]">
+                  <div className="relative pt-10 px-6 pb-6 flex flex-col h-[272px] z-10">
                     <h3 className="text-[18px] font-bold text-gray-900 mb-2 line-clamp-2 leading-snug group-hover:text-primary-600 transition-colors text-center">
                       {item?.judul}
                     </h3>
@@ -212,13 +214,15 @@ export default function LayananUtama() {
       {/* INDIKATOR DOTS & PANAH MOBILE */}
       {!loading && layanan.length > 0 && (
         <div className="flex items-center justify-center gap-4 mt-2">
+          {/* Tombol Panah Kiri (Mobile) - Hover pakai Primary */}
           <button 
             onClick={() => scrollByDirection('left')} 
-            className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-blue-600 hover:border-blue-600 transition-all sm:hidden"
+            className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-primary-600 hover:border-primary-600 transition-all sm:hidden"
           >
             <ArrowRight size={16} strokeWidth={2.5} style={{ transform: 'rotate(180deg)' }} />
           </button>
 
+          {/* Titik Indikator (Dots) */}
           <div className="flex items-center gap-2">
             {layanan.map((_, index) => (
               <button
@@ -226,16 +230,17 @@ export default function LayananUtama() {
                 onClick={() => scrollTo(index)}
                 className={`rounded-full transition-all duration-300 ${
                   activeIndex === index 
-                    ? 'w-6 h-1.5 bg-blue-600' 
+                    ? 'w-6 h-1.5 bg-primary-600' // GANTI DARI bg-blue-600 KE bg-primary-600
                     : 'w-1.5 h-1.5 bg-gray-300 hover:bg-gray-400'
                 }`}
               />
             ))}
           </div>
 
+          {/* Tombol Panah Kanan (Mobile) - Hover pakai Primary */}
           <button 
             onClick={() => scrollByDirection('right')} 
-            className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-blue-600 hover:border-blue-600 transition-all sm:hidden"
+            className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-primary-600 hover:border-primary-600 transition-all sm:hidden"
           >
             <ArrowRight size={16} strokeWidth={2.5} />
           </button>

@@ -19,7 +19,8 @@ function StaticCard({ card }: { card: any }) {
 
   return (
     <div
-      className="relative group h-full bg-white rounded-2xl border border-gray-100 p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary-100 cursor-default flex flex-col"
+      // PERUBAHAN: border-gray-100 diganti menjadi border-gray-300
+      className="relative group h-full bg-white rounded-2xl border border-gray-300 p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary-300 cursor-default flex flex-col"
     >
       <div className="relative z-10 flex flex-col h-full">
         

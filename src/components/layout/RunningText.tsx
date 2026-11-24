@@ -10,9 +10,13 @@ export default function RunningText({ text, aktif = true }: RunningTextProps) {
   const items = text.split('|').map((t) => t.trim()).filter(Boolean);
 
   return (
-    <div className="w-full px-4">
-      <div className="relative z-30 bg-white/90 backdrop-blur-md border border-primary-500 shadow-[0_4px_20px_-4px_rgba(5,38,89,0.3)] rounded-2xl overflow-hidden">
-        <div className="px-4 py-3 flex items-center gap-4">
+    // PERUBAHAN: Menghapus px-4 pada wrapper luar agar full width
+    <div className="w-full">
+      {/* PERUBAHAN: Menghapus rounded-2xl, shadow, dan border. 
+          Menggantinya dengan bg-white polos dan border-y (atas-bawah) tipis 
+          agar menyatu dengan halaman. */}
+      <div className="relative z-30 bg-white border-y border-gray-200 overflow-hidden">
+        <div className="px-4 py-3 flex items-center gap-4 max-w-7xl mx-auto">
           
           <span className="bg-primary-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg shrink-0 tracking-widest uppercase shadow-sm">
             Info

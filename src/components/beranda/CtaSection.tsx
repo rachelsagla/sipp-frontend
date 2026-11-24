@@ -1,9 +1,10 @@
 // src/components/beranda/CtaSection.tsx
 "use client";
+
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import api from "@/lib/axios";
-import { Star, MessageSquare, ArrowRight } from "lucide-react";
+import { Star, MessageSquare } from "lucide-react";
+import AnimatedButton from '@/components/ui/AnimatedButton';
 
 export default function CtaSection() {
   const [periode, setPeriode] = useState<any>(null);
@@ -33,16 +34,21 @@ export default function CtaSection() {
         
         <div className="w-full mt-auto">
           {periode ? (
-            <Link 
+            /* 
+              KUNCI PERBAIKAN: 
+              Gunakan varian 'solid' tapi paksa background putih.
+              Lingkaran animasinya akan berwarna putih.
+              Teks dibuat biru (primary-700) agar tetap terbaca saat lingkaran putih membesar.
+            */
+            <AnimatedButton 
               href="/survei" 
-              className="bg-white text-primary-700 w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors shadow-sm"
+              variant="solid"
+              className="w-full !bg-white !border-white !text-primary-700 hover:!text-primary-700"
             >
-              Isi Survei Sekarang <ArrowRight size={18} />
-            </Link>
+              Isi Survei Sekarang
+            </AnimatedButton>
           ) : (
-            <span 
-              className="bg-gray-400 text-white w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 cursor-not-allowed"
-            >
+            <span className="bg-gray-400 text-white w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 cursor-not-allowed">
               Survei Sedang Ditutup
             </span>
           )}
@@ -63,20 +69,28 @@ export default function CtaSection() {
           </p>
         </div>
         
-        <div className="flex gap-3">
-          <Link 
-            href="/pengaduan" 
-            className="bg-primary-700 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-primary-800 transition-colors flex-1 text-center"
-          >
-            Buat Pengaduan
-          </Link> 
+        <div className="flex flex-col sm:flex-row gap-3">
+          {/* Tombol Buat Pengaduan (Solid Primary) */}
+          <div className="flex-1">
+            <AnimatedButton 
+              href="/pengaduan" 
+              variant="solid"
+              className="w-full"
+            >
+              Buat Pengaduan
+            </AnimatedButton>
+          </div>
           
-          <Link 
-            href="/pengaduan/cek" 
-            className="border border-primary-700 text-primary-700 px-5 py-2.5 rounded-lg font-bold hover:bg-primary-50 transition-colors flex-1 text-center"
-          >
-            Cek Status Tiket
-          </Link>
+          {/* Tombol Cek Status (Outline Primary) */}
+          <div className="flex-1">
+            <AnimatedButton 
+              href="/pengaduan/cek" 
+              variant="outline"
+              className="w-full"
+            >
+              Cek Status Tiket
+            </AnimatedButton>
+          </div>
         </div>
       </div>
 
