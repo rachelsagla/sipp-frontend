@@ -1,4 +1,4 @@
-//src\components\beranda\IndeksKepuasan.tsx
+// src/components/beranda/IndeksKepuasan.tsx
 'use client';
 
 import { Star } from 'lucide-react';
@@ -32,13 +32,19 @@ export default function IndeksKepuasan({ data = mockBeranda }: IndeksKepuasanPro
     { label: 'IPAK', value: data.ipak, desc: 'Anti Korupsi', color: '#93c5fd' },
   ];
 
-  // Custom Tooltip
+  // 🔥 PERBAIKAN: Custom Tooltip biar cuma ngebaca data asli (value), bukan background track (100)
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
+      // Filter data: cari bar yang dataKey-nya 'value' (bukan yang nilai 100)
+      const realData = payload.find((p: any) => p.dataKey === 'value');
+      
+      // Kalau ketemu, tampilkan nilainya. Kalau gak ada, fallback ke payload[0]
+      const displayValue = realData ? realData.value : payload[0].value;
+      
       return (
         <div className="bg-gray-900 text-white px-3 py-2 rounded-lg shadow-xl text-xs font-medium">
           <p className="mb-1 text-gray-300">{label}</p>
-          <p className="text-sm font-bold">{payload[0].value.toFixed(2)} / 100</p>
+          <p className="text-sm font-bold">{Number(displayValue).toFixed(2)} / 100</p>
         </div>
       );
     }

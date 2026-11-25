@@ -109,7 +109,7 @@ export default function LoginForm() {
         <div className="p-4 text-sm text-danger-800 rounded-2xl bg-danger-50 border border-danger-200 flex items-start gap-3">
           <AlertCircle size={20} className="text-danger-500 shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold block text-danger-900 mb-1">Akses Ditangguhkan</span>
+            <span className="font-bold block text-danger-900 mb-1">Akses ditolak </span>
             <span className="text-danger-700">Coba lagi dalam <strong className="text-danger-900">{countdown} detik</strong>.</span>
           </div>
         </div>
