@@ -10,7 +10,7 @@ import { getDaftarPengaduanAdmin } from '@/lib/api/pengaduan';
 import api from '@/lib/axios';
 import { 
   FileText, FolderOpen, Grid, MessageSquare, Users, Star, 
-  Activity, Calendar 
+  Activity, Calendar, ArrowRight
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Cell,
@@ -88,7 +88,7 @@ export default function DashboardPage() {
       .slice(0, 5);
   }, [pengaduanList]);
 
-  // 🆕 LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
+  // LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
   const filteredLogTerbaru = useMemo(() => {
     if (!data?.log_terbaru) return [];
     if (user?.role === 'admin') {
@@ -142,7 +142,7 @@ export default function DashboardPage() {
     { name: 'Tidak Puas', value: data.pengaduan?.kepuasan?.tidak_puas || 0, color: 'var(--color-danger-500)' },
   ];
 
-   return (
+  return (
     <div className="-mt-6 px-8 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
         <h2 className="text-xl font-bold text-gray-900">Beranda Admin</h2>
@@ -172,7 +172,15 @@ export default function DashboardPage() {
               <Star size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Indeks Kepuasan Pelayanan</h3>
             </div>
-            <Link href="/admin/survei" className="text-xs font-semibold bg-primary-50 text-primary-600 px-2 py-1 rounded">Lihat Detail &rarr;</Link>
+            
+            {/* button */}
+            <Link 
+              href="/admin/survei" 
+              className="group flex items-center gap-1.5 text-xs font-semibold bg-primary-50 text-primary-600 px-3 py-1.5 rounded-full hover:bg-primary-100 active:scale-95 transition-all duration-200"
+            >
+              Lihat Detail
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           <p className="text-xs text-gray-500 mb-6">
             {data.periode_aktif ? `Periode ${data.periode_aktif.nama}` : 'Belum ada periode aktif'}
@@ -196,11 +204,11 @@ export default function DashboardPage() {
                 <p className="text-lg font-bold text-gray-900">{item.value.toFixed(2)}</p>
                 
                 {item.value > 0 ? (
-                  <span className="text-[10px] bg-success-100 text-success-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                  <span className="text-2xs bg-success-100 text-success-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
                     Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
                   </span>
                 ) : (
-                  <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                  <span className="text-2xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-bold mt-1 inline-block">
                     -
                   </span>
                 )}
@@ -217,7 +225,15 @@ export default function DashboardPage() {
               <MessageSquare size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Statistik Pengaduan</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs font-semibold bg-primary-50 text-primary-600 px-2 py-1 rounded">Lihat Semua &rarr;</Link>
+            
+            {/* button */}
+            <Link 
+              href="/admin/pengaduan" 
+              className="group flex items-center gap-1.5 text-xs font-semibold bg-primary-50 text-primary-600 px-3 py-1.5 rounded-full hover:bg-primary-100 active:scale-95 transition-all duration-200"
+            >
+              Lihat Semua
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           
           <div className="flex flex-1 items-center justify-center mt-4">
@@ -231,7 +247,7 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-xl font-bold text-gray-900">{data.pengaduan?.total || 0}</span>
-                  <span className="text-[10px] text-gray-500 uppercase tracking-widest">Total</span>
+                  <span className="text-2xs text-gray-500 uppercase tracking-widest">Total</span>
                 </div>
              </div>
              
@@ -259,7 +275,15 @@ export default function DashboardPage() {
               <Star size={20} className="text-success-500" />
               <h3 className="font-bold text-gray-900">Tingkat Kepuasan Pengaduan</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs text-primary-600 font-semibold">Selengkapnya &rarr;</Link>
+            
+            {/*button */}
+            <Link 
+              href="/admin/pengaduan" 
+              className="group flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-800 transition-colors"
+            >
+              Selengkapnya
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           <p className="text-xs text-gray-500 mb-6">Feedback dari {data.pengaduan?.kepuasan?.puas + data.pengaduan?.kepuasan?.tidak_puas || 0} pengadu</p>
           
@@ -274,7 +298,7 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-lg font-bold text-gray-900">{data.pengaduan?.kepuasan?.persen_puas || 0}%</span>
-                  <span className="text-[10px] text-gray-500 font-semibold uppercase">Puas</span>
+                  <span className="text-2xs text-gray-500 font-semibold uppercase">Puas</span>
                 </div>
              </div>
              <div className="space-y-4 flex-1 max-w-[200px]">
@@ -303,7 +327,15 @@ export default function DashboardPage() {
               <Activity size={20} className="text-primary-600" />
               <h3 className="font-bold text-gray-900">Pengaduan per Kategori</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs text-primary-600 font-semibold">Selengkapnya &rarr;</Link>
+            
+            {/* button */}
+            <Link 
+              href="/admin/pengaduan" 
+              className="group flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-800 transition-colors"
+            >
+              Selengkapnya
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           <p className="text-xs text-gray-500 mb-4">5 kategori · Top 5</p>
           
@@ -330,17 +362,24 @@ export default function DashboardPage() {
                <MessageSquare size={18} className="text-primary-600" />
                <h3 className="font-bold text-gray-900">Pengaduan Terbaru</h3>
             </div>
-            <Link href="/admin/pengaduan" className="text-xs font-semibold text-primary-600">Semua &rarr;</Link>
+            
+            {/* button */}
+            <Link 
+              href="/admin/pengaduan" 
+              className="group flex items-center gap-1.5 text-xs font-semibold bg-gray-50 text-gray-600 px-2.5 py-1 rounded-full hover:bg-gray-100 active:scale-95 transition-all duration-200"
+            >
+              Semua
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           <div className="divide-y divide-gray-100">
             {data.pengaduan_terbaru?.length > 0 ? (
               data.pengaduan_terbaru.map((item: any, idx: number) => (
                 <div key={idx} className="py-3 flex justify-between items-start gap-4">
-
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                      <span className={`text-2xs font-bold px-2 py-0.5 rounded ${
                         item.status === 'baru' ? 'bg-warning-100 text-warning-700' :
                         item.status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-success-100 text-success-700'
                       }`}>{item.status}</span>
@@ -363,7 +402,15 @@ export default function DashboardPage() {
                <Activity size={18} className="text-primary-600" />
                <h3 className="font-bold text-gray-900">Aktivitas Terbaru</h3>
             </div>
-            <Link href="/admin/log-aktivitas" className="text-xs font-semibold text-primary-600">Semua &rarr;</Link>
+            
+            {/* 👇 TOMBOL MODERN 👇 */}
+            <Link 
+              href="/admin/log-aktivitas" 
+              className="group flex items-center gap-1.5 text-xs font-semibold bg-gray-50 text-gray-600 px-2.5 py-1 rounded-full hover:bg-gray-100 active:scale-95 transition-all duration-200"
+            >
+              Semua
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
           <div className="divide-y divide-gray-100">
             {filteredLogTerbaru.length > 0 ? ( 
@@ -375,7 +422,7 @@ export default function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900">{item.admin_name || item.admin || 'Admin'}</p>
                     <p className="text-xs text-gray-600 break-words">{item.description || item.action || item.aksi}</p>
-                    <p className="text-[10px] text-gray-400 mt-1">{formatDate(item.created_at)}</p>
+                    <p className="text-2xs text-gray-400 mt-1">{formatDate(item.created_at)}</p>
                   </div>
                 </div>
               ))
@@ -398,7 +445,7 @@ export default function DashboardPage() {
                  {data.periode_aktif ? data.periode_aktif.nama : 'Tidak Ada Periode Aktif'}
                </h3>
                {data.periode_aktif && (
-                 <span className="bg-success-100 text-success-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
+                 <span className="bg-success-100 text-success-600 text-2xs font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
                )}
             </div>
             <p className="text-xs text-gray-500 mt-1">
@@ -406,8 +453,14 @@ export default function DashboardPage() {
             </p>
           </div>
         </div>
-        <Link href="/admin/survei" className="border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold text-sm px-4 py-2 rounded-lg transition">
-          Kelola Survei &rarr;
+        
+        {/* button */}
+        <Link 
+          href="/admin/survei" 
+          className="group flex items-center gap-2 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300 font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-200 active:scale-95 shadow-sm"
+        >
+          Kelola Survei
+          <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform text-gray-400 group-hover:text-primary-600" />
         </Link>
       </div>
     </div>

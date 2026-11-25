@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, ExternalLink, X, AlertTriangle, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, ExternalLink, AlertTriangle, Loader2 } from 'lucide-react';
 import { getAdminPortal, createPortal, updatePortal, toggleStatusPortal, deletePortal } from '@/lib/api/portal';
 import PortalFormModal from '@/components/admin/PortalFormModal';
 import toast from 'react-hot-toast';
@@ -13,7 +13,7 @@ function ConfirmModal({ isOpen, onClose, onConfirm, title, description, isLoadin
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 rounded-full bg-danger-100 text-danger-600">
+          <div className="p-3 rounded-full bg-danger-50 text-danger-600">
             <AlertTriangle size={24} />
           </div>
           <h3 className="text-base font-bold text-gray-900">{title}</h3>
@@ -157,14 +157,21 @@ export default function AdminPortalPage() {
                 portal.map((item) => (
                   <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        {item.logo ? (
-                          <img src={item.logo} alt={item.nama} className="w-10 h-10 object-contain rounded-md border bg-white p-1" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-md bg-primary-100 text-primary-600 flex items-center justify-center font-bold text-base">
-                            {item.nama.charAt(0)}
-                          </div>
-                        )}
+                      <div className="flex items-center gap-4">
+                        {/*  TAMPILAN LOGO DISAMAKAN DENGAN PUBLIk */}
+                        <div className="w-12 h-12 rounded-xl shrink-0 overflow-hidden flex items-center justify-center bg-primary-50 text-primary-700 font-bold text-xl shadow-sm border border-primary-100">
+                          {item.logo ? (
+                            <img 
+                              src={item.logo} 
+                              alt={item.nama} 
+                              className="w-full h-full object-cover" 
+                            />
+                          ) : (
+                            <span>{item.nama.charAt(0).toUpperCase()}</span>
+                          )}
+                        </div>
+                        {}
+
                         <div>
                           <p className="font-bold text-gray-900">{item.nama}</p>
                           <p className="text-xs text-gray-500 truncate max-w-[200px]">{item.deskripsi_singkat}</p>

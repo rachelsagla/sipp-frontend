@@ -29,6 +29,14 @@ const showApiError = (err: any, fallback = "Terjadi kesalahan") => {
   toast.error(err?.response?.data?.message || fallback, { duration: 6000 });
 };
 
+// 🆕 Helper untuk membersihkan angka (mengganti koma jadi titik & parse float)
+const safeParseNumber = (val: any): number => {
+  if (val === null || val === undefined) return 0;
+  const cleanVal = String(val).replace(',', '.');
+  const num = parseFloat(cleanVal);
+  return isNaN(num) ? 0 : num;
+};
+
 export default function AdminSurvei() {
   const [activeTab, setActiveTab] = useState(0);
   const [periodeList, setPeriodeList] = useState<any[]>([]);
@@ -91,11 +99,13 @@ export default function AdminSurvei() {
 
           const manualTren = hasilResults.map((res, i) => {
             const p = last5[i];
-            const ikm = res?.data?.data?.ringkasan?.ikm?.avg_skala_100 || 0;
-            const ipkp = res?.data?.data?.ringkasan?.ipkp?.avg_skala_100 || 0;
-            const ipak = res?.data?.data?.ringkasan?.ipak?.avg_skala_100 || 0;
-            return { name: p.nama, IKM: parseFloat(ikm), IPKP: parseFloat(ipkp), IPAK: parseFloat(ipak) };
+            // 🆕 Gunakan safeParseNumber agar aman jika data null atau string koma
+            const ikm = safeParseNumber(res?.data?.data?.ringkasan?.ikm?.avg_skala_100);
+            const ipkp = safeParseNumber(res?.data?.data?.ringkasan?.ipkp?.avg_skala_100);
+            const ipak = safeParseNumber(res?.data?.data?.ringkasan?.ipak?.avg_skala_100);
+            return { name: p.nama, IKM: ikm, IPKP: ipkp, IPAK: ipak };
           });
+
           setDataTren({
             labels: last5.map(p => p.nama),
             ikm: manualTren.map(t => t.IKM),
@@ -264,7 +274,7 @@ export default function AdminSurvei() {
           isSuperAdmin={isSuperAdmin}
           onDetailClick={(id: string) => api.get(`/admin/survei/responden/${id}`).then(r => setDetailRes(r.data.data))}
           onSoftDeleteClick={(id: string, nama: string) => setDeleteTarget({ id, nama })}
-          onOpenTrash={handleOpenTrash}
+          onOpenTrash={handleOpenTrash} 
         />
       )}
 
@@ -351,7 +361,6 @@ export default function AdminSurvei() {
         </div>
       )}
 
-      {/* MODAL TEMPAT SAMPAH RESPONDEN */}
       {showTrashModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl p-6 relative animate-fadeIn flex flex-col max-h-[85vh]">

@@ -2,9 +2,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
-import { FileText, Eye, Trash2, Calendar, Loader2, Download, FileSpreadsheet, FileIcon } from "lucide-react";
+import { FileText, Eye, Trash2, Calendar, Loader2, Download, FileSpreadsheet, FileIcon, RotateCcw, Inbox } from "lucide-react";
 import toast from "react-hot-toast";
-import { getExportPreview, exportSurveiExcel, exportSurveiPdf } from "@/lib/api/survey";
+import { getExportPreview, exportSurveiExcel, exportSurveiPdf, getTrashedResponden, restoreResponden } from "@/lib/api/survey";
 
 const COLORS = ["#1e3a8a", "#3b82f6", "#93c5fd", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
@@ -18,7 +18,7 @@ function formatBulan(bulan: string) {
 
 export default function TabHasil({
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode,
-  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick
+  periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick, onOpenTrash
 }: any) {
   const [activeType, setActiveType] = useState<"IKM" | "IPKP" | "IPAK">("IKM");
 
@@ -28,10 +28,41 @@ export default function TabHasil({
   const [loadingExcel, setLoadingExcel] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<string | null>(null);
 
-  const displayData = dataResponden;
+  //  State Tempat Sampah 
+  const [showTrash, setShowTrash] = useState(false);
+  const [trashedData, setTrashedData] = useState<any[]>([]);
+  const [isFetchingTrash, setIsFetchingTrash] = useState(false);
+
+  const fetchTrashData = async () => {
+    setIsFetchingTrash(true);
+    try {
+      const res = await getTrashedResponden(selectedPeriode);
+      setTrashedData(res?.responden || res || []);
+    } catch (error) {
+      toast.error("Gagal memuat tempat sampah");
+    } finally {
+      setIsFetchingTrash(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showTrash) fetchTrashData();
+  }, [showTrash, selectedPeriode]);
+
+  const handleRestore = async (id: string) => {
+    try {
+      await restoreResponden(id);
+      toast.success("Responden berhasil dipulihkan");
+      fetchTrashData();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Gagal memulihkan data");
+    }
+  };
+
+  const displayData = showTrash ? trashedData : dataResponden;
 
   const getMutu = (skor: number) => {
-    if (skor >= 88.31) return { huruf: "A", warna: "bg-success-500" };
+    if (skor >= 88.31) return { huruf: "A", warna: "bg-success-700" };
     if (skor >= 76.61) return { huruf: "B", warna: "bg-primary-500" };
     if (skor >= 65.00) return { huruf: "C", warna: "bg-warning-500" };
     return { huruf: "D", warna: "bg-danger-500" };
@@ -40,8 +71,12 @@ export default function TabHasil({
   const chartTren = (dataTren?.labels || []).map((l: string, i: number) => {
     const typeKey = activeType.toLowerCase();
     let val = dataTren?.[typeKey]?.[i];
-    if (typeof val === "object" && val !== null) val = val.skor || 0;
-    return { name: l, Skor: parseFloat(val) || 0 };
+    
+    // 🆕 Bersihkan data ganda
+    const cleanVal = String(val || 0).replace(',', '.');
+    const finalNum = parseFloat(cleanVal);
+
+    return { name: l, Skor: isNaN(finalNum) ? 0 : finalNum };
   });
 
   useEffect(() => {
@@ -107,32 +142,37 @@ export default function TabHasil({
   const renderDonut = (data: any[], title: string) => {
     const total = data.reduce((acc, curr) => acc + (Number(curr.value) || 0), 0);
     return (
-      <div className="flex flex-col items-center w-full">
-        <h4 className="text-sm font-semibold text-gray-700 mb-4">{title}</h4>
-        <div className="relative w-40 h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={data.filter((d) => d.value > 0)} innerRadius={55} outerRadius={75} dataKey="value" stroke="none">
-                {data.filter((d) => d.value > 0).map((e, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-xl font-bold text-gray-900">{total}</span>
-            <span className="text-[10px] text-gray-500 uppercase">Total</span>
-          </div>
-        </div>
-        <div className="mt-5 text-xs w-full max-w-[220px] space-y-2">
-          {data.map((d, i) => (
-            <div key={i} className="flex items-center justify-between w-full gap-3">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.value > 0 ? COLORS[i % COLORS.length] : "#e5e7eb" }}></div>
-                <span className="text-gray-600 truncate">{d.name}</span>
-              </div>
-              <span className="font-semibold text-gray-800 tabular-nums text-right">{d.value}</span>
+      <div className="flex flex-col items-center w-full bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+        <h4 className="text-sm font-bold text-gray-800 mb-4">{title}</h4>
+        
+        <div className="flex flex-col sm:flex-row items-center gap-6 w-full justify-center">
+          
+          <div className="relative w-32 h-32 shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={data.filter((d) => d.value > 0)} innerRadius={45} outerRadius={60} dataKey="value" stroke="none" paddingAngle={3}>
+                  {data.filter((d) => d.value > 0).map((e, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-xl font-extrabold text-gray-900">{total}</span>
+              <span className="text-[9px] text-gray-500 uppercase font-bold tracking-wider">Total</span>
             </div>
-          ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 flex-1 w-full">
+            {data.map((d, i) => (
+              <div key={i} className="flex items-center justify-between gap-1 text-xs">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-2 h-2 rounded-full shrink-0" style={{ background: d.value > 0 ? COLORS[i % COLORS.length] : "#e5e7eb" }}></div>
+                  <span className="text-gray-600 truncate">{d.name}</span>
+                </div>
+                <span className="font-bold text-gray-800 tabular-nums">{d.value}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -140,316 +180,329 @@ export default function TabHasil({
 
   return (
     <div className="space-y-6 relative">
-      {/* CARD FILTER + PANEL EXPORT */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-        <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/50">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">Periode:</span>
-            <select
-              className="w-full sm:w-auto border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500 bg-white"
-              value={selectedPeriode}
-              onChange={(e) => setSelectedPeriode(e.target.value)}
-            >
-              {(periodeList || []).map((p: any) => (
-                <option key={p.id} value={p.id}>{p.nama} ({p.status})</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <button
-              onClick={() => handleExport("excel")}
-              disabled={loadingExcel !== null || loadingPdf !== null}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-success-50 text-success-700 border border-success-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-success-100 transition-colors disabled:opacity-50"
-            >
-              {loadingExcel === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
-              Semua (Excel)
-            </button>
-            <button
-              onClick={() => handleExport("pdf")}
-              disabled={loadingExcel !== null || loadingPdf !== null}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-danger-50 text-danger-700 border border-danger-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-danger-100 transition-colors disabled:opacity-50"
-            >
-              {loadingPdf === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />}
-              Semua (PDF)
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <Calendar size={18} className="text-primary-500" />
-            <h4 className="text-sm font-bold text-gray-800">Preview Data per Bulan ({activeType})</h4>
-            {loadingPreview && <Loader2 size={14} className="animate-spin text-gray-400 ml-1" />}
-          </div>
-
-          {loadingPreview ? (
-            <div className="flex items-center gap-2 text-sm text-gray-500 py-2">
-              <span>Mengecek ketersediaan data...</span>
+      {!showTrash && (
+        <>
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/50">
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">Periode:</span>
+                <select
+                  className="w-full sm:w-auto border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500 bg-white"
+                  value={selectedPeriode}
+                  onChange={(e) => setSelectedPeriode(e.target.value)}
+                >
+                  {(periodeList || []).map((p: any) => (
+                    <option key={p.id} value={p.id}>{p.nama} ({p.status})</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <button
+                  onClick={() => handleExport("excel")}
+                  disabled={loadingExcel !== null || loadingPdf !== null}
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-success-50 text-success-700 border border-success-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-success-100 transition-colors disabled:opacity-50"
+                >
+                  {loadingExcel === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
+                  Semua (Excel)
+                </button>
+                <button
+                  onClick={() => handleExport("pdf")}
+                  disabled={loadingExcel !== null || loadingPdf !== null}
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-danger-50 text-danger-700 border border-danger-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-danger-100 transition-colors disabled:opacity-50"
+                >
+                  {loadingPdf === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />}
+                  Semua (PDF)
+                </button>
+              </div>
             </div>
-          ) : previewList.length === 0 ? (
-            <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 text-center">
-              <p className="text-sm text-gray-500">Belum ada data responden untuk periode ini.</p>
+
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar size={18} className="text-primary-500" />
+                <h4 className="text-sm font-bold text-gray-800">Preview Data per Bulan ({activeType})</h4>
+                {loadingPreview && <Loader2 size={14} className="animate-spin text-gray-400 ml-1" />}
+              </div>
+
+              {loadingPreview ? (
+                <div className="flex items-center gap-2 text-sm text-gray-500 py-2">
+                  <span>Mengecek ketersediaan data...</span>
+                </div>
+              ) : previewList.length === 0 ? (
+                <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 text-center">
+                  <p className="text-sm text-gray-500">Belum ada data responden untuk periode ini.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {previewList.map((row: any) => (
+                    <div
+                      key={row.bulan}
+                      className={`group relative flex flex-col p-3 rounded-xl border transition-all duration-200 ${
+                        row.bisa_export
+                          ? "border-gray-200 bg-white hover:border-primary-400 hover:shadow-md cursor-pointer"
+                          : "border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <p className="text-sm font-bold text-gray-800">{formatBulan(row.bulan)}</p>
+                          <p className="text-[11px] font-medium text-gray-500">{row.jumlah_responden ?? 0} Responden</p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-1.5 mt-auto pt-2 border-t border-gray-100">
+                        <button
+                          onClick={() => handleExport("excel", row.bulan)}
+                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
+                          className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
+                            row.bisa_export 
+                              ? "bg-success-50 text-success-700 hover:bg-success-100" 
+                              : "bg-gray-200 text-gray-400"
+                          }`}
+                          title="Download Excel"
+                        >
+                          {loadingExcel === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} XLS
+                        </button>
+                        <button
+                          onClick={() => handleExport("pdf", row.bulan)}
+                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
+                          className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
+                            row.bisa_export 
+                              ? "bg-danger-50 text-danger-700 hover:bg-danger-100" 
+                              : "bg-gray-200 text-gray-400"
+                          }`}
+                          title="Download PDF"
+                        >
+                          {loadingPdf === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} PDF
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {previewList.map((row: any) => (
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {["IKM", "IPKP", "IPAK"].map(type => {
+              const isActive = activeType === type;
+              const key = type.toLowerCase();
+              return (
                 <div
-                  key={row.bulan}
-                  className={`group relative flex flex-col p-3 rounded-xl border transition-all duration-200 ${
-                    row.bisa_export
-                      ? "border-gray-200 bg-white hover:border-primary-400 hover:shadow-md cursor-pointer"
-                      : "border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed"
+                  key={type}
+                  onClick={() => setActiveType(type as any)}
+                  className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
+                    isActive
+                      ? 'border-primary-600 ring-2 ring-primary-100 transform scale-[1.02]'
+                      : 'border-gray-200 hover:border-primary-300 hover:shadow-md'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <p className="text-sm font-bold text-gray-800">{formatBulan(row.bulan)}</p>
-                      <p className="text-[11px] font-medium text-gray-500">{row.jumlah_responden ?? 0} Responden</p>
+                    <h3 className={`font-bold uppercase text-base ${isActive ? 'text-primary-700' : 'text-gray-500'}`}>{type}</h3>
+                    <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-primary-700' : 'bg-success-500'}`}>
+                      {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
                     </div>
                   </div>
-                  
-                  <div className="flex gap-1.5 mt-auto pt-2 border-t border-gray-100">
-                    <button
-                      onClick={() => handleExport("excel", row.bulan)}
-                      disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
-                      className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
-                        row.bisa_export 
-                          ? "bg-success-50 text-success-700 hover:bg-success-100" 
-                          : "bg-gray-200 text-gray-400"
-                      }`}
-                      title="Download Excel"
-                    >
-                      {loadingExcel === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} XLS
-                    </button>
-                    <button
-                      onClick={() => handleExport("pdf", row.bulan)}
-                      disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
-                      className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
-                        row.bisa_export 
-                          ? "bg-danger-50 text-danger-700 hover:bg-danger-100" 
-                          : "bg-gray-200 text-gray-400"
-                      }`}
-                      title="Download PDF"
-                    >
-                      {loadingPdf === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} PDF
-                    </button>
+                  <div className="mt-4 flex items-baseline gap-2">
+                    <span className={`text-2xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
+                      {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
+                    </span>
+                    <span className="text-xs text-gray-500">skala 100</span>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* CARD IKM/IPKP/IPAK */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {["IKM", "IPKP", "IPAK"].map(type => {
-          const isActive = activeType === type;
-          const key = type.toLowerCase();
-          return (
-            <div
-              key={type}
-              onClick={() => setActiveType(type as any)}
-              className={`cursor-pointer transition-all duration-200 bg-white p-5 rounded-xl border-2 shadow-sm ${
-                isActive
-                  ? 'border-primary-600 ring-2 ring-primary-100 transform scale-[1.02]'
-                  : 'border-gray-200 hover:border-primary-300 hover:shadow-md'
-              }`}
-            >
-              <div className="flex justify-between items-start mb-2">
-                <h3 className={`font-bold uppercase text-base ${isActive ? 'text-primary-700' : 'text-gray-500'}`}>{type}</h3>
-                <div className={`w-8 h-8 text-white rounded-full flex items-center justify-center font-bold text-sm ${isActive ? 'bg-primary-700' : 'bg-success-500'}`}>
-                  {dataHasil?.ringkasan?.[key]?.mutu?.huruf || "A"}
-                </div>
-              </div>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className={`text-2xl font-extrabold ${isActive ? 'text-gray-900' : 'text-gray-600'}`}>
-                  {dataHasil?.ringkasan?.[key]?.avg_skala_100 || "0.00"}
-                </span>
-                <span className="text-xs text-gray-500">skala 100</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* CHART TREN */}
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-base mb-6">Perbandingan {activeType} Antar Triwulan</h3>
-        <div className="h-64 mb-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartTren} barSize={60}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{fill: 'transparent'}} formatter={(value: any) => value === 0 ? "-" : value} />
-              <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
-                {chartTren.map((entry: any, index: number) => (
-                  <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <table className="w-full text-left text-sm border-collapse">
-          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
-          <tbody>
-            {chartTren.map((row: any, i: number) => {
-              const hasData = row.Skor > 0;
-              const mutu = getMutu(row.Skor);
-              return (
-                <tr key={i} className="border-b border-gray-100">
-                  <td className="p-3 font-medium">{row.name}</td>
-                  <td className="p-3 font-bold">{row.Skor}</td>
-                  <td className="p-3">
-                    {hasData ? (
-                      <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
-                        {mutu.huruf}
-                      </span>
-                    ) : (
-                      <span className="bg-gray-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">
-                        -
-                      </span>
-                    )}
-                  </td>
-                </tr>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+          </div>
 
-      {/* DEMOGRAFI */}
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-base mb-6">Demografi Responden</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {(() => {
-            let L=0, P=0;
-            let u2035=0, u3650=0, u5165=0;
-            let tk=0, sd=0, smp=0, sma=0, d123=0, d4s1=0, s2=0, s3=0;
-            let asn=0, swasta=0, pelajar=0, pensiun=0, tni=0, wirausaha=0, petani=0, lainnya=0, polri=0, irt=0, freelance=0;
-            let difYa=0, difTidak=0;
-            let difFisik=0, difIntelektual=0, difMental=0, difSensorik=0;
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h3 className="font-bold text-gray-800 text-base mb-6">Perbandingan {activeType} Antar Triwulan</h3>
+            <div className="h-64 mb-6">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartTren} barSize={60}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={['dataMin - 5', 'dataMax + 5']} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{fill: 'transparent'}} formatter={(value: any) => value === 0 ? "-" : value} />
+                  <Bar dataKey="Skor" radius={[4, 4, 0, 0]}>
+                    {chartTren.map((entry: any, index: number) => (
+                      <Cell key={`cell-${index}`} fill={index === chartTren.length - 1 ? "#1e3a8a" : "#93c5fd"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <table className="w-full text-left text-sm border-collapse">
+              <thead className="bg-gray-50 text-gray-600"><tr><th className="p-3 border-b border-gray-200">Periode</th><th className="p-3 border-b border-gray-200">Skala 100</th><th className="p-3 border-b border-gray-200">Mutu</th></tr></thead>
+              <tbody>
+                {chartTren.map((row: any, i: number) => {
+                  const hasData = row.Skor > 0;
+                  const mutu = getMutu(row.Skor);
 
-            (dataResponden || []).forEach((r: any) => {
-              if (r.jenis_kelamin === 'L') L++;
-              else if (r.jenis_kelamin === 'P') P++;
+                  return (
+                    <tr key={i} className="border-b border-gray-100">
+                      <td className="p-3 font-medium">{row.name}</td>
+                      <td className="p-3 font-bold">{row.Skor.toFixed(2)}</td>
+                      <td className="p-3">
+                        {hasData ? (
+                          <span className={`${mutu.warna} text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full`}>
+                            {mutu.huruf}
+                          </span>
+                        ) : (
+                          <span className="bg-gray-500 text-white text-xs font-bold w-6 h-6 inline-flex items-center justify-center rounded-full">
+                            -
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-              const umur = parseInt(r.umur);
-              if (umur >= 20 && umur <= 35) u2035++;
-              else if (umur >= 36 && umur <= 50) u3650++;
-              else if (umur >= 51 && umur <= 65) u5165++;
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h3 className="font-bold text-gray-800 text-base mb-6">Demografi Responden</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {(() => {
+                let L=0, P=0;
+                let u2035=0, u3650=0, u5165=0;
+                let tk=0, sd=0, smp=0, sma=0, d123=0, d4s1=0, s2=0, s3=0;
+                let asn=0, swasta=0, pelajar=0, pensiun=0, tni=0, wirausaha=0, petani=0, lainnya=0, polri=0, irt=0, freelance=0;
+                let difYa=0, difTidak=0;
+                let difFisik=0, difIntelektual=0, difMental=0, difSensorik=0;
 
-              const pend = r.pendidikan || r.pendidikan_terakhir;
-              if (pend === 'Tidak sekolah') tk++;
-              else if (pend === 'SD/Sederajat') sd++;
-              else if (pend === 'SMP/Sederajat') smp++;
-              else if (pend === 'SMA/Sederajat') sma++;
-              else if (pend === 'D1/D2/D3') d123++;
-              else if (pend === 'D4/S1') d4s1++;
-              else if (pend === 'S2') s2++;
-              else if (pend === 'S3') s3++;
+                (dataResponden || []).forEach((r: any) => {
+                  if (r.jenis_kelamin === 'L') L++;
+                  else if (r.jenis_kelamin === 'P') P++;
 
-              if (r.pekerjaan === 'ASN') asn++;
-              else if (r.pekerjaan === 'Swasta') swasta++;
-              else if (r.pekerjaan === 'Pelajar/Mahasiswa') pelajar++;
-              else if (r.pekerjaan === 'Pensiun') pensiun++;
-              else if (r.pekerjaan === 'TNI') tni++;
-              else if (r.pekerjaan === 'Wirausaha') wirausaha++;
-              else if (r.pekerjaan === 'Petani/Nelayan') petani++;
-              else if (r.pekerjaan === 'Lainnya') lainnya++;
-              else if (r.pekerjaan === 'POLRI') polri++;
-              else if (r.pekerjaan === 'Ibu Rumah Tangga') irt++;
-              else if (r.pekerjaan === 'Pekerja Lepas/Freelance') freelance++;
+                  const umur = parseInt(r.umur);
+                  if (umur >= 20 && umur <= 35) u2035++;
+                  else if (umur >= 36 && umur <= 50) u3650++;
+                  else if (umur >= 51 && umur <= 65) u5165++;
 
-              if (r.is_disabilitas) {
-                difYa++;
-                if (r.jenis_disabilitas === 'Fisik') difFisik++;
-                else if (r.jenis_disabilitas === 'Intelektual') difIntelektual++;
-                else if (r.jenis_disabilitas === 'Mental') difMental++;
-                else if (r.jenis_disabilitas === 'Sensorik') difSensorik++;
-              } else {
-                difTidak++;
-              }
-            });
+                  const pend = r.pendidikan || r.pendidikan_terakhir;
+                  if (pend === 'Tidak sekolah') tk++;
+                  else if (pend === 'SD/Sederajat') sd++;
+                  else if (pend === 'SMP/Sederajat') smp++;
+                  else if (pend === 'SMA/Sederajat') sma++;
+                  else if (pend === 'D1/D2/D3') d123++;
+                  else if (pend === 'D4/S1') d4s1++;
+                  else if (pend === 'S2') s2++;
+                  else if (pend === 'S3') s3++;
 
-            return (
-              <>
-                {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
-                {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
-                {renderDonut([
-                  { name: "Tdk Sekolah", value: tk }, { name: "SD", value: sd }, { name: "SMP", value: smp }, 
-                  { name: "SMA", value: sma }, { name: "D1-D3", value: d123 }, { name: "D4/S1", value: d4s1 },
-                  { name: "S2", value: s2 }, { name: "S3", value: s3 }
-                ], "Pendidikan")}
-                {renderDonut([
-                  { name: "ASN", value: asn }, { name: "Swasta", value: swasta }, { name: "Pelajar/Mhs", value: pelajar },
-                  { name: "Pensiun", value: pensiun }, { name: "TNI", value: tni }, { name: "Wirausaha", value: wirausaha },
-                  { name: "Petani/Nelayan", value: petani }, { name: "Lainnya", value: lainnya }, { name: "POLRI", value: polri },
-                  { name: "IRT", value: irt }, { name: "Freelance", value: freelance }
-                ], "Pekerjaan")}
-                {renderDonut([{ name: "Ya", value: difYa }, { name: "Tidak", value: difTidak }], "Disabilitas")}
-                {renderDonut([
-                  { name: "Fisik", value: difFisik }, { name: "Intelektual", value: difIntelektual },
-                  { name: "Mental", value: difMental }, { name: "Sensorik", value: difSensorik }
-                ], "Jenis Disabilitas")}
-              </>
-            );
-          })()}
-        </div>
-      </div>
+                  if (r.pekerjaan === 'ASN') asn++;
+                  else if (r.pekerjaan === 'Swasta') swasta++;
+                  else if (r.pekerjaan === 'Pelajar/Mahasiswa') pelajar++;
+                  else if (r.pekerjaan === 'Pensiun') pensiun++;
+                  else if (r.pekerjaan === 'TNI') tni++;
+                  else if (r.pekerjaan === 'Wirausaha') wirausaha++;
+                  else if (r.pekerjaan === 'Petani/Nelayan') petani++;
+                  else if (r.pekerjaan === 'Lainnya') lainnya++;
+                  else if (r.pekerjaan === 'POLRI') polri++;
+                  else if (r.pekerjaan === 'Ibu Rumah Tangga') irt++;
+                  else if (r.pekerjaan === 'Pekerja Lepas/Freelance') freelance++;
 
-      {/* NILAI PER PERTANYAAN */}
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="font-bold text-gray-800 text-base mb-6">Nilai per Pertanyaan {activeType}</h3>
-        <div className="space-y-4">
-          {(dataHasil?.statistik_per_pertanyaan || [])
-            .filter((q: any) => q.dipakai_untuk?.includes(activeType))
-            .map((q: any, i: number) => {
-              const isIkm = activeType === 'IKM';
-              const skorSpesifik = isIkm
-                ? q.per_jenis?.[activeType]?.avg_skala_4
-                : q.per_jenis?.[activeType]?.avg_skala_6;
+                  if (r.is_disabilitas) {
+                    difYa++;
+                    if (r.jenis_disabilitas === 'Fisik') difFisik++;
+                    else if (r.jenis_disabilitas === 'Intelektual') difIntelektual++;
+                    else if (r.jenis_disabilitas === 'Mental') difMental++;
+                    else if (r.jenis_disabilitas === 'Sensorik') difSensorik++;
+                  } else {
+                    difTidak++;
+                  }
+                });
 
-              const skor = skorSpesifik ?? 0;
-              const maxSkala = isIkm ? 4 : 6;
+                return (
+                  <>
+                    {renderDonut([{ name: "Laki-laki", value: L }, { name: "Perempuan", value: P }], "Jenis Kelamin")}
+                    {renderDonut([{ name: "20-35 Thn", value: u2035 }, { name: "36-50 Thn", value: u3650 }, { name: "51-65 Thn", value: u5165 }], "Kelompok Umur")}
+                    {renderDonut([
+                      { name: "Tdk Sekolah", value: tk }, { name: "SD", value: sd }, { name: "SMP", value: smp }, 
+                      { name: "SMA", value: sma }, { name: "D1-D3", value: d123 }, { name: "D4/S1", value: d4s1 },
+                      { name: "S2", value: s2 }, { name: "S3", value: s3 }
+                    ], "Pendidikan")}
+                    {renderDonut([
+                      { name: "ASN", value: asn }, { name: "Swasta", value: swasta }, { name: "Pelajar/Mhs", value: pelajar },
+                      { name: "Pensiun", value: pensiun }, { name: "TNI", value: tni }, { name: "Wirausaha", value: wirausaha },
+                      { name: "Petani/Nelayan", value: petani }, { name: "Lainnya", value: lainnya }, { name: "POLRI", value: polri },
+                      { name: "IRT", value: irt }, { name: "Freelance", value: freelance }
+                    ], "Pekerjaan")}
+                    {renderDonut([{ name: "Ya", value: difYa }, { name: "Tidak", value: difTidak }], "Disabilitas")}
+                    {renderDonut([
+                      { name: "Fisik", value: difFisik }, { name: "Intelektual", value: difIntelektual },
+                      { name: "Mental", value: difMental }, { name: "Sensorik", value: difSensorik }
+                    ], "Jenis Disabilitas")}
+                  </>
+                );
+              })()}
+            </div>
+          </div>
 
-              if (skor === 0) return null;
+          {/* 👇 NILAI PER PERTANYAAN DENGAN PROGRESS BAR WARNA 👇 */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h3 className="font-bold text-gray-800 text-base mb-6">Nilai per Pertanyaan {activeType}</h3>
+            <div className="space-y-4">
+              {(dataHasil?.statistik_per_pertanyaan || [])
+                .filter((q: any) => q.dipakai_untuk?.includes(activeType))
+                .map((q: any, i: number) => {
+                  const isIkm = activeType === 'IKM';
+                  const skorSpesifik = isIkm
+                    ? q.per_jenis?.[activeType]?.avg_skala_4
+                    : q.per_jenis?.[activeType]?.avg_skala_6;
 
-              const persentase = (skor / maxSkala) * 100;
+                  const skor = skorSpesifik ?? 0;
+                  const maxSkala = isIkm ? 4 : 6;
 
-              return (
-                <div key={q.pertanyaan_id || i}>
-                  <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
-                    <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
-                    <span className="text-success-600 font-bold bg-success-50 px-2.5 py-1 rounded-md">
-                      {Number(skor).toFixed(2)} <span className="text-[10px] text-success-500 font-normal">/ {maxSkala}</span>
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-success-500 h-2.5 rounded-full" style={{ width: `${persentase}%` }}></div>
-                  </div>
-                </div>
-              );
-          })}
+                  if (skor === 0) return null;
 
-          {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => {
-            const isUsed = q.dipakai_untuk?.includes(activeType);
-            const skor = activeType === 'IKM' ? q.per_jenis?.IKM?.avg_skala_4 : q.per_jenis?.[activeType]?.avg_skala_6;
-            return isUsed && Number(skor ?? 0) > 0;
-          }).length === 0 && (
-            <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
-          )}
-        </div>
-      </div>
+                  // HITUNG PERSENTASE UNTUK LEBAR PROGRESS BAR
+                  const persentase = (skor / maxSkala) * 100;
+
+                  return (
+                    <div key={q.pertanyaan_id || i}>
+                      <div className="flex justify-between text-xs mb-1.5 font-medium items-center">
+                        <span className="text-gray-700">{i + 1}. {q.teks_pertanyaan}</span>
+                        <span className="text-success-600 font-bold bg-success-50 px-2.5 py-1 rounded-md whitespace-nowrap">
+                          {Number(skor).toFixed(2)} <span className="text-[10px] text-success-500 font-normal">/ {maxSkala}</span>
+                        </span>
+                      </div>
+                      {/* BACKGROUND PROGRESS BAR (ABU-ABU) */}
+                      <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        {/* ISI PROGRESS BAR (WARNA HIJAU) - LEBARNYA DINAMIS */}
+                        <div 
+                          className="bg-success-500 h-2.5 rounded-full transition-all duration-500" 
+                          style={{ width: `${persentase}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  );
+              })}
+
+              {(dataHasil?.statistik_per_pertanyaan || []).filter((q: any) => {
+                const isUsed = q.dipakai_untuk?.includes(activeType);
+                const skor = activeType === 'IKM' ? q.per_jenis?.IKM?.avg_skala_4 : q.per_jenis?.[activeType]?.avg_skala_6;
+                return isUsed && Number(skor ?? 0) > 0;
+              }).length === 0 && (
+                <p className="text-sm text-gray-500 italic text-center py-4">Belum ada data untuk {activeType} pada periode ini.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
       {/* DAFTAR RESPONDEN */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-4">
           <div>
-            <h3 className="font-bold text-gray-800 text-base">Daftar Responden</h3>
-            <p className="text-xs text-gray-500">Data responden yang masih aktif.</p>
+            <h3 className="font-bold text-gray-800 text-base">{showTrash ? "Responden Terhapus (Tempat Sampah)" : "Daftar Responden"}</h3>
+            <p className="text-xs text-gray-500">{showTrash ? "Data yang di-soft delete." : "Data responden yang masih aktif."}</p>
           </div>
+          
+          {isSuperAdmin && (
+            <button onClick={() => setShowTrash(!showTrash)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${showTrash ? 'bg-primary-50 text-primary-700' : 'bg-warning-50 text-warning-700 hover:bg-warning-100'}`}>
+              <Inbox size={16} /> {showTrash ? "Kembali ke Responden Aktif" : "Lihat Tempat Sampah"}
+            </button>
+          )}
         </div>
 
         <table className="w-full text-left text-sm border-collapse">
@@ -467,8 +520,10 @@ export default function TabHasil({
             </tr>
           </thead>
           <tbody>
-            {displayData.length === 0 ? (
-              <tr><td colSpan={9} className="text-center p-6 text-gray-500">Belum ada responden aktif.</td></tr>
+            {isFetchingTrash ? (
+              <tr><td colSpan={9} className="text-center p-6 text-gray-500">Memuat tempat sampah...</td></tr>
+            ) : displayData.length === 0 ? (
+              <tr><td colSpan={9} className="text-center p-6 text-gray-500">{showTrash ? "Tempat sampah kosong." : "Belum ada responden aktif."}</td></tr>
             ) : (
               displayData.map((r: any) => (
                 <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
@@ -481,8 +536,14 @@ export default function TabHasil({
                   <td className="p-3">{r.jenis_layanan}</td>
                   <td className="p-3 text-gray-500">{r.submitted_at}</td>
                   <td className="p-3 text-center flex items-center justify-center gap-2">
-                    <button onClick={() => onDetailClick(r.id)} className="text-primary-500 hover:text-primary-700 bg-primary-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
-                    {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-warning-500 hover:text-warning-700 bg-warning-50 p-1.5 rounded-md transition-colors" title="Hapus Responden"><Trash2 size={16} /></button>)}
+                    {!showTrash ? (
+                      <>
+                        <button onClick={() => onDetailClick(r.id)} className="text-primary-500 hover:text-primary-700 bg-primary-50 p-1.5 rounded-md transition-colors" title="Lihat Detail"><Eye size={16} /></button>
+                        {isSuperAdmin && (<button onClick={() => onSoftDeleteClick(r.id, r.nama || r.nama_pengisi)} className="text-warning-500 hover:text-warning-700 bg-warning-50 p-1.5 rounded-md transition-colors" title="Hapus Responden"><Trash2 size={16} /></button>)}
+                      </>
+                    ) : (
+                      <button onClick={() => handleRestore(r.id)} className="text-success-600 hover:text-success-800 bg-success-50 p-1.5 rounded-md transition-colors" title="Pulihkan Data"><RotateCcw size={16} /></button>
+                    )}
                   </td>
                 </tr>
               ))
