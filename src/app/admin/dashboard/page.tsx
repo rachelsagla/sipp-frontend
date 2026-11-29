@@ -427,7 +427,7 @@ export default function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900">{item.admin_name || item.admin || 'Admin'}</p>
                     <p className="text-xs text-gray-600 break-words">{item.description || item.action || item.aksi}</p>
-                    <p className="text-2xs text-gray-400 mt-1">{formatDate(item.created_at)}</p>
+                    <p className="text-xs text-gray-400 mt-1">{formatDate(item.created_at)}</p>
                   </div>
                 </div>
               ))
