@@ -70,7 +70,7 @@ export default function LoginForm() {
 
       if (mustChange) {
         toast('Anda wajib ganti password sebelum melanjutkan.', { icon: '⚠️' });
-        const target = data?.user?.role === 'operator' ? '/operator/change-password' : '/admin/change-password';
+        const target = data?.user?.role === 'operator' ? '/operator/wajib-ganti-password' : '/admin/change-password';
         router.push(target);
         return;
       }

@@ -22,12 +22,24 @@ export default function DaftarPengaduanOperatorTab() {
   // State untuk Antrean Popup
   const [newQueue, setNewQueue] = useState<any[]>([]);
 
+  // 🆕 State khusus untuk Pop-up (Agar sesuai dengan kontrak asli komponen popup)
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [popupData, setPopupData] = useState<any[]>([]);
+
   const fetchData = async () => {
     setIsLoading(true);
     try {
       const res = await api.get('/operator/pengaduan', { params: { search, status: statusFilter } });
       const resultData = res?.data?.data || res?.data || res || [];
       setData(resultData);
+
+      // 🆕 LOGIKA: Jika ada tugas baru, munculkan pop-up
+      const tugasBaru = resultData.filter((item: any) => item.status === 'baru_diteruskan');
+      if (tugasBaru.length > 0) {
+        setPopupData(tugasBaru);
+        setIsPopupOpen(true);
+      }
+
     } catch (error) {
       toast.error('Gagal memuat daftar pengaduan.');
     } finally {
@@ -90,10 +102,11 @@ export default function DaftarPengaduanOperatorTab() {
   };
 
   // Fungsi untuk menerima data dari Popup
-  const handleBukaDetailFromPopup = (item: any, queue: any[]) => {
+  const handleBukaDetailFromPopup = (item: any, queue: any[] = []) => {
     setSelectedPengaduan(item);
-    setNewQueue(queue);
+    setNewQueue(queue || []); 
     setIsDetailOpen(true);
+    setIsPopupOpen(false); // 🆕 Tutup popup saat membuka detail
   };
 
   // Fungsi untuk lanjut ke antrean berikutnya (Tandai & Berikutnya)
@@ -252,12 +265,14 @@ export default function DaftarPengaduanOperatorTab() {
         onClose={() => { setIsDetailOpen(false); setNewQueue([]); }}
         pengaduanId={selectedPengaduan?.id}
         onRefresh={fetchData}
-        onNext={newQueue.length > 0 ? handleNextDetail : undefined}
+        onNext={newQueue?.length > 0 ? handleNextDetail : undefined} 
       />
 
-      {/* POPUP NOTIFIKASI UNTUK OPERATOR */}
+      {/* POPUP NOTIFIKASI UNTUK OPERATOR (Sesuai kontrak asli, props lengkap) */}
       <PengaduanBaruPopup
-        role="operator"
+        isOpen={isPopupOpen}
+        dataBaru={popupData}
+        onClose={() => setIsPopupOpen(false)}
         onBukaDetail={handleBukaDetailFromPopup}
       />
     </>

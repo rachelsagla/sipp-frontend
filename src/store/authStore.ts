@@ -1,3 +1,4 @@
+// src/store/authStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getProfile } from '@/lib/api/auth';
@@ -27,7 +28,7 @@ export const useAuthStore = create<AuthState>()(
         if (typeof window !== 'undefined') {
           localStorage.setItem('sipp_token', token);
         }
-        set({ token, user: null, mustChangePassword });
+        set({ token, user: null, mustChangePassword, isLoading: false });
       },
 
       logout: async () => {
@@ -47,7 +48,7 @@ export const useAuthStore = create<AuthState>()(
           localStorage.removeItem('sipp_token');
           localStorage.removeItem('sipp_user');
         }
-        set({ user: null, token: null, mustChangePassword: false });
+        set({ user: null, token: null, mustChangePassword: false, isLoading: false });
       },
 
       fetchUser: async () => {
@@ -60,18 +61,27 @@ export const useAuthStore = create<AuthState>()(
         }
         try {
           set({ isLoading: true });
-          const userData = await getProfile();
+          
+          // getProfile() mengembalikan data langsung
+          const response = await getProfile();
+          
+          // 👇 PERBAIKAN TIPE: Casting ke any agar TS tidak protes
+          const userData = response as any;
+
+          // 👇 SESUAI DOCS: Flag must_change_password ada di root response
+          const mustChange = userData?.must_change_password === true;
+
           set({
-            user: userData,
+            user: userData as User, // Cast ke User agar sesuai tipe
             isLoading: false,
-            mustChangePassword:
-              userData?.must_change_password === true || get().mustChangePassword,
+            mustChangePassword: mustChange,
           });
         } catch (error: any) {
           if (error?.response?.status === 401 || error?.response?.status === 403) {
             await get().logout();
+          } else {
+            set({ isLoading: false });
           }
-          set({ isLoading: false });
         }
       },
 
@@ -81,7 +91,8 @@ export const useAuthStore = create<AuthState>()(
       name: 'sipp-auth',
       partialize: (state) => ({
         token: state.token,
-        mustChangePassword: state.mustChangePassword,
+        // Jangan simpan mustChangePassword di localStorage
+        // agar selalu di-fetch fresh dari API
       }),
     }
   )

@@ -1,10 +1,10 @@
-// src\components\pengaduan\FormPengaduan.tsx
+// src/components/pengaduan/FormPengaduan.tsx
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Paperclip, AlertCircle, Copy, CheckCircle2, Info, Download, Loader2 } from 'lucide-react';
-import { showToast } from '@/lib/toast'; // <-- Tetap pakai showToast
+import { showToast } from '@/lib/toast';
 import * as htmlToImage from 'html-to-image';
 import { getKategoriPengaduan, submitPengaduan } from '@/lib/api/pengaduan';
 import Card from '@/components/ui/Card';
@@ -22,6 +22,9 @@ export default function FormPengaduan() {
   const [lampiran, setLampiran] = useState<File | null>(null);
   const [isChecked, setIsChecked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // State untuk menyimpan pesan error pada file
+  const [fileError, setFileError] = useState('');
 
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [kodeTiket, setKodeTiket] = useState('');
@@ -37,6 +40,7 @@ export default function FormPengaduan() {
     setKategoriId('');
     setIsiPengaduan('');
     setLampiran(null);
+    setFileError('');
     setIsChecked(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     
@@ -62,14 +66,37 @@ export default function FormPengaduan() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    
+    setFileError(''); // Reset error setiap kali memilih file baru
+
     const validTypes = ['application/pdf', 'image/jpeg', 'image/png'];
-    if (!validTypes.includes(file.type)) return showToast.error({ message: 'Format file harus PDF, JPG, atau PNG.' });
-    if (file.size > 5 * 1024 * 1024) return showToast.error({ message: 'Ukuran file maksimal 5MB.' });
+    if (!validTypes.includes(file.type)) {
+      const msg = 'Format file harus PDF, JPG, atau PNG.';
+      showToast.error({ message: msg });
+      setFileError(msg);
+      if (fileInputRef.current) fileInputRef.current.value = ''; 
+      return;
+    }
+    
+    if (file.size > 5 * 1024 * 1024) {
+      const msg = 'Ukuran file maksimal 5MB.';
+      showToast.error({ message: msg });
+      setFileError(msg);
+      if (fileInputRef.current) fileInputRef.current.value = ''; 
+      return;
+    }
+    
     setLampiran(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Blokir submit jika masih ada error file
+    if (fileError) {
+      return showToast.error({ message: 'Perbaiki error pada lampiran terlebih dahulu.' });
+    }
+
     if (!kategoriId) return showToast.error({ message: 'Pilih kategori pengaduan terlebih dahulu.' });
     if (isiPengaduan.length < 20) return showToast.error({ message: 'Isi pengaduan minimal 20 karakter.' });
     if (!isChecked) return showToast.error({ message: 'Anda harus menyetujui pernyataan anonim.' });
@@ -108,12 +135,10 @@ export default function FormPengaduan() {
     setTimeout(() => setIsCopied(false), 3000);
   };
 
-  // FUNGSI DOWNLOAD GAMBAR (KEMBALI PERSIS SEPERTI ASLINYA)
   const downloadImage = async () => {
     if (!tiketCardRef.current) return;
     setIsDownloading(true);
     
-    // LOGIKA ID DIPERTAHANKAN
     const tid = showToast.loading({ message: 'Menyiapkan gambar e-ticket...' });
 
     try {
@@ -136,11 +161,9 @@ export default function FormPengaduan() {
       link.href = dataUrl;
       link.click();
       
-      // LOGIKA ID DIPERTAHANKAN (Toast akan berubah dari Loading jadi Success)
       showToast.success({ id: tid, message: 'E-Ticket berhasil diunduh' }); 
     } catch (err: any) {
       console.error("Detail Error Download:", err);
-      // LOGIKA ID DIPERTAHANKAN
       showToast.error({ id: tid, message: `Gagal: ${err.message || 'Error tidak diketahui'}` });
     } finally {
       setIsDownloading(false);
@@ -163,7 +186,7 @@ export default function FormPengaduan() {
             <div className="text-center flex-1">
               <h1 className="text-2xl font-bold text-gray-900">PEMERINTAH KABUPATEN BULELENG</h1>
               <h2 className="text-3xl font-extrabold text-blue-900">BADAN KEPEGAWAIAN DAN PENGEMBANGAN SDM</h2>
-              <p className="text-sm text-gray-600 mt-1">Jalan Raya Baktiseraga, Singaraja, Bali | Email: bkpsdm@bulelengkab.go.id</p>
+              <p className="text-sm text-gray-600 mt-1">Jalan Baktiseraga, Singaraja, Bali | Email: bkpsdm@bulelengkab.go.id</p>
             </div>
           </div>
 
@@ -254,11 +277,21 @@ export default function FormPengaduan() {
 
           <div>
             <label className="block text-sm text-gray-700 mb-1.5">Lampiran Pendukung <span className="text-gray-400">(opsional)</span></label>
-            <div onClick={() => fileInputRef.current?.click()} className="w-full border border-gray-300 rounded-lg px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors bg-white">
-              <Paperclip className="text-gray-400" size={18} />
-              <span className="text-sm text-gray-400 truncate">{lampiran ? lampiran.name : 'Nama file lampiran, contoh: bukti-foto.jpg'}</span>
+            <div 
+              onClick={() => fileInputRef.current?.click()} 
+              className={`w-full border rounded-lg px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors bg-white ${
+                fileError ? 'border-danger-500 bg-danger-50' : 'border-gray-300'
+              }`}
+            >
+              <Paperclip className={fileError ? 'text-danger-500' : 'text-gray-400'} size={18} />
+              <span className={`text-sm truncate ${fileError ? 'text-danger-600' : 'text-gray-400'}`}>
+                {lampiran ? lampiran.name : 'Nama file lampiran, contoh: bukti-foto.jpg'}
+              </span>
             </div>
-            <p className="mt-1.5 text-xs text-gray-500">Format didukung: PDF, JPG, PNG (maks. 5 MB).</p>
+            
+            {fileError && <p className="mt-1.5 text-xs text-danger-600 font-medium">{fileError}</p>}
+            {!fileError && <p className="mt-1.5 text-xs text-gray-500">Format didukung: PDF, JPG, PNG (maks. 5 MB).</p>}
+            
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.jpg,.jpeg,.png" />
           </div>
 
@@ -273,9 +306,17 @@ export default function FormPengaduan() {
             <Button type="button" variant="outline" onClick={() => router.back()}>
               Batal
             </Button>
-            <Button type="submit" variant="primary" isLoading={isLoading}>
+            
+            {/* 👇 TOMBOL KIRIM DIMODIFIKASI DI SINI 👇 */}
+            <Button 
+              type="submit" 
+              variant="primary" 
+              isLoading={isLoading} 
+              disabled={!!fileError} 
+            >
               Kirim Pengaduan
             </Button>
+            
           </div>
         </form>
       </Card>

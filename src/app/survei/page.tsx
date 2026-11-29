@@ -14,8 +14,9 @@ const SCALE = [
   { v: 5, t: "Puas" }, { v: 6, t: "Sangat Puas" },
 ];
 
+// Sesuai Docs API terbaru
 const PEKERJAAN_OPTIONS = [
-  "ASN", "Swasta", "Pelajar/Mahasiswa", "Pensiun", "TNI",
+  "ASN", "Swasta", "Pelajar/Mahasiswa", "Pensiunan", "TNI",
   "Wirausaha", "Petani/Nelayan", "Lainnya", "POLRI",
   "Ibu Rumah Tangga", "Pekerja Lepas/Freelance"
 ];
@@ -91,8 +92,6 @@ export default function SurveiPublikPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Selalu mulai dari landing setiap kali halaman survei dibuka
-  // (mencegah state step lama terbawa saat pindah dari beranda/navbar)
   useEffect(() => {
     setStep(0);
   }, []);
@@ -178,8 +177,8 @@ export default function SurveiPublikPage() {
         ...form,
         umur: parseInt(form.umur),
         no_hp: form.no_hp.replace(/[\s-]/g, ''),
-        is_disabilitas: form.is_disabilitas === "true",
-        jenis_disabilitas: form.is_disabilitas === "true" ? form.jenis_disabilitas : null,
+        is_disabilitas: form.is_disabilitas === "true", // Kirim sebagai boolean
+        jenis_disabilitas: form.is_disabilitas === "true" ? form.jenis_disabilitas : null, // Null jika false
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({
           pertanyaan_id: id,
           nilai
@@ -470,21 +469,14 @@ export default function SurveiPublikPage() {
                 </div>
               </div>
 
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className={labelCls}>Tanggal Menerima Layanan <Req /></label>
-                  <input type="date" max={new Date().toISOString().split('T')[0]} value={form.tanggal_menerima_layanan} className={inputCls(errors.tanggal_menerima_layanan)} onChange={(e) => { setForm({...form, tanggal_menerima_layanan: e.target.value}); if (errors.tanggal_menerima_layanan) setErrors({...errors, tanggal_menerima_layanan: ""}); }} />
-                  <FieldError msg={errors.tanggal_menerima_layanan} />
-                </div>
-                <div>
-                  <label className={labelCls}>Pekerjaan <Req /></label>
-                  <select value={form.pekerjaan} className={inputCls(errors.pekerjaan)} onChange={(e) => { setForm({...form, pekerjaan: e.target.value}); if (errors.pekerjaan) setErrors({...errors, pekerjaan: ""}); }}>
-                    <option value="">— Pilih Pekerjaan —</option>
-                    {PEKERJAAN_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
-                  </select>
-                  <FieldError msg={errors.pekerjaan} />
-                </div>
+              {/* 🆕 Pekerjaan dipindah ke sini agar rapi */}
+              <div>
+                <label className={labelCls}>Pekerjaan <Req /></label>
+                <select value={form.pekerjaan} className={inputCls(errors.pekerjaan)} onChange={(e) => { setForm({...form, pekerjaan: e.target.value}); if (errors.pekerjaan) setErrors({...errors, pekerjaan: ""}); }}>
+                  <option value="">— Pilih Pekerjaan —</option>
+                  {PEKERJAAN_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
+                </select>
+                <FieldError msg={errors.pekerjaan} />
               </div>
 
               <div>
@@ -529,6 +521,13 @@ export default function SurveiPublikPage() {
                 </select>
                 <FieldError msg={errors.jenis_layanan_survei_id} />
                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1.5"><Info size={14}/> Anda dapat mengisi survei lebih dari satu kali untuk jenis layanan yang berbeda.</p>
+              </div>
+
+              {/* 🆕 Tanggal Menerima Layanan dipindah ke paling bawah */}
+              <div>
+                <label className={labelCls}>Tanggal Menerima Layanan <Req /></label>
+                <input type="date" max={new Date().toISOString().split('T')[0]} value={form.tanggal_menerima_layanan} className={inputCls(errors.tanggal_menerima_layanan)} onChange={(e) => { setForm({...form, tanggal_menerima_layanan: e.target.value}); if (errors.tanggal_menerima_layanan) setErrors({...errors, tanggal_menerima_layanan: ""}); }} />
+                <FieldError msg={errors.tanggal_menerima_layanan} />
               </div>
 
               <div className="bg-primary-50 border border-primary-100 text-primary-800 p-4 rounded-xl text-sm flex gap-3 mt-6">
@@ -607,10 +606,10 @@ export default function SurveiPublikPage() {
                     "Jenis Kelamin": form.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
                     Umur: `${form.umur} Tahun`,
                     Pendidikan: form.pendidikan_terakhir,
-                    "Tgl Menerima Layanan": form.tanggal_menerima_layanan,
                     Pekerjaan: form.pekerjaan,
                     Disabilitas: form.is_disabilitas === "true" ? `Ya - ${form.jenis_disabilitas}` : "Tidak",
-                    Layanan: data.jenis_layanan.find((j:any) => j.id === form.jenis_layanan_survei_id)?.nama_jenis
+                    Layanan: data.jenis_layanan.find((j:any) => j.id === form.jenis_layanan_survei_id)?.nama_jenis,
+                    "Tgl Menerima Layanan": form.tanggal_menerima_layanan,
                   }).map(([k, v]) => (
                     <div key={k} className="flex flex-col border-b border-gray-100 pb-3 md:border-none md:pb-0">
                       <span className="text-gray-500 text-xs mb-1 uppercase tracking-wide">{k}</span>

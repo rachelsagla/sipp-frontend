@@ -26,6 +26,14 @@ const formatDate = (dateString: string) => {
   }).format(date);
 };
 
+// 🆕 Fungsi bantuan untuk menentukan mutu dan warna (Menggunakan style asli)
+const getMutuInfo = (skor: number) => {
+  if (skor >= 88.31) return { huruf: "A", className: "bg-success-100 text-success-700" };
+  if (skor >= 76.61) return { huruf: "B", className: "bg-primary-100 text-primary-700" };
+  if (skor >= 65.00) return { huruf: "C", className: "bg-warning-100 text-warning-700" };
+  return { huruf: "D", className: "bg-danger-100 text-danger-700" };
+};
+
 export default function DashboardPage() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
@@ -88,7 +96,6 @@ export default function DashboardPage() {
       .slice(0, 5);
   }, [pengaduanList]);
 
-  // LOGIKA FILTER: Sembunyikan aksi hapus dari Superadmin jika yang login adalah Admin
   const filteredLogTerbaru = useMemo(() => {
     if (!data?.log_terbaru) return [];
     if (user?.role === 'admin') {
@@ -173,7 +180,6 @@ export default function DashboardPage() {
               <h3 className="font-bold text-gray-900">Indeks Kepuasan Pelayanan</h3>
             </div>
             
-            {/* button */}
             <Link 
               href="/admin/survei" 
               className="group flex items-center gap-1.5 text-xs font-semibold bg-primary-50 text-primary-600 px-3 py-1.5 rounded-full hover:bg-primary-100 active:scale-95 transition-all duration-200"
@@ -199,22 +205,26 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
           <div className="grid grid-cols-3 gap-4 border-t pt-4">
-            {ikmData.map((item, index) => (
-              <div key={index} className="text-center">
-                <p className="text-lg font-bold text-gray-900">{item.value.toFixed(2)}</p>
-                
-                {item.value > 0 ? (
-                  <span className="text-2xs bg-success-100 text-success-700 px-2 py-0.5 rounded font-bold mt-1 inline-block">
-                    Mutu {data.survei?.mutu?.[item.name.toLowerCase()] || 'A'}
-                  </span>
-                ) : (
-                  <span className="text-2xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-bold mt-1 inline-block">
-                    -
-                  </span>
-                )}
-
-              </div>
-            ))}
+            {ikmData.map((item, index) => {
+              // 🆕 Ambil info mutu berdasarkan skor (style pill seperti aslinya)
+              const mutuInfo = getMutuInfo(item.value);
+              
+              return (
+                <div key={index} className="text-center">
+                  <p className="text-lg font-bold text-gray-900">{item.value.toFixed(2)}</p>
+                  
+                  {item.value > 0 ? (
+                    <span className={`text-2xs px-2 py-0.5 rounded font-bold mt-1 inline-block ${mutuInfo.className}`}>
+                      Mutu {mutuInfo.huruf}
+                    </span>
+                  ) : (
+                    <span className="text-2xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                      -
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -226,7 +236,6 @@ export default function DashboardPage() {
               <h3 className="font-bold text-gray-900">Statistik Pengaduan</h3>
             </div>
             
-            {/* button */}
             <Link 
               href="/admin/pengaduan" 
               className="group flex items-center gap-1.5 text-xs font-semibold bg-primary-50 text-primary-600 px-3 py-1.5 rounded-full hover:bg-primary-100 active:scale-95 transition-all duration-200"
@@ -276,7 +285,6 @@ export default function DashboardPage() {
               <h3 className="font-bold text-gray-900">Tingkat Kepuasan Pengaduan</h3>
             </div>
             
-            {/*button */}
             <Link 
               href="/admin/pengaduan" 
               className="group flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-800 transition-colors"
@@ -328,7 +336,6 @@ export default function DashboardPage() {
               <h3 className="font-bold text-gray-900">Pengaduan per Kategori</h3>
             </div>
             
-            {/* button */}
             <Link 
               href="/admin/pengaduan" 
               className="group flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-800 transition-colors"
@@ -363,7 +370,6 @@ export default function DashboardPage() {
                <h3 className="font-bold text-gray-900">Pengaduan Terbaru</h3>
             </div>
             
-            {/* button */}
             <Link 
               href="/admin/pengaduan" 
               className="group flex items-center gap-1.5 text-xs font-semibold bg-gray-50 text-gray-600 px-2.5 py-1 rounded-full hover:bg-gray-100 active:scale-95 transition-all duration-200"
@@ -403,7 +409,6 @@ export default function DashboardPage() {
                <h3 className="font-bold text-gray-900">Aktivitas Terbaru</h3>
             </div>
             
-            {/* 👇 TOMBOL MODERN 👇 */}
             <Link 
               href="/admin/log-aktivitas" 
               className="group flex items-center gap-1.5 text-xs font-semibold bg-gray-50 text-gray-600 px-2.5 py-1 rounded-full hover:bg-gray-100 active:scale-95 transition-all duration-200"
@@ -454,7 +459,6 @@ export default function DashboardPage() {
           </div>
         </div>
         
-        {/* button */}
         <Link 
           href="/admin/survei" 
           className="group flex items-center gap-2 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300 font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-200 active:scale-95 shadow-sm"
