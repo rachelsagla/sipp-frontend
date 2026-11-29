@@ -177,7 +177,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, userToEdit, 
               >
                 <option value="operator">Operator</option>
                 <option value="admin">Admin</option>
-                <option value="superadmin">Superadmin</option>
+              
               </select>
             </div>
 

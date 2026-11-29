@@ -450,7 +450,7 @@ export default function DashboardPage() {
                  {data.periode_aktif ? data.periode_aktif.nama : 'Tidak Ada Periode Aktif'}
                </h3>
                {data.periode_aktif && (
-                 <span className="bg-success-100 text-success-600 text-2xs font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
+                 <span className="bg-success-100 text-success-600 text-xs font-bold px-2 py-0.5 rounded uppercase">Sedang Berjalan</span>
                )}
             </div>
             <p className="text-xs text-gray-500 mt-1">
