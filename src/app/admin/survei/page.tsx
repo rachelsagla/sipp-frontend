@@ -254,7 +254,7 @@ export default function AdminSurvei() {
     <div className="-mt-6 px-6 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
         <h1 className="text-xl font-bold text-gray-900">Kelola Survei</h1>
-        {isSuperAdmin && <span className="bg-primary-100 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">Mode Superadmin</span>}
+        {/* {isSuperAdmin && <span className="bg-primary-100 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">Mode Superadmin</span>} */}
       </div>
 
       <div className="flex gap-6 border-b border-gray-200 overflow-x-auto">

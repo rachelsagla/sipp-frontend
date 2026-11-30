@@ -186,12 +186,12 @@ export default function DaftarPengaduanOperatorTab() {
             <option value="menunggu_konfirmasi">Menunggu Konfirmasi</option>
             <option value="selesai">Selesai</option>
           </select>
-          <Button variant="outline" onClick={handleReset}>
+          {/* <Button variant="outline" onClick={handleReset}>
             <RefreshCw size={16} /> Reset
           </Button>
           <Button variant="outline" onClick={handleExport}>
             <Download size={16} /> Export
-          </Button>
+          </Button> */}
         </Card>
 
         {/* Tabel Data */}

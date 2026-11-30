@@ -298,7 +298,7 @@ export default function FormPengaduan() {
           <div className="pt-2">
             <label className="flex items-start gap-3 cursor-pointer">
               <input type="checkbox" checked={isChecked} onChange={(e) => setIsChecked(e.target.checked)} className="mt-1 w-4 h-4 text-primary-700 rounded border-gray-300 focus:ring-primary-700" />
-              <span className="text-sm text-gray-600 leading-relaxed">Saya memahami bahwa pengaduan ini bersifat anonim dan saya <strong className="font-semibold text-gray-800">bertanggung jawab menyimpan kode tiket</strong>.</span>
+              <span className="text-sm text-gray-600 leading-relaxed">Saya memahami bahwa pengaduan ini bersifat <strong className="font-semibold text-gray-800">anonim</strong>.</span>
             </label>
           </div>
 

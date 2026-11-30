@@ -154,9 +154,9 @@ export default function DaftarPengaduanTab() {
             <option value="menunggu_konfirmasi">Menunggu Konfirmasi</option>
             <option value="selesai">Selesai</option>
           </select>
-          <Button variant="outline" onClick={handleReset}>
+          {/* <Button variant="outline" onClick={handleReset}>
             <RefreshCw size={16} /> Reset
-          </Button>
+          </Button> */}
         </Card>
 
         <Card padding="none" className="overflow-hidden">

@@ -28,9 +28,9 @@ const formatDate = (dateString: string) => {
 
 // 🆕 Fungsi bantuan untuk menentukan mutu dan warna (Menggunakan style asli)
 const getMutuInfo = (skor: number) => {
-  if (skor >= 88.31) return { huruf: "A", className: "bg-success-100 text-success-700" };
-  if (skor >= 76.61) return { huruf: "B", className: "bg-primary-100 text-primary-700" };
-  if (skor >= 65.00) return { huruf: "C", className: "bg-warning-100 text-warning-700" };
+  if (skor >= 88.31) return { huruf: "A", className: "bg-success-100 text-success-600" };
+  if (skor >= 76.61) return { huruf: "B", className: "bg-primary-100 text-primary-600" };
+  if (skor >= 65.00) return { huruf: "C", className: "bg-warning-100 text-warning-600" };
   return { huruf: "D", className: "bg-danger-100 text-danger-700" };
 };
 
@@ -214,7 +214,7 @@ export default function DashboardPage() {
                   <p className="text-lg font-bold text-gray-900">{item.value.toFixed(2)}</p>
                   
                   {item.value > 0 ? (
-                    <span className={`text-2xs px-2 py-0.5 rounded font-bold mt-1 inline-block ${mutuInfo.className}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded font-bold mt-1 inline-block ${mutuInfo.className}`}>
                       Mutu {mutuInfo.huruf}
                     </span>
                   ) : (
@@ -385,7 +385,7 @@ export default function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
-                      <span className={`text-2xs font-bold px-2 py-0.5 rounded ${
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded ${
                         item.status === 'baru' ? 'bg-warning-100 text-warning-700' :
                         item.status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-success-100 text-success-700'
                       }`}>{item.status}</span>

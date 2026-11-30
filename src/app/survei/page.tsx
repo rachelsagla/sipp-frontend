@@ -373,7 +373,7 @@ export default function SurveiPublikPage() {
                 <Clock size={18} className="text-gray-400" />
               </div>
               <h3 className="font-bold text-gray-900 mb-1.5">Estimasi Waktu</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">Waktu pengisian survei sekitar 3–5 menit. Jawaban Anda akan disimpan secara otomatis jika koneksi terputus.</p>
+              <p className="text-sm text-gray-500 leading-relaxed">Waktu pengisian survei sekitar 3–5 menit.</p>
             </div>
 
             <div className="md:pl-8">
