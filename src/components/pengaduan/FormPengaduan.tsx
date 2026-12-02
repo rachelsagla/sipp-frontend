@@ -106,7 +106,11 @@ export default function FormPengaduan() {
       const payload = { kategori_id: kategoriId, isi_pengaduan: isiPengaduan, lampiran };
       const res = await submitPengaduan(payload);
       
-      const newTiket = res?.data?.kode_tiket || res?.kode_tiket;
+        const newTiket =
+        res?.data?.data?.kode_tiket ||
+        res?.data?.kode_tiket ||
+        res?.kode_tiket;
+
       if (newTiket) {
         setKodeTiket(newTiket);
         setIsSuccessModalOpen(true);
@@ -120,6 +124,9 @@ export default function FormPengaduan() {
           });
           localStorage.setItem('sipp_pengaduan', JSON.stringify(savedComplaints));
         }
+      } else {
+        console.log('Respons submit pengaduan:', res);
+        showToast.error({ message: 'Kode tiket tidak ditemukan di respons server.' });
       }
     } catch (error: any) {
       showToast.error({ message: error?.response?.data?.message || 'Gagal mengirim pengaduan.' });

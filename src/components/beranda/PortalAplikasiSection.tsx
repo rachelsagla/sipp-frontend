@@ -15,7 +15,7 @@ export default function PortalAplikasiSection() {
   useEffect(() => {
     getPortalPublic()
       .then((data) => {
-        setApps(data?.slice(0, 4) || []);
+        setApps(data?.slice(0, 6) || []);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -30,10 +30,10 @@ export default function PortalAplikasiSection() {
             <p className="text-sm text-gray-500 mt-1">Akses cepat ke aplikasi kepegawaian.</p>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-white p-6 rounded-2xl border border-gray-100 flex flex-col items-center gap-4">
-              <Skeleton className="w-24 h-24 rounded-2xl" />
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="w-32 sm:w-36 flex flex-col items-center gap-4">
+              <Skeleton className="w-24 h-24 rounded-full" />
               <div className="w-full space-y-2 flex flex-col items-center">
                 <Skeleton className="h-5 w-3/4" />
                 <Skeleton className="h-3 w-full" />
@@ -83,40 +83,34 @@ export default function PortalAplikasiSection() {
       </div>
 
       {/* GRID CARD APLIKASI */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
         {apps.map((app) => (
           <a
             key={app.id}
             href={app.url}
             target="_blank"
             rel="noopener noreferrer"
-            // Padding dikurangi sedikit (p-5) agar gambar yang lebih besar tetap muat
-            className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col items-center text-center relative overflow-hidden"
+            // Tampilan bulat: logo melingkar, nama di bawahnya
+            className="group relative flex flex-col items-center text-center w-32 sm:w-36 hover:-translate-y-2 transition-transform duration-500"
           >
-            {/* Garis Aksen Kiri (TIDAK DIUBAH) */}
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-top duration-300 z-20"></div>
-
-            {/* Gradien Halus (TIDAK DIUBAH) */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10"></div>
-
             {/* Logo Aplikasi - DIBESARKAN (w-24 h-24) */}
             <div className="relative mb-4 z-30 mt-1">
               {app.logo ? (
                 <img 
                   src={app.logo} 
                   alt={app.nama} 
-                  className="w-24 h-24 object-cover rounded-2xl border border-gray-100 shadow-sm group-hover:scale-105 transition-transform duration-300" 
+                  className="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-full border-4 border-white shadow-lg ring-1 ring-gray-200 shrink-0 bg-white group-hover:scale-110 group-hover:ring-4 group-hover:ring-primary-200 group-hover:shadow-xl transition-all duration-500" 
                 />
               ) : (
-                <div className="w-24 h-24 rounded-2xl bg-white border border-gray-200 text-primary-600 flex items-center justify-center font-bold text-3xl shadow-sm group-hover:scale-105 transition-transform duration-300">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-primary-50 border-4 border-white ring-1 ring-gray-200 shadow-lg text-primary-600 flex items-center justify-center font-bold text-3xl shrink-0 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white group-hover:ring-4 group-hover:ring-primary-200 transition-all duration-500">
                   {app.nama.charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
 
             {/* Teks */}
-            <div className="flex-1 relative z-30">
-              <h3 className="font-bold text-gray-900 text-base group-hover:text-primary-700 transition-colors truncate mb-1">
+            <div className="relative z-30 w-full min-w-0">
+              <h3 className="font-bold text-gray-900 text-base group-hover:text-primary-700 transition-colors line-clamp-2 break-words mb-1">
                 {app.nama}
               </h3>
               <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
@@ -124,9 +118,9 @@ export default function PortalAplikasiSection() {
               </p>
             </div>
 
-            {/* Ikon Panah Keluar (Pojok Kanan Atas) */}
-            <div className="absolute top-4 right-4 text-gray-300 group-hover:text-primary-500 transition-colors duration-300 z-30">
-              <ArrowUpRight size={18} />
+            {/* Ikon Panah Keluar (muncul saat hover) */}
+            <div className="absolute top-0 right-3 sm:right-6 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-md opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 z-30">
+              <ArrowUpRight size={16} />
             </div>
           </a>
         ))}

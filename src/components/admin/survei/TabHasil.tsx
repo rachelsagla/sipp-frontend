@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
-import { FileText, Eye, Trash2, Calendar, Loader2, Download, FileSpreadsheet, FileIcon, RotateCcw, Inbox } from "lucide-react";
+import { FileText, Eye, Trash2, Calendar, Loader2, Download, FileSpreadsheet, FileIcon, RotateCcw, Inbox, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { getExportPreview, exportSurveiExcel, exportSurveiPdf, getTrashedResponden, restoreResponden } from "@/lib/api/survey";
 
@@ -24,6 +24,7 @@ export default function TabHasil({
 
   const [previewList, setPreviewList] = useState<any[]>([]);
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false); // 🆕 State Modal
 
   const [loadingExcel, setLoadingExcel] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<string | null>(null);
@@ -72,7 +73,6 @@ export default function TabHasil({
     const typeKey = activeType.toLowerCase();
     let val = dataTren?.[typeKey]?.[i];
     
-    // 🆕 Bersihkan data ganda
     const cleanVal = String(val || 0).replace(',', '.');
     const finalNum = parseFloat(cleanVal);
 
@@ -196,7 +196,15 @@ export default function TabHasil({
                   ))}
                 </select>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto">
+              
+              {/* 🆕 TOMBOL EXPORT & PREVIEW BARU */}
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                <button
+                  onClick={() => setIsExportModalOpen(true)}
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-primary-50 text-primary-700 border border-primary-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-100 transition-colors"
+                >
+                  <Calendar size={16} /> Export Per Bulan
+                </button>
                 <button
                   onClick={() => handleExport("excel")}
                   disabled={loadingExcel !== null || loadingPdf !== null}
@@ -214,71 +222,6 @@ export default function TabHasil({
                   Semua (PDF)
                 </button>
               </div>
-            </div>
-
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Calendar size={18} className="text-primary-500" />
-                <h4 className="text-sm font-bold text-gray-800">Preview Data per Bulan ({activeType})</h4>
-                {loadingPreview && <Loader2 size={14} className="animate-spin text-gray-400 ml-1" />}
-              </div>
-
-              {loadingPreview ? (
-                <div className="flex items-center gap-2 text-sm text-gray-500 py-2">
-                  <span>Mengecek ketersediaan data...</span>
-                </div>
-              ) : previewList.length === 0 ? (
-                <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 text-center">
-                  <p className="text-sm text-gray-500">Belum ada data responden untuk periode ini.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {previewList.map((row: any) => (
-                    <div
-                      key={row.bulan}
-                      className={`group relative flex flex-col p-3 rounded-xl border transition-all duration-200 ${
-                        row.bisa_export
-                          ? "border-gray-200 bg-white hover:border-primary-400 hover:shadow-md cursor-pointer"
-                          : "border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed"
-                      }`}
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <p className="text-sm font-bold text-gray-800">{formatBulan(row.bulan)}</p>
-                          <p className="text-[11px] font-medium text-gray-500">{row.jumlah_responden ?? 0} Responden</p>
-                        </div>
-                      </div>
-                      
-                      <div className="flex gap-1.5 mt-auto pt-2 border-t border-gray-100">
-                        <button
-                          onClick={() => handleExport("excel", row.bulan)}
-                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
-                          className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
-                            row.bisa_export 
-                              ? "bg-success-50 text-success-700 hover:bg-success-100" 
-                              : "bg-gray-200 text-gray-400"
-                          }`}
-                          title="Download Excel"
-                        >
-                          {loadingExcel === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} XLS
-                        </button>
-                        <button
-                          onClick={() => handleExport("pdf", row.bulan)}
-                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
-                          className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-semibold transition-colors ${
-                            row.bisa_export 
-                              ? "bg-danger-50 text-danger-700 hover:bg-danger-100" 
-                              : "bg-gray-200 text-gray-400"
-                          }`}
-                          title="Download PDF"
-                        >
-                          {loadingPdf === row.bulan ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} PDF
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
 
@@ -438,7 +381,6 @@ export default function TabHasil({
             </div>
           </div>
 
-          {/* 👇 NILAI PER PERTANYAAN DENGAN PROGRESS BAR WARNA 👇 */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="font-bold text-gray-800 text-base mb-6">Nilai per Pertanyaan {activeType}</h3>
             <div className="space-y-4">
@@ -455,7 +397,6 @@ export default function TabHasil({
 
                   if (skor === 0) return null;
 
-                  // HITUNG PERSENTASE UNTUK LEBAR PROGRESS BAR
                   const persentase = (skor / maxSkala) * 100;
 
                   return (
@@ -466,9 +407,7 @@ export default function TabHasil({
                           {Number(skor).toFixed(2)} <span className="text-[10px] text-success-500 font-normal">/ {maxSkala}</span>
                         </span>
                       </div>
-                      {/* BACKGROUND PROGRESS BAR (ABU-ABU) */}
                       <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        {/* ISI PROGRESS BAR (WARNA HIJAU) - LEBARNYA DINAMIS */}
                         <div 
                           className="bg-success-500 h-2.5 rounded-full transition-all duration-500" 
                           style={{ width: `${persentase}%` }}
@@ -551,6 +490,96 @@ export default function TabHasil({
           </tbody>
         </table>
       </div>
+
+      {/* 🆕 MODAL EXPORT PER BULAN (Gaya Pengaduan) */}
+      {isExportModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-200">
+            
+            <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-gray-50">
+              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <Calendar className="text-primary-600" size={24} />
+                Export Laporan per Bulan ({activeType})
+              </h3>
+              <button onClick={() => setIsExportModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto flex-1">
+              {loadingPreview ? (
+                <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+                  <Loader2 className="animate-spin mb-3" size={32} />
+                  <p>Mengecek ketersediaan data...</p>
+                </div>
+              ) : previewList.length === 0 ? (
+                <div className="bg-gray-50 border border-gray-100 rounded-lg p-8 text-center text-gray-500">
+                  Belum ada data responden untuk periode ini.
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {previewList.map((row: any) => (
+                    <div
+                      key={row.bulan}
+                      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl border transition-all duration-200 ${
+                        row.bisa_export
+                          ? "border-gray-200 bg-white hover:border-primary-300 hover:shadow-sm"
+                          : "border-gray-100 bg-gray-50 opacity-70"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4 mb-3 sm:mb-0 w-full sm:w-auto">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${row.bisa_export ? 'bg-primary-50 text-primary-600' : 'bg-gray-200 text-gray-400'}`}>
+                          <Calendar size={22} />
+                        </div>
+                        <div>
+                          <p className={`text-base font-bold ${row.bisa_export ? 'text-gray-900' : 'text-gray-500'}`}>{formatBulan(row.bulan)}</p>
+                          <p className="text-xs font-medium text-gray-500 mt-0.5">{row.jumlah_responden ?? 0} Responden</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <button
+                          onClick={() => handleExport("excel", row.bulan)}
+                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
+                          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                            row.bisa_export 
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100" 
+                              : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed"
+                          }`}
+                          title="Download Excel"
+                        >
+                          {loadingExcel === row.bulan ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />} 
+                          Excel
+                        </button>
+                        <button
+                          onClick={() => handleExport("pdf", row.bulan)}
+                          disabled={!row.bisa_export || loadingExcel !== null || loadingPdf !== null}
+                          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                            row.bisa_export 
+                              ? "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100" 
+                              : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed"
+                          }`}
+                          title="Download PDF"
+                        >
+                          {loadingPdf === row.bulan ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />} 
+                          PDF
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+              <button onClick={() => setIsExportModalOpen(false)} className="px-6 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition-colors">
+                Tutup
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
     </div>
   );
 }

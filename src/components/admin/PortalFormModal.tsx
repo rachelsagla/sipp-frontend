@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Loader2, Image as ImageIcon, UploadCloud } from 'lucide-react';
+import { X, Loader2, Image as ImageIcon, UploadCloud, AlertTriangle } from 'lucide-react';
 import { showToast } from '@/lib/toast'; // <-- Import showToast
 
 interface PortalFormModalProps {
@@ -10,14 +10,15 @@ interface PortalFormModalProps {
   onClose: () => void;
   initialData?: any; 
   onSubmit: (formData: FormData) => Promise<void>;
+  portalList?: any[];
 }
 
-export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit }: PortalFormModalProps) {
+export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit, portalList = [] }: PortalFormModalProps) {
   const [formData, setFormData] = useState({
     nama: '',
     deskripsi_singkat: '',
     url: '',
-    urutan: 1,
+    urutan: '' as number | string,
     status: '1'
   });
   const [logo, setLogo] = useState<File | null>(null);
@@ -37,7 +38,7 @@ export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit
       setPreviewLogo(initialData.logo || null); 
       setLogo(null);
     } else {
-      setFormData({ nama: '', deskripsi_singkat: '', url: '', urutan: 1, status: '1' });
+      setFormData({ nama: '', deskripsi_singkat: '', url: '', urutan: '', status: '1' });
       setPreviewLogo(null); // Kosongkan preview jika tambah baru
       setLogo(null);
     }
@@ -67,6 +68,11 @@ export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit
       setPreviewLogo(URL.createObjectURL(file));
     }
   };
+
+  // Cek urutan yang sudah dipakai aplikasi lain (selain yang sedang diedit)
+  const isDuplicate = String(formData.urutan) !== '' && portalList.some(
+    (p: any) => Number(p.urutan) === Number(formData.urutan) && p.id !== initialData?.id
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,7 +162,12 @@ export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Urutan Tampil</label>
-                  <input type="number" name="urutan" value={formData.urutan} onChange={handleChange} required min="1" max="999" className="w-full border-2 border-gray-200 rounded-xl px-4 py-3.5 text-base font-semibold text-gray-900 focus:ring-0 focus:border-primary-500 outline-none transition-all" />
+                  <input type="number" name="urutan" value={formData.urutan} onChange={handleChange} required min="1" max="999" className={`w-full border-2 rounded-xl px-4 py-3.5 text-base font-semibold text-gray-900 focus:ring-0 outline-none transition-all ${isDuplicate ? 'border-danger-500 focus:border-danger-500' : 'border-gray-200 focus:border-primary-500'}`} />
+                  {isDuplicate && (
+                    <p className="text-xs text-danger-500 mt-1.5 flex items-center gap-1">
+                      <AlertTriangle size={12} /> Urutan {formData.urutan} sudah dipakai aplikasi lain. Silakan ganti.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -188,7 +199,7 @@ export default function PortalFormModal({ isOpen, onClose, initialData, onSubmit
           <button type="button" onClick={onClose} className="px-6 py-3 text-base font-bold text-gray-600 bg-white border-2 border-gray-200 hover:bg-gray-100 hover:text-gray-800 rounded-xl transition-all">
             Batal
           </button>
-          <button type="submit" form="portal-form" disabled={isLoading} className="px-8 py-3 text-base font-bold text-white bg-primary-600 hover:bg-primary-700 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-primary-200 active:scale-[0.98] disabled:opacity-70 disabled:shadow-none">
+          <button type="submit" form="portal-form" disabled={isLoading || isDuplicate} className="px-8 py-3 text-base font-bold text-white bg-primary-600 hover:bg-primary-700 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-primary-200 active:scale-[0.98] disabled:opacity-70 disabled:shadow-none">
             {isLoading ? <Loader2 size={20} className="animate-spin" /> : null} 
             {isLoading ? 'Menyimpan...' : 'Simpan Data'}
           </button>

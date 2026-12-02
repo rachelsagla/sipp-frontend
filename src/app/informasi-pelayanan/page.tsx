@@ -22,6 +22,14 @@ export default function InformasiPelayananPublikPage() {
   const [selectedKategori, setSelectedKategori] = useState('');
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search');
+    if (q) {
+      setSearchTerm(q);
+      setDebouncedSearch(q);
+    }
+  }, []);
+
+  useEffect(() => {
     getKategoriPublik().then((res) => setKategori(Array.isArray(res) ? res : res?.data || [])).catch(console.error);
   }, []);
 
@@ -53,14 +61,14 @@ export default function InformasiPelayananPublikPage() {
       <TopBar />
       <Header />
 
-      <main className="min-h-screen bg-white py-12 md:py-16 px-4">
-        <div className="container mx-auto max-w-5xl">
+      <main className="min-h-screen bg-white">
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
           {/* HEADER SECTION + SEARCH & FILTER */}
-          <section className="rounded-3xl bg-primary-700 text-white px-6 py-10 md:px-12 md:py-12 mb-10 shadow-xl shadow-gray-300/60">
+          <section className="rounded-2xl bg-primary-700 text-white px-6 py-8 sm:px-8 md:px-12 md:py-12 mb-10 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
               <div className="max-w-xl">
-                <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">
                   Informasi Pelayanan
                 </h1>
                 <p className="text-white/80 text-base leading-relaxed">
@@ -84,7 +92,7 @@ export default function InformasiPelayananPublikPage() {
                   placeholder="Cari layanan berdasarkan judul..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-transparent bg-white text-gray-900 placeholder:text-gray-400 focus:ring-4 focus:ring-primary-100 outline-none transition-all text-sm"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-transparent bg-white text-gray-900 placeholder:text-gray-400 focus:ring-4 focus:ring-primary-100 outline-none transition-all text-base sm:text-sm"
                 />
               </div>
 
@@ -93,7 +101,7 @@ export default function InformasiPelayananPublikPage() {
                 <select
                   value={selectedKategori}
                   onChange={(e) => setSelectedKategori(e.target.value)}
-                  className="w-full pl-10 pr-10 py-3.5 rounded-xl border border-transparent bg-white text-gray-900 focus:ring-4 focus:ring-primary-100 outline-none transition-all text-sm appearance-none cursor-pointer font-medium"
+                  className="w-full pl-10 pr-10 py-3.5 rounded-xl border border-transparent bg-white text-gray-900 focus:ring-4 focus:ring-primary-100 outline-none transition-all text-base sm:text-sm appearance-none cursor-pointer font-medium"
                 >
                   <option value="">Semua Kategori</option>
                   {kategori?.map((k: any) => (
@@ -140,7 +148,7 @@ export default function InformasiPelayananPublikPage() {
                     <Link 
                       href={`/informasi-pelayanan/${item?.id}`} 
                       key={item?.id}
-                      className="block w-full h-[400px] relative rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 group overflow-hidden"
+                      className="flex flex-col w-full h-full min-h-[400px] relative rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 group overflow-hidden"
                     >
                       {/* Garis Aksen Kiri */}
                       <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-top duration-300 z-20"></div>
@@ -148,7 +156,7 @@ export default function InformasiPelayananPublikPage() {
                       {/* Gradien Halus Saat Hover */}
                       <div className="absolute inset-0 bg-gradient-to-r from-primary-50/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10"></div>
 
-                      <div className="relative h-28 w-full bg-slate-800 z-10">
+                      <div className="relative h-28 w-full shrink-0 bg-slate-800 z-10">
                         <Image 
                           src="/card-photos.jpeg" 
                           alt="Gedung BKPSDM" 
@@ -168,16 +176,16 @@ export default function InformasiPelayananPublikPage() {
                         />
                       </div>
 
-                      <div className="relative pt-10 px-6 pb-6 flex flex-col h-[272px] z-10">
-                        <h3 className="text-[18px] font-bold text-gray-900 mb-2 line-clamp-2 leading-snug group-hover:text-primary-600 transition-colors text-center">
+                      <div className="relative pt-10 px-6 pb-6 flex flex-col flex-1 z-10">
+                        <h3 className="text-[18px] font-bold text-gray-900 mb-2 line-clamp-2 break-words leading-snug group-hover:text-primary-600 transition-colors text-center">
                           {item?.judul}
                         </h3>
                         
-                        <p className="text-[13px] text-gray-500 text-left leading-relaxed line-clamp-5 mb-4 flex-1">
+                        <p className="text-[13px] text-gray-500 text-left leading-relaxed line-clamp-5 break-words mb-4 flex-1">
                           {item?.deskripsi}
                         </p>
 
-                        <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <div className="mt-auto pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-primary-600 font-bold text-sm">
                             <span>Lihat Detail</span>
                             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -192,7 +200,7 @@ export default function InformasiPelayananPublikPage() {
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300 max-w-xl mx-auto animate-fade-in">
+                <div className="flex flex-col items-center text-center px-6 py-16 bg-white rounded-2xl border border-dashed border-gray-300 max-w-xl mx-auto animate-fade-in">
                   <div className="w-14 h-14 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mb-4">
                     <Search size={24} />
                   </div>

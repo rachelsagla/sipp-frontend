@@ -100,7 +100,10 @@ export default function AdminPortalPage() {
       }
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Gagal menyimpan data');
+      const pesanValidasi = error.response?.data?.errors
+        ? Object.values(error.response.data.errors).flat().join(' ')
+        : '';
+      toast.error(pesanValidasi || error.response?.data?.message || 'Gagal menyimpan data');
       throw error;
     }
   };
@@ -214,6 +217,7 @@ export default function AdminPortalPage() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         initialData={editData}
+        portalList={portal}
         onSubmit={handleSave}
       />
 

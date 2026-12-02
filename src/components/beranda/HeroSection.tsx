@@ -2,12 +2,22 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  runningText?: string;
+  runningTextAktif?: boolean;
+}
+
+export default function HeroSection({ runningText, runningTextAktif = true }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-
+//buat ganti vidio atau gambar 
   const GANTI_KE_VIDEO = true; 
+  //yang betul link pertama 
   const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
+
+  //link mingyu semua di bawah ini 
+  //const CLOUDINARY_VIDEO_URL =  "https://res.cloudinary.com/izlxajph/video/upload/v1796193283/WhatsApp_Video_2026-12-02_at_14.32.24.mp4"
+ //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796193424/WhatsApp_Video_2026-12-02_at_14.34.10.mp4"
 
   useEffect(() => {
     let rafId: number;    
@@ -33,7 +43,7 @@ export default function HeroSection() {
     };
   }, []);
 
-  // --- RUMUS ANIMASI ---
+ 
   const paddingX = progress * 24; 
   const borderRadius = progress * 24; 
   const imageScale = 1 - (progress * 0.05); 
@@ -63,30 +73,13 @@ export default function HeroSection() {
             }}
           >
             {GANTI_KE_VIDEO ? (
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="w-full h-full object-cover"
-                poster="/hero-bg.jpg" 
-              >
+              <video autoPlay muted loop playsInline className="w-full h-full object-cover" poster="/hero-bg.jpg">
                 <source src={CLOUDINARY_VIDEO_URL} type="video/mp4" />
-                Browser Anda tidak mendukung video tag.
               </video>
             ) : (
-              <div 
-                className="w-full h-full bg-cover bg-no-repeat"
-                style={{ 
-                  backgroundImage: "url('/hero-bg.jpg')",
-                  backgroundPosition: 'center 41%', 
-                }}
-              />
+              <div className="w-full h-full bg-cover bg-no-repeat" style={{ backgroundImage: "url('/hero-bg.jpg')", backgroundPosition: 'center 41%' }} />
             )}
             
-            {/* ==================================================== */}
-            {/* REVISI OVERLAY: Pakai warna hitam pekat di kiri       */}
-            {/* ==================================================== */}
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/20"></div>
           </div>
 
@@ -107,6 +100,30 @@ export default function HeroSection() {
               <p className="text-sm md:text-base text-primary-100 leading-relaxed max-w-xl drop-shadow-md">
                 Satu pintu informasi dan layanan administrasi kepegawaian untuk ASN dan masyarakat Kabupaten Buleleng.
               </p>
+
+              {/* ========================================================= */}
+              {/* RUNNING TEXT DINAMIS DARI API                             */}
+              {/* ========================================================= */}
+              {runningTextAktif && runningText && runningText.trim() !== '' && (
+                <div className="relative w-full max-w-lg mt-8 overflow-hidden flex items-center">
+                  {/* Gradient Fade Kiri */}
+                  <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-black/50 to-transparent z-10 pointer-events-none"></div>
+                  
+                  {/* Teks Berjalan */}
+                  <div className="flex whitespace-nowrap animate-marquee">
+                    {/* Tampilkan teks dari admin, di-ulang biar seamless */}
+                    <span className="text-xs md:text-sm font-medium tracking-widest uppercase text-amber-400/90 pr-12">
+                      {runningText} • 
+                    </span>
+                    <span className="text-xs md:text-sm font-medium tracking-widest uppercase text-amber-400/90 pr-12">
+                      {runningText} • 
+                    </span>
+                  </div>
+
+                  {/* Gradient Fade Kanan */}
+                  <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-black/50 to-transparent z-10 pointer-events-none"></div>
+                </div>
+              )}
             </div>
           </div>
         </div>

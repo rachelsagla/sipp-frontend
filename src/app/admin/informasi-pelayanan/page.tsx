@@ -52,7 +52,10 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Gagal menyimpan kategori');
+      const pesanValidasi = error?.response?.data?.errors
+        ? Object.values(error.response.data.errors).flat().join(' ')
+        : '';
+      toast.error(pesanValidasi || error?.response?.data?.message || 'Gagal menyimpan kategori');
     } finally {
       setIsLoading(false);
     }

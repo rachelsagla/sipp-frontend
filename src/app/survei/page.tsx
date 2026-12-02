@@ -14,7 +14,6 @@ const SCALE = [
   { v: 5, t: "Puas" }, { v: 6, t: "Sangat Puas" },
 ];
 
-// Sesuai Docs API terbaru
 const PEKERJAAN_OPTIONS = [
   "ASN", "Swasta", "Pelajar/Mahasiswa", "Pensiunan", "TNI",
   "Wirausaha", "Petani/Nelayan", "Lainnya", "POLRI",
@@ -26,7 +25,7 @@ const MIN_FILL_SECONDS = 30;
 
 /* ---------- Style helpers (hanya tampilan) ---------- */
 const inputCls = (err?: string) =>
-  `w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:ring-4 ${
+  `w-full rounded-xl border bg-white px-4 py-3 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:ring-4 ${
     err
       ? "border-danger-500 bg-danger-50 focus:border-danger-500 focus:ring-danger-50"
       : "border-gray-200 hover:border-gray-300 focus:border-primary-500 focus:ring-primary-100"
@@ -48,8 +47,8 @@ const FieldError = ({ msg }: { msg?: string }) =>
 const Req = () => <span className="text-danger-500 ml-0.5">*</span>;
 
 const SectionTitle = ({ title, desc }: { title: string; desc: string }) => (
-  <div className="text-center mb-8">
-    <h2 className="text-2xl font-bold text-gray-900 tracking-tight">{title}</h2>
+  <div className="text-center mb-6 sm:mb-8">
+    <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">{title}</h2>
     <p className="text-sm text-gray-500 mt-1.5">{desc}</p>
   </div>
 );
@@ -177,8 +176,8 @@ export default function SurveiPublikPage() {
         ...form,
         umur: parseInt(form.umur),
         no_hp: form.no_hp.replace(/[\s-]/g, ''),
-        is_disabilitas: form.is_disabilitas === "true", // Kirim sebagai boolean
-        jenis_disabilitas: form.is_disabilitas === "true" ? form.jenis_disabilitas : null, // Null jika false
+        is_disabilitas: form.is_disabilitas === "true",
+        jenis_disabilitas: form.is_disabilitas === "true" ? form.jenis_disabilitas : null,
         jawaban: Object.entries(form.jawaban).map(([id, nilai]) => ({
           pertanyaan_id: id,
           nilai
@@ -233,8 +232,8 @@ export default function SurveiPublikPage() {
 
   if (!data) {
     return (
-      <div className="container mx-auto px-4 py-12 max-w-3xl animate-fadeIn">
-        <div className="bg-white p-10 md:p-16 rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 w-full flex flex-col items-center text-center">
+      <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 animate-fadeIn">
+        <div className="bg-white p-8 md:p-16 rounded-2xl shadow-sm border border-gray-200 w-full flex flex-col items-center text-center">
           <div className="w-24 h-24 bg-danger-50 text-danger-500 rounded-full flex items-center justify-center mb-6 ring-8 ring-danger-50">
             <CalendarX size={44} strokeWidth={1.5} />
           </div>
@@ -255,7 +254,7 @@ export default function SurveiPublikPage() {
   const progressPct = totalQ > 0 ? Math.round((answeredQ / totalQ) * 100) : 0;
 
   const renderQ = (type: string, color: string) => data.pertanyaan.filter((q: any) => q.dipakai_untuk.includes(type)).map((q: any, i: number) => (
-    <div key={q.id} className="border border-gray-200 rounded-2xl p-5 md:p-6 bg-white mb-4 shadow-sm transition-shadow hover:shadow-md">
+    <div key={q.id} className="border border-gray-200 rounded-xl p-4 sm:p-5 md:p-6 bg-white mb-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start gap-3 mb-5">
         <span className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 transition-colors ${
           form.jawaban[q.id] !== undefined ? `${color} text-white shadow-sm` : "bg-gray-100 text-gray-500"
@@ -273,16 +272,16 @@ export default function SurveiPublikPage() {
             type="button"
             key={opt.v}
             onClick={() => setForm({ ...form, jawaban: { ...form.jawaban, [q.id]: opt.v } })}
-            className={`flex flex-col items-center justify-center py-3 px-1 rounded-xl border-2 transition-all duration-200 ${
+            className={`flex flex-col items-center justify-center py-2 sm:py-3 px-1 rounded-xl border-2 transition-all duration-200 ${
               form.jawaban[q.id] === opt.v
                 ? `${color} text-white border-transparent shadow-md -translate-y-0.5`
                 : "bg-white border-gray-100 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
             }`}
           >
-            <span className={`text-xl font-bold ${form.jawaban[q.id] === opt.v ? "text-white" : "text-gray-800"}`}>
+            <span className={`text-lg sm:text-xl font-bold ${form.jawaban[q.id] === opt.v ? "text-white" : "text-gray-800"}`}>
               {opt.v}
             </span>
-            <span className={`text-[10px] md:text-[11px] text-center leading-tight mt-1 ${form.jawaban[q.id] === opt.v ? "text-white/90 font-medium" : "text-gray-400"}`}>
+            <span className={`text-[9px] sm:text-[11px] text-center leading-tight mt-1 ${form.jawaban[q.id] === opt.v ? "text-white/90 font-medium" : "text-gray-400"}`}>
               {opt.t}
             </span>
           </button>
@@ -292,15 +291,15 @@ export default function SurveiPublikPage() {
   ));
 
   return (
-    <div className={`container mx-auto px-4 py-10 md:py-14 ${step === 0 ? "max-w-5xl" : "max-w-4xl"}`}>
+    <div className={`w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 ${step === 0 ? "max-w-5xl" : "max-w-4xl"}`}>
       <div style={{ position: "absolute", left: "-9999px", opacity: 0 }} aria-hidden="true">
         <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" />
       </div>
 
       {step === 0 && (
         <div className="animate-fadeIn">
-          <section className="rounded-3xl bg-primary-700 text-white shadow-xl shadow-gray-300/60">
-            <div className="grid lg:grid-cols-12 gap-10 items-center px-6 py-10 md:px-12 md:py-14">
+          <section className="rounded-2xl bg-primary-700 text-white shadow-sm border border-primary-800">
+            <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center px-5 py-8 sm:px-8 md:px-12 md:py-14">
               <div className="lg:col-span-7">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="h-px w-8 bg-white/60" />
@@ -309,29 +308,29 @@ export default function SurveiPublikPage() {
                   </span>
                 </div>
 
-                <h1 className="text-3xl md:text-4xl xl:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl xl:text-5xl font-extrabold leading-tight tracking-tight mb-4">
                   Survei Kepuasan dan Persepsi Pelayanan BKPSDM
                 </h1>
-                <p className="text-base text-white/80 max-w-xl leading-relaxed mb-8">
+                <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed mb-8">
                   Partisipasi Bapak/Ibu sangat berarti dalam membantu kami meningkatkan kualitas pelayanan BKPSDM.
                 </p>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => { setStep(1); window.scrollTo(0, 0); }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3 text-sm font-bold text-primary-800 shadow-md transition-all hover:bg-gray-50 hover:shadow-lg active:scale-[0.98]"
-                  >
-                    Mulai Survei <ArrowRight size={18} />
-                  </button>
-                  <p className="text-sm text-white/70">
-                    Dengan melanjutkan, Anda menyetujui kebijakan privasi kami.
-                  </p>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => { setStep(1); window.scrollTo(0, 0); }}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3 text-sm font-bold text-primary-800 shadow-md transition-all hover:bg-gray-50 hover:shadow-lg active:scale-[0.98]"
+                    >
+                      Mulai Survei <ArrowRight size={18} />
+                    </button>
+                    <p className="text-xs sm:text-sm text-white/70">
+                      Dengan melanjutkan, Anda menyetujui kebijakan privasi kami.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
               <div className="hidden lg:block lg:col-span-5" aria-hidden="true">
-                <div className="mx-auto max-w-sm rounded-2xl bg-white p-6 text-gray-900 shadow-2xl">
+                <div className="mx-auto max-w-sm rounded-xl bg-white p-6 text-gray-900 shadow-xl">
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-3">Contoh tampilan</p>
                   <p className="font-semibold leading-snug mb-5">Seberapa puas Anda terhadap pelayanan yang diterima?</p>
                   <div className="grid grid-cols-6 gap-2 mb-2">
@@ -355,8 +354,8 @@ export default function SurveiPublikPage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 mt-10 md:divide-x divide-gray-200">
-            <div className="md:pr-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 mt-8 md:mt-10 md:divide-x divide-gray-200">
+            <div className="md:pr-6">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-sm font-bold text-primary-700">01</span>
                 <span className="h-px flex-1 bg-gray-200" />
@@ -366,7 +365,7 @@ export default function SurveiPublikPage() {
               <p className="text-sm text-gray-500 leading-relaxed">Mengukur tingkat kepuasan masyarakat terhadap kualitas pelayanan serta persepsi integritas pelayanan di lingkungan BKPSDM.</p>
             </div>
 
-            <div className="md:px-8">
+            <div className="md:px-6">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-sm font-bold text-primary-700">02</span>
                 <span className="h-px flex-1 bg-gray-200" />
@@ -376,7 +375,7 @@ export default function SurveiPublikPage() {
               <p className="text-sm text-gray-500 leading-relaxed">Waktu pengisian survei sekitar 3–5 menit.</p>
             </div>
 
-            <div className="md:pl-8">
+            <div className="md:pl-6">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-sm font-bold text-primary-700">03</span>
                 <span className="h-px flex-1 bg-gray-200" />
@@ -390,25 +389,25 @@ export default function SurveiPublikPage() {
       )}
 
       {step > 0 && (
-        <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 p-6 md:p-10 animate-fadeIn">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-8 md:p-10 animate-fadeIn">
           {step < 4 && (
-            <div className="mb-12 flex items-start max-w-md mx-auto">
+            <div className="mb-8 sm:mb-12 flex items-start max-w-md mx-auto">
               {["Data Diri", "Pertanyaan", "Konfirmasi"].map((l, i) => (
                 <div key={i} className={`flex items-start ${i < 2 ? "flex-1" : ""}`}>
-                  <div className="flex flex-col items-center w-16">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mb-2 transition-all ${
+                  <div className="flex flex-col items-center w-14 sm:w-16">
+                    <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-2 transition-all ${
                       step > i + 1
                         ? "bg-primary-700 text-white"
                         : step === i + 1
                         ? "bg-primary-700 text-white ring-4 ring-primary-100 shadow-md"
                         : "bg-gray-100 text-gray-400"
                     }`}>
-                      {step > i + 1 ? <Check size={18} strokeWidth={3} /> : i + 1}
+                      {step > i + 1 ? <Check size={16} strokeWidth={3} /> : i + 1}
                     </div>
-                    <span className={`text-xs font-semibold whitespace-nowrap ${step >= i + 1 ? "text-primary-700" : "text-gray-400"}`}>{l}</span>
+                    <span className={`text-[10px] sm:text-xs font-semibold whitespace-nowrap ${step >= i + 1 ? "text-primary-700" : "text-gray-400"}`}>{l}</span>
                   </div>
                   {i < 2 && (
-                    <div className={`flex-1 h-0.5 mt-5 rounded-full transition-colors ${step > i + 1 ? "bg-primary-700" : "bg-gray-200"}`} />
+                    <div className={`flex-1 h-0.5 mt-4 sm:mt-5 rounded-full transition-colors ${step > i + 1 ? "bg-primary-700" : "bg-gray-200"}`} />
                   )}
                 </div>
               ))}
@@ -416,7 +415,7 @@ export default function SurveiPublikPage() {
           )}
 
           {step === 1 && (
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <SectionTitle title="Data Diri" desc="Lengkapi data diri Anda untuk keperluan analisis demografi." />
 
               <div>
@@ -425,7 +424,7 @@ export default function SurveiPublikPage() {
                 <FieldError msg={errors.nama_pengisi} />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 <div>
                   <label className={labelCls}>No. HP <Req /></label>
                   <input
@@ -469,7 +468,6 @@ export default function SurveiPublikPage() {
                 </div>
               </div>
 
-              {/* 🆕 Pekerjaan dipindah ke sini agar rapi */}
               <div>
                 <label className={labelCls}>Pekerjaan <Req /></label>
                 <select value={form.pekerjaan} className={inputCls(errors.pekerjaan)} onChange={(e) => { setForm({...form, pekerjaan: e.target.value}); if (errors.pekerjaan) setErrors({...errors, pekerjaan: ""}); }}>
@@ -482,7 +480,7 @@ export default function SurveiPublikPage() {
               <div>
                 <label className={labelCls}>Apakah Anda memiliki disabilitas? <Req /></label>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className={`flex items-center gap-3 cursor-pointer rounded-xl border px-4 py-3 transition-all ${
+                  <label className={`flex items-center gap-3 cursor-pointer rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 transition-all ${
                     form.is_disabilitas === "true"
                       ? "border-primary-600 bg-primary-50 ring-4 ring-primary-100"
                       : errors.is_disabilitas ? "border-danger-500 bg-danger-50" : "border-gray-200 bg-white hover:border-gray-300"
@@ -490,7 +488,7 @@ export default function SurveiPublikPage() {
                     <input type="radio" name="is_disabilitas" value="true" checked={form.is_disabilitas === "true"} onChange={() => { setForm({...form, is_disabilitas: "true"}); if(errors.is_disabilitas) setErrors({...errors, is_disabilitas: ""}); }} className="w-4 h-4 text-primary-600 focus:ring-primary-500" />
                     <span className="text-sm font-medium text-gray-800">Ya</span>
                   </label>
-                  <label className={`flex items-center gap-3 cursor-pointer rounded-xl border px-4 py-3 transition-all ${
+                  <label className={`flex items-center gap-3 cursor-pointer rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 transition-all ${
                     form.is_disabilitas === "false"
                       ? "border-primary-600 bg-primary-50 ring-4 ring-primary-100"
                       : errors.is_disabilitas ? "border-danger-500 bg-danger-50" : "border-gray-200 bg-white hover:border-gray-300"
@@ -523,7 +521,6 @@ export default function SurveiPublikPage() {
                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1.5"><Info size={14}/> Anda dapat mengisi survei lebih dari satu kali untuk jenis layanan yang berbeda.</p>
               </div>
 
-              {/* 🆕 Tanggal Menerima Layanan dipindah ke paling bawah */}
               <div>
                 <label className={labelCls}>Tanggal Menerima Layanan <Req /></label>
                 <input type="date" max={new Date().toISOString().split('T')[0]} value={form.tanggal_menerima_layanan} className={inputCls(errors.tanggal_menerima_layanan)} onChange={(e) => { setForm({...form, tanggal_menerima_layanan: e.target.value}); if (errors.tanggal_menerima_layanan) setErrors({...errors, tanggal_menerima_layanan: ""}); }} />
@@ -535,7 +532,7 @@ export default function SurveiPublikPage() {
                 <p>Semua field bertanda <span className="text-danger-500 font-bold">*</span> wajib diisi. Data Anda tidak akan ditampilkan ke publik.</p>
               </div>
 
-              <div className="flex justify-end pt-6 border-t border-gray-100 mt-8">
+              <div className="flex justify-end pt-5 sm:pt-6 border-t border-gray-100 mt-6 sm:mt-8">
                 <button type="button" onClick={handleNext} className={btnPrimary}>
                   Lanjut <ChevronRight size={18} />
                 </button>
@@ -544,10 +541,10 @@ export default function SurveiPublikPage() {
           )}
 
           {step === 2 && (
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <SectionTitle title="Penilaian Layanan" desc="Berikan penilaian sesuai pengalaman Anda terhadap layanan BKPSDM." />
 
-              <div className="bg-primary-50 border border-primary-100 text-primary-800 p-4 rounded-xl text-sm flex items-center gap-3 font-medium">
+              <div className="bg-primary-50 border border-primary-100 text-primary-800 p-4 rounded-xl text-xs sm:text-sm flex items-start sm:items-center gap-3 font-medium">
                 <Info size={18} className="shrink-0" /> Beri penilaian skala 1 (Sangat Tidak Puas) hingga 6 (Sangat Puas).
               </div>
 
@@ -562,29 +559,29 @@ export default function SurveiPublikPage() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-lg font-bold text-primary-700 flex items-center gap-3 pb-1">
-                  <div className="w-1.5 h-6 bg-primary-700 rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
+                <h3 className="text-base sm:text-lg font-bold text-primary-700 flex items-center gap-3 pb-1">
+                  <div className="w-1.5 h-5 sm:h-6 bg-primary-700 rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
                 </h3>
                 {renderQ("IKM", "bg-primary-700")}
               </div>
 
-              <div className="space-y-4 pt-8 border-t-2 border-dashed border-gray-200">
-                <h3 className="text-lg font-bold text-success-600 flex items-center gap-3 pb-1">
-                  <div className="w-1.5 h-6 bg-success-500 rounded-full"></div> Anti Korupsi (IPAK)
+              <div className="space-y-4 pt-6 sm:pt-8 border-t-2 border-dashed border-gray-200">
+                <h3 className="text-base sm:text-lg font-bold text-success-600 flex items-center gap-3 pb-1">
+                  <div className="w-1.5 h-5 sm:h-6 bg-success-500 rounded-full"></div> Anti Korupsi (IPAK)
                 </h3>
                 {renderQ("IPAK", "bg-success-600")}
               </div>
 
               <div className="pt-4">
                 <label className={labelCls}>Saran / Masukan <span className="text-gray-400 font-normal">(Opsional)</span></label>
-                <textarea value={form.saran} className={`${inputCls()} resize-none`} rows={4} placeholder="Sampaikan saran atau masukan Anda..." onChange={(e) => setForm({...form, saran: e.target.value})} />
+                <textarea value={form.saran} className={`${inputCls()} resize-none`} rows={3} placeholder="Sampaikan saran atau masukan Anda..." onChange={(e) => setForm({...form, saran: e.target.value})} />
               </div>
 
-              <div className="flex justify-between pt-6 border-t border-gray-100 mt-8">
-                <button type="button" onClick={() => setStep(1)} className={btnGhost}>
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-5 sm:pt-6 border-t border-gray-100 mt-6 sm:mt-8">
+                <button type="button" onClick={() => setStep(1)} className={`${btnGhost} w-full sm:w-auto`}>
                   <ChevronLeft size={18} /> Kembali
                 </button>
-                <button type="button" onClick={handleNext} className={btnPrimary}>
+                <button type="button" onClick={handleNext} className={`${btnPrimary} w-full sm:w-auto`}>
                   Lanjut <ChevronRight size={18} />
                 </button>
               </div>
@@ -592,14 +589,14 @@ export default function SurveiPublikPage() {
           )}
 
           {step === 3 && (
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <SectionTitle title="Konfirmasi" desc="Periksa kembali data dan jawaban Anda sebelum dikirim." />
 
-              <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                <div className="bg-gray-50 px-5 py-4 border-b border-gray-200 font-bold text-gray-800 flex items-center gap-2">
+              <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-gray-50 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200 font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
                   <div className="w-1.5 h-5 bg-primary-700 rounded-full"></div> Data Responden
                 </div>
-                <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 sm:gap-y-4 text-sm">
                   {Object.entries({
                     Nama: form.nama_pengisi,
                     "No. HP": form.no_hp,
@@ -611,33 +608,33 @@ export default function SurveiPublikPage() {
                     Layanan: data.jenis_layanan.find((j:any) => j.id === form.jenis_layanan_survei_id)?.nama_jenis,
                     "Tgl Menerima Layanan": form.tanggal_menerima_layanan,
                   }).map(([k, v]) => (
-                    <div key={k} className="flex flex-col border-b border-gray-100 pb-3 md:border-none md:pb-0">
-                      <span className="text-gray-500 text-xs mb-1 uppercase tracking-wide">{k}</span>
-                      <span className="font-semibold text-gray-900">{v}</span>
+                    <div key={k} className="flex flex-col border-b border-gray-100 pb-2 sm:pb-3 md:border-none md:pb-0">
+                      <span className="text-gray-500 text-[11px] sm:text-xs mb-0.5 sm:mb-1 uppercase tracking-wide">{k}</span>
+                      <span className="font-semibold text-gray-900 text-sm sm:text-base">{v}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                <div className="bg-gray-50 px-5 py-4 border-b border-gray-200 font-bold text-gray-800 flex items-center gap-2">
+              <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-gray-50 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200 font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
                   <div className="w-1.5 h-5 bg-primary-700 rounded-full"></div> Ringkasan Jawaban
                 </div>
-                <div className="p-5 space-y-3">
+                <div className="p-4 sm:p-5 space-y-3">
                   {data.pertanyaan.map((q: any, idx: number) => (
-                    <div key={q.id} className="flex justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0 items-start gap-4">
-                      <span className="text-sm text-gray-700 leading-relaxed"><span className="font-bold text-gray-400 mr-1">{idx + 1}.</span> {q.teks_pertanyaan}</span>
-                      <span className="font-bold text-primary-700 bg-primary-50 border border-primary-100 min-w-[2.25rem] text-center px-3 py-1 rounded-lg shrink-0">{form.jawaban[q.id]}</span>
+                    <div key={q.id} className="flex justify-between border-b border-gray-100 pb-2 sm:pb-3 last:border-0 last:pb-0 items-start gap-3 sm:gap-4">
+                      <span className="text-xs sm:text-sm text-gray-700 leading-relaxed"><span className="font-bold text-gray-400 mr-1">{idx + 1}.</span> {q.teks_pertanyaan}</span>
+                      <span className="font-bold text-primary-700 bg-primary-50 border border-primary-100 min-w-[2rem] sm:min-w-[2.25rem] text-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-md sm:rounded-lg shrink-0 text-xs sm:text-sm">{form.jawaban[q.id]}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex justify-between pt-6 border-t border-gray-100 mt-8">
-                <button type="button" onClick={() => setStep(2)} disabled={submitting} className={btnGhost}>
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-5 sm:pt-6 border-t border-gray-100 mt-6 sm:mt-8">
+                <button type="button" onClick={() => setStep(2)} disabled={submitting} className={`${btnGhost} w-full sm:w-auto`}>
                   <ChevronLeft size={18} /> Kembali
                 </button>
-                <button type="button" onClick={handleSubmit} disabled={submitting} className={btnPrimary}>
+                <button type="button" onClick={handleSubmit} disabled={submitting} className={`${btnPrimary} w-full sm:w-auto`}>
                   {submitting ? "Mengirim..." : "Kirim Survei"}
                 </button>
               </div>
@@ -645,14 +642,14 @@ export default function SurveiPublikPage() {
           )}
 
           {step === 4 && (
-            <div className="text-center py-14 space-y-4 max-w-md mx-auto animate-fadeIn">
-              <div className="w-24 h-24 bg-success-100 text-success-500 rounded-full flex items-center justify-center mx-auto mb-6 ring-8 ring-success-50">
-                <CheckCircle2 size={50} />
+            <div className="text-center py-10 sm:py-14 space-y-4 max-w-md mx-auto animate-fadeIn">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 bg-success-100 text-success-500 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 ring-8 ring-success-50">
+                <CheckCircle2 size={40} className="sm:w-[50px] sm:h-[50px]" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Terima Kasih atas Partisipasi Anda</h2>
-              <p className="text-gray-600 leading-relaxed">Jawaban Anda telah berhasil kami terima. Masukan Anda sangat berarti untuk peningkatan kualitas pelayanan BKPSDM Kabupaten Buleleng.</p>
-              <div className="pt-8">
-                <button type="button" onClick={() => window.location.href = '/'} className={btnPrimary}>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Terima Kasih atas Partisipasi Anda</h2>
+              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">Jawaban Anda telah berhasil kami terima. Masukan Anda sangat berarti untuk peningkatan kualitas pelayanan BKPSDM Kabupaten Buleleng.</p>
+              <div className="pt-6 sm:pt-8">
+                <button type="button" onClick={() => window.location.href = '/'} className={`${btnPrimary} w-full sm:w-auto`}>
                   Kembali ke Beranda
                 </button>
               </div>

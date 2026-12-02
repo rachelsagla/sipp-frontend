@@ -153,7 +153,7 @@ export default function DashboardPage() {
     <div className="-mt-6 px-8 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
         <h2 className="text-xl font-bold text-gray-900">Beranda Admin</h2>
-        <p className="text-sm text-gray-500 mt-1">Ringkasan data SIPP BKPSDM</p>
+        {/* <p className="text-sm text-gray-500 mt-1">Ringkasan data SIPP BKPSDM</p> */}
       </div>
 
       {/* 5 KARTU STATISTIK */}

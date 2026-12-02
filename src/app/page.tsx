@@ -118,14 +118,14 @@
         <Header />
         
         <main className="bg-white">
-          <HeroSection />
+          <HeroSection runningText={data.running_text} runningTextAktif={data.running_text_aktif} />
 
           <div className="relative bg-white">
             
             {/* Running Text */}
-            <div className="relative z-40 -mt-7 w-full">
+            {/* <div className="relative z-40 -mt-7 w-full">
               <RunningText text={data.running_text} aktif={data.running_text_aktif} />
-            </div>
+            </div> */}
 
             {/* Konten Bawah */}
             <div className="container mx-auto px-4 mt-8 pb-20">

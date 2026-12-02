@@ -34,8 +34,9 @@ export default function PortalAplikasiPublikPage() {
       <TopBar />
       <Header />
 
-      <main className="min-h-screen bg-gray-50 py-10 md:py-14 px-4">
-        <div className="container mx-auto max-w-5xl">
+      {/* 🆕 Standardisasi Container: py-8 md:py-12, padding x responsif */}
+      <main className="min-h-screen bg-gray-50/50 py-8 md:py-12">
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* BANNER */}
           <section className="rounded-3xl bg-primary-700 text-white px-6 py-8 md:px-10 md:py-10 mb-8 shadow-lg shadow-gray-300/60">
@@ -59,55 +60,52 @@ export default function PortalAplikasiPublikPage() {
           </section>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="bg-white p-5 rounded-2xl border border-gray-200">
-                  <div className="flex items-start gap-4">
-                    <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
-                    <div className="flex-1 space-y-2.5">
+                <div key={i} className="w-32 sm:w-36 flex flex-col items-center">
+                  <div className="flex flex-col items-center gap-4 w-full">
+                    <Skeleton className="w-24 h-24 rounded-full shrink-0" />
+                    <div className="w-full space-y-2.5 flex flex-col items-center">
                       <Skeleton className="h-5 w-2/3" />
                       <Skeleton className="h-4 w-full" />
                     </div>
                   </div>
-                  <Skeleton className="h-4 w-1/2 mt-5" />
+                  <Skeleton className="h-4 w-1/2 mt-3" />
                 </div>
               ))}
             </div>
           ) : apps.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
               {apps.map((app) => (
                 <a
                   key={app.id}
                   href={app.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative flex flex-col h-full overflow-hidden bg-white p-5 rounded-2xl border border-gray-200 hover:border-primary-300 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+                  className="group relative flex flex-col items-center text-center w-32 sm:w-36 hover:-translate-y-2 transition-transform duration-500"
                 >
-                  {/* Garis Aksen Kiri */}
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-top duration-300"></div>
-
-                  <div className="flex items-start gap-4 flex-1">
+                  <div className="flex flex-col items-center gap-4 flex-1 w-full">
                     {app.logo ? (
-                      <img src={app.logo} alt={app.nama} className="w-14 h-14 object-cover rounded-xl border border-gray-200 shrink-0 bg-white" />
+                      <img src={app.logo} alt={app.nama} className="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-full border-4 border-white shadow-lg ring-1 ring-gray-200 shrink-0 bg-white group-hover:scale-110 group-hover:ring-4 group-hover:ring-primary-200 group-hover:shadow-xl transition-all duration-500" />
                     ) : (
-                      <div className="w-14 h-14 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-2xl shrink-0 group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-primary-50 border-4 border-white ring-1 ring-gray-200 shadow-lg text-primary-600 flex items-center justify-center font-bold text-3xl shrink-0 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white group-hover:ring-4 group-hover:ring-primary-200 transition-all duration-500">
                         {app.nama.charAt(0)}
                       </div>
                     )}
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-base text-gray-900 group-hover:text-primary-600 transition-colors truncate">
+                    <div className="w-full min-w-0">
+                      <h3 className="font-bold text-base text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-2 break-words">
                         {app.nama}
                       </h3>
-                      <p className="text-sm text-gray-500 leading-snug mt-1 line-clamp-2">
+                      <p className="text-xs sm:text-sm text-gray-500 leading-snug mt-1 line-clamp-2 break-words">
                         {app.deskripsi_singkat}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-gray-400 truncate">{getHost(app.url)}</span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 shrink-0">
+                  <div className="mt-3 flex flex-col items-center gap-1 w-full">
+                    <span className="text-[11px] font-medium text-gray-400 truncate max-w-full">{getHost(app.url)}</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 shrink-0 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300">
                       Buka
                       <ExternalLink size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
