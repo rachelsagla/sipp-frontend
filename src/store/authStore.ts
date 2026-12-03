@@ -39,7 +39,7 @@ export const useAuthStore = create<AuthState>()(
           try {
             await api.post('/auth/logout');
           } catch (error: any) {
-            if (error?.response?.status !== 401) {
+            if (error?.response?.status !== 401 && error?.response?.status !== 419) {
               console.error('Gagal logout dari server:', error);
             }
           }
@@ -65,10 +65,10 @@ export const useAuthStore = create<AuthState>()(
           // getProfile() mengembalikan data langsung
           const response = await getProfile();
           
-          // 👇 PERBAIKAN TIPE: Casting ke any agar TS tidak protes
+          //  PERBAIKAN TIPE: Casting ke any agar TS tidak protes
           const userData = response as any;
 
-          // 👇 SESUAI DOCS: Flag must_change_password ada di root response
+          //  Flag must_change_password ada di root response
           const mustChange = userData?.must_change_password === true;
 
           set({
@@ -91,8 +91,7 @@ export const useAuthStore = create<AuthState>()(
       name: 'sipp-auth',
       partialize: (state) => ({
         token: state.token,
-        // Jangan simpan mustChangePassword di localStorage
-        // agar selalu di-fetch fresh dari API
+       
       }),
     }
   )
