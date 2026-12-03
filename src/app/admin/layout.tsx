@@ -42,7 +42,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (mounted && !isLoading && user && mustChangePassword && pathname !== '/admin/change-password') {
-      router.replace('/admin/change-password');
+      router.replace(user.role === 'operator' ? '/operator/wajib-ganti-password' : '/admin/change-password');
     }
   }, [mounted, isLoading, user, mustChangePassword, pathname, router]);
 
@@ -87,25 +87,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const visibleMenu = menuItems.filter((item) => item.roles.includes(user.role));
   const currentMenu = menuItems.find((item) => pathname.startsWith(item.href));
   const nipDisplay = user.nip || '-';
+  const activeIndex = visibleMenu.findIndex((item) => pathname.startsWith(item.href));
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      <aside className={`bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 z-10 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-20' : 'w-64'}`}>
+      <aside className={`bg-primary-700 flex flex-col fixed inset-y-0 left-0 z-10 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-20' : 'w-64'}`}>
         
         {/* HEADER */}
-        <div className={`p-5 border-b border-gray-100 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+        <div className={`p-5 border-b border-white/10 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <img src="/logo-placeholder.svg" alt="Logo" className="w-8 h-8 shrink-0" />
+            <img src="/logo-bkpsdm.png" alt="Logo" className="w-9 h-9 shrink-0 rounded-full bg-white p-1 object-contain" />
             {!isCollapsed && (
               <div className="whitespace-nowrap">
-                {/* 👇 UKURAN FONT SUDAH DIPERBAIKI 👇 */}
-                <p className="font-bold text-gray-900 text-sm leading-tight">SIPP BKPSDM</p>
-                <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                {/*UKURAN FONT*/}
+                <p className="font-bold text-white text-sm leading-tight">SIPP BKPSDM</p>
+                <p className="text-xs text-white/70 capitalize">{user.role}</p>
               </div>
             )}
           </div>
           {!isCollapsed && (
-            <button onClick={toggleSidebar} className="text-gray-400 hover:text-primary-700 transition">
+            <button onClick={toggleSidebar} className="text-white/70 hover:text-white transition">
               <Menu size={20} />
             </button>
           )}
@@ -113,7 +114,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {isCollapsed && (
           <div className="flex justify-center mt-4">
-            <button onClick={toggleSidebar} className="text-gray-400 hover:text-primary-700 transition p-2 bg-gray-50 hover:bg-gray-100 rounded-lg">
+            <button onClick={toggleSidebar} className="text-white/70 hover:text-white transition p-2 bg-white/10 hover:bg-white/20 rounded-lg">
               <Menu size={20} />
             </button>
           </div>
@@ -121,16 +122,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* MENU LIST */}
         <nav className="flex-1 overflow-y-auto py-4 overflow-x-hidden">
-          <ul className="space-y-1 px-3">
+          <ul className="relative flex flex-col gap-2 pl-3">
+            <div
+              className={`pointer-events-none absolute left-3 right-0 top-0 h-11 rounded-l-full bg-gray-50 transition-[transform,opacity] duration-300 ease-in-out ${activeIndex < 0 ? 'opacity-0' : 'opacity-100'}`}
+              style={{ transform: `translateY(${Math.max(activeIndex, 0) * 3.25}rem)` }}
+            >
+              <span className="absolute right-0 -top-5 h-5 w-5 rounded-br-full bg-transparent shadow-[5px_5px_0_5px] shadow-gray-50" />
+              <span className="absolute right-0 -bottom-5 h-5 w-5 rounded-tr-full bg-transparent shadow-[5px_-5px_0_5px] shadow-gray-50" />
+            </div>
             {visibleMenu.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);
               return (
-                <li key={item.href}>
+                <li key={item.href} className="relative z-10">
                   <Link
                     href={item.href}
                     title={isCollapsed ? item.label : undefined}
-                    className={`flex items-center rounded-lg text-sm font-medium transition ${isCollapsed ? 'justify-center p-3' : 'px-3 py-2.5 gap-3'} ${isActive ? 'bg-primary-600 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}
+                    className={`flex h-11 items-center mr-3 rounded-lg text-sm font-medium transition-colors duration-300 ${isCollapsed ? 'justify-center p-3' : 'px-3 py-2.5 gap-3'} ${isActive ? 'text-primary-700' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
                   >
                     <Icon size={18} className="shrink-0" />
                     {!isCollapsed && <span className="whitespace-nowrap">{item.label}</span>}
@@ -142,20 +150,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* PROFIL & LOGOUT */}
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-white/10">
           <Link
             href="/admin/profile"
             className={`flex items-center gap-3 mb-4 hover:opacity-80 transition-opacity cursor-pointer ${isCollapsed ? 'justify-center' : ''}`}
             title={isCollapsed ? "Buka Profil Saya" : undefined}
           >
-            <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-sm shrink-0">
               {user.name?.charAt(0) || '?'}
             </div>
             {!isCollapsed && (
               <div className="overflow-hidden">
                 {/* 👇 UKURAN FONT SUDAH DIPERBAIKI 👇 */}
-                <p className="text-xs font-semibold text-gray-900 truncate">{user.name}</p>
-                <p className="text-xs text-gray-500 truncate">NIP: {nipDisplay}</p>
+                <p className="text-xs font-semibold text-white truncate">{user.name}</p>
+                <p className="text-xs text-white/70 truncate">NIP: {nipDisplay}</p>
               </div>
             )}
           </Link>
@@ -164,7 +172,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             onClick={handleLogout}
             disabled={isLoggingOut}
             title={isCollapsed ? 'Keluar' : undefined}
-            className={`flex items-center gap-2 text-sm font-medium text-danger-600 hover:text-danger-700 transition disabled:opacity-50 ${isCollapsed ? 'justify-center w-full p-2' : ''}`}
+            className={`flex items-center gap-2 text-sm font-medium text-white/80 hover:text-white transition disabled:opacity-50 ${isCollapsed ? 'justify-center w-full p-2' : ''}`}
           >
             {isLoggingOut ? <Loader2 size={16} className="animate-spin shrink-0" /> : <LogOut size={16} className="shrink-0" />}
             {!isCollapsed && <span>{isLoggingOut ? 'Memproses...' : 'Keluar'}</span>}
@@ -192,7 +200,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <p className="text-sm font-bold text-gray-900 leading-tight">{user.name}</p>
                 <p className="text-xs text-gray-500">NIP: {nipDisplay}</p>
               </div>
-              <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+              <div className="w-9 h-9 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-sm shrink-0">
                 {user.name?.charAt(0) || '?'}
               </div>
               <span className="bg-primary-100 text-primary-700 text-xs font-bold px-2 py-1 rounded-md capitalize">

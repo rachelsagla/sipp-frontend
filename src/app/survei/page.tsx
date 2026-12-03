@@ -253,7 +253,15 @@ export default function SurveiPublikPage() {
   const answeredQ = Object.keys(form.jawaban).length;
   const progressPct = totalQ > 0 ? Math.round((answeredQ / totalQ) * 100) : 0;
 
-  const renderQ = (type: string, color: string) => data.pertanyaan.filter((q: any) => q.dipakai_untuk.includes(type)).map((q: any, i: number) => (
+  // 🆕 PEMISAHAN PERTANYAAN (ANTI DUPLIKAT)
+  // IKM Section: ambil yang ada IKM atau IPKP, tapi BUKAN IPAK (biar gak dobel)
+  const ikmQuestions = data.pertanyaan.filter((q: any) =>
+    (q.dipakai_untuk.includes("IKM") || q.dipakai_untuk.includes("IPKP")) && !q.dipakai_untuk.includes("IPAK")
+  );
+  // IPAK Section: ambil semua yang ada IPAK
+  const ipakQuestions = data.pertanyaan.filter((q: any) => q.dipakai_untuk.includes("IPAK"));
+
+  const renderQ = (questions: any[], color: string) => questions.map((q: any, i: number) => (
     <div key={q.id} className="border border-gray-200 rounded-xl p-4 sm:p-5 md:p-6 bg-white mb-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start gap-3 mb-5">
         <span className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 transition-colors ${
@@ -562,14 +570,15 @@ export default function SurveiPublikPage() {
                 <h3 className="text-base sm:text-lg font-bold text-primary-700 flex items-center gap-3 pb-1">
                   <div className="w-1.5 h-5 sm:h-6 bg-primary-700 rounded-full"></div> Persepsi Kualitas (IKM/IPKP)
                 </h3>
-                {renderQ("IKM", "bg-primary-700")}
+                {renderQ(ikmQuestions, "bg-primary-700")}
               </div>
 
+              {/* 🆕 SECTION IPAK (Hanya Menampilkan Pertanyaan IPAK, Termasuk yang IKM+IPAK) */}
               <div className="space-y-4 pt-6 sm:pt-8 border-t-2 border-dashed border-gray-200">
                 <h3 className="text-base sm:text-lg font-bold text-success-600 flex items-center gap-3 pb-1">
                   <div className="w-1.5 h-5 sm:h-6 bg-success-500 rounded-full"></div> Anti Korupsi (IPAK)
                 </h3>
-                {renderQ("IPAK", "bg-success-600")}
+                {renderQ(ipakQuestions, "bg-success-600")}
               </div>
 
               <div className="pt-4">

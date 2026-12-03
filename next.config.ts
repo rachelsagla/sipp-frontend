@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
 
   cacheComponents: true,
   partialPrefetching: true,
+
+  // Hanya validasi "instant navigation" pada halaman yang secara eksplisit memintanya (dev saja)
+  experimental: {
+    instantInsights: {
+      validationLevel: 'manual-warning',
+    },
+  },
+
   turbopack: {
     rules: {
       "*.css": {
@@ -13,7 +21,7 @@ const nextConfig: NextConfig = {
     },
   },
 
- 
+
   images: {
     remotePatterns: [
       {
@@ -22,7 +30,7 @@ const nextConfig: NextConfig = {
         port: '8000',
         pathname: '/storage/**',
       },
-   
+
     ],
   },
 };

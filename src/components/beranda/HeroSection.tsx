@@ -13,11 +13,11 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
 //buat ganti vidio atau gambar 
   const GANTI_KE_VIDEO = true; 
   //yang betul link pertama 
- const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
+ //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
 
   //link mingyu semua di bawah ini 
   //const CLOUDINARY_VIDEO_URL =  "https://res.cloudinary.com/izlxajph/video/upload/v1796193283/WhatsApp_Video_2026-12-02_at_14.32.24.mp4"
- //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796193424/WhatsApp_Video_2026-12-02_at_14.34.10.mp4"
+ const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796193424/WhatsApp_Video_2026-12-02_at_14.34.10.mp4"
   //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796195663/WhatsApp_Video_2026-12-02_at_15.13.50.mp4"
   useEffect(() => {
     let rafId: number;    
