@@ -25,7 +25,7 @@ export default function AdminChangePasswordPage() {
   return (
     <div className={`relative w-full overflow-hidden ${mustChangePassword ? 'h-screen' : 'h-[calc(100dvh-8rem)] rounded-3xl'}`}>
 
-      {/* BACKGROUND (sama seperti halaman login) */}
+      {/* BACKGROUND*/}
       <div className="absolute inset-0 z-0">
         <Image
           src="/gedung-bkpsdm.png"
@@ -39,7 +39,7 @@ export default function AdminChangePasswordPage() {
 
       <div className={`relative z-10 h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 flex items-center justify-center gap-12 ${mustChangePassword ? 'lg:justify-between' : '2xl:justify-between'}`}>
 
-        {/* LOGO + SIPP BKPSDM (pojok kiri atas, hanya tampil di layar besar) */}
+        {/* LOGO + SIPP BKPSDM */}
         <div className={`${mustChangePassword ? 'hidden lg:inline-flex' : 'hidden 2xl:inline-flex'} absolute top-6 left-12 items-center gap-3 rounded-full bg-white/90 backdrop-blur-sm pl-2 pr-5 py-2 shadow-md`}>
           <Image
             src="/logo-bkpsdm.png"
@@ -51,7 +51,7 @@ export default function AdminChangePasswordPage() {
           <span className="text-sm font-bold text-gray-900 tracking-wide">SIPP BKPSDM</span>
         </div>
 
-        {/* PANEL KIRI: KEAMANAN AKUN (hanya tampil di layar besar) */}
+        {/* PANEL KIRI*/}
         <div className={`${mustChangePassword ? 'hidden lg:block' : 'hidden 2xl:block'} max-w-lg text-white`}>
           <div className="w-14 h-14 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-white mb-8 border border-white/20">
             <Lock size={28} />
@@ -76,7 +76,7 @@ export default function AdminChangePasswordPage() {
           </ul>
         </div>
 
-        {/* KARTU KACA: FORM (KODE ASLI TIDAK DIUBAH) */}
+
         <div className="w-full max-w-md max-h-full overflow-y-auto bg-white/90 backdrop-blur-xl border border-white/50 rounded-3xl shadow-2xl p-5 sm:p-6 lg:p-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-11 h-11 shrink-0 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center">

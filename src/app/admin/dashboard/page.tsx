@@ -26,7 +26,7 @@ const formatDate = (dateString: string) => {
   }).format(date);
 };
 
-// 🆕 Fungsi bantuan untuk menentukan mutu dan warna (Menggunakan style asli)
+// Fungsi bantuan untuk menentukan mutu dan warna 
 const getMutuInfo = (skor: number) => {
   if (skor >= 88.31) return { huruf: "A", className: "bg-success-100 text-success-600" };
   if (skor >= 76.61) return { huruf: "B", className: "bg-primary-100 text-primary-600" };
@@ -153,10 +153,9 @@ export default function DashboardPage() {
     <div className="-mt-6 px-8 pb-6 max-w-7xl mx-auto space-y-6 relative">
       <div className="mb-2 flex justify-between items-center mt-2">
         <h2 className="text-xl font-bold text-gray-900">Beranda Admin</h2>
-        {/* <p className="text-sm text-gray-500 mt-1">Ringkasan data SIPP BKPSDM</p> */}
-      </div>
+              </div>
 
-      {/* 5 KARTU STATISTIK */}
+      {/*  KARTU STATISTIK */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {statCards.map((card, idx) => (
           <div key={idx} className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
@@ -206,7 +205,7 @@ export default function DashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-4 border-t pt-4">
             {ikmData.map((item, index) => {
-              // 🆕 Ambil info mutu berdasarkan skor (style pill seperti aslinya)
+              // Ambil info mutu berdasarkan skor
               const mutuInfo = getMutuInfo(item.value);
               
               return (

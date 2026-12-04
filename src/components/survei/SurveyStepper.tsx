@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { showToast } from "@/lib/toast";
 import api from "@/lib/axios";
 import { CheckCircle2, ChevronRight, ChevronLeft, Info } from "lucide-react";
+import Recaptcha from "./Recaptcha";
 
 const SCALE = [
   { v: 1, t: "Sangat Tidak Puas" }, { v: 2, t: "Tidak Puas" },
@@ -23,6 +24,11 @@ export default function SurveyStepper() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiData, setApiData] = useState<any>(null);
+
+  // reCAPTCHA v2: aktif hanya jika NEXT_PUBLIC_RECAPTCHA_SITE_KEY diisi
+  const captchaEnabled = !!process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   
   const [formData, setFormData] = useState({
     nama_pengisi: "", no_hp: "", jenis_kelamin: "", umur: "",
@@ -65,6 +71,9 @@ export default function SurveyStepper() {
   };
 
   const handleSubmit = async () => {
+    if (captchaEnabled && !captchaToken) {
+      return showToast.warning({ message: "Centang \"Saya bukan robot\" terlebih dahulu." });
+    }
     setIsSubmitting(true);
     try {
       const payload = {
@@ -80,11 +89,13 @@ export default function SurveyStepper() {
         jenis_disabilitas: formData.is_disabilitas === "true" ? formData.jenis_disabilitas : null,
         saran: formData.saran,
         jawaban: Object.entries(formData.jawaban).map(([id, nilai]) => ({ pertanyaan_id: id, nilai })),
+        ...(captchaEnabled && { captcha_token: captchaToken }),
       };
       
       await api.post("/public/survei/submit", payload);
       setStep(4);
     } catch (err: any) {
+      setCaptchaReset((n) => n + 1); // token captcha sekali pakai, minta centang ulang
       if (err.response?.status === 422) {
         const errors = err.response.data.errors;
         const firstErr = Object.values(errors)[0] as string[];
@@ -286,9 +297,14 @@ export default function SurveyStepper() {
               ))}
             </div>
           </div>
+          {captchaEnabled && (
+            <div className="flex justify-center pt-2">
+              <Recaptcha onVerify={setCaptchaToken} resetKey={captchaReset} />
+            </div>
+          )}
           <div className="flex justify-between pt-6 border-t mt-8">
             <button onClick={() => { setStep(2); window.scrollTo(0,0); }} disabled={isSubmitting} className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all"><ChevronLeft size={18} /> Kembali</button>
-            <button onClick={handleSubmit} disabled={isSubmitting} className="bg-primary-700 hover:bg-primary-800 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-primary-200 disabled:opacity-50">
+            <button onClick={handleSubmit} disabled={isSubmitting || (captchaEnabled && !captchaToken)} className="bg-primary-700 hover:bg-primary-800 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-primary-200 disabled:opacity-50">
               {isSubmitting ? "Mengirim..." : "Kirim Survei"}
             </button>
           </div>

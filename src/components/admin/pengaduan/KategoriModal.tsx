@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 
 export default function KategoriModal({ isOpen, onClose, onSuccess, editData }: any) {
   const [namaKategori, setNamaKategori] = useState('');
-  const [urutan, setUrutan] = useState(1);
+  const [urutan, setUrutan] = useState<number | ''>('');
   const [bidangId, setBidangId] = useState('');
   const [bidangList, setBidangList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,11 +25,11 @@ export default function KategoriModal({ isOpen, onClose, onSuccess, editData }: 
 
     if (editData) {
       setNamaKategori(editData.nama_kategori || '');
-      setUrutan(editData.urutan || 1);
+      setUrutan(editData.urutan || '');
       setBidangId(editData.bidang_id || '');
     } else {
       setNamaKategori('');
-      setUrutan(1);
+      setUrutan('');
       setBidangId('');
     }
   }, [editData, isOpen]);
@@ -40,7 +40,17 @@ export default function KategoriModal({ isOpen, onClose, onSuccess, editData }: 
     
     setIsLoading(true);
     try {
-      const payload = { nama_kategori: namaKategori, urutan: Number(urutan), bidang_id: bidangId };
+      // Urutan dikosongkan saat tambah baru -> otomatis di urutan paling akhir
+      let finalUrutan: number | '' = urutan;
+      if (finalUrutan === '' && !editData) {
+        try {
+          const res: any = await api.get('/admin/kategori-pengaduan');
+          const list = res?.data?.data || res?.data || res || [];
+          const max = Array.isArray(list) ? Math.max(0, list.length, ...list.map((k: any) => Number(k.urutan) || 0)) : 0;
+          finalUrutan = max + 1;
+        } catch {}
+      }
+      const payload = { nama_kategori: namaKategori, bidang_id: bidangId, ...(finalUrutan !== '' && { urutan: Number(finalUrutan) }) };
       
       if (editData) {
         await api.put(`/admin/kategori-pengaduan/${editData.id}`, payload);
@@ -101,7 +111,8 @@ export default function KategoriModal({ isOpen, onClose, onSuccess, editData }: 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Urutan Tampil</label>
             <input 
-              type="number" value={urutan} onChange={e => setUrutan(Number(e.target.value))}
+              type="number" min={1} value={urutan} onChange={e => setUrutan(e.target.value === '' ? '' : Number(e.target.value))}
+              placeholder="Opsional, kosongkan untuk otomatis di urutan terakhir"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-700 focus:border-primary-700 focus:outline-none" 
             />
           </div>

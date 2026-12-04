@@ -208,7 +208,7 @@ export default function TabHasil({
                 <button
                   onClick={() => handleExport("excel")}
                   disabled={loadingExcel !== null || loadingPdf !== null}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-success-50 text-success-700 border border-success-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-success-100 transition-colors disabled:opacity-50"
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2 bg-success-50 text-success-700 border border-success-200 px-4 py-2 rounded-lg text-sm font-semibold enabled:hover:bg-success-100 transition-colors disabled:cursor-not-allowed ${loadingExcel === "semua" ? "opacity-60" : ""}`}
                 >
                   {loadingExcel === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
                   Semua (Excel)
@@ -216,7 +216,7 @@ export default function TabHasil({
                 <button
                   onClick={() => handleExport("pdf")}
                   disabled={loadingExcel !== null || loadingPdf !== null}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-danger-50 text-danger-700 border border-danger-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-danger-100 transition-colors disabled:opacity-50"
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2 bg-danger-50 text-danger-700 border border-danger-200 px-4 py-2 rounded-lg text-sm font-semibold enabled:hover:bg-danger-100 transition-colors disabled:cursor-not-allowed ${loadingPdf === "semua" ? "opacity-60" : ""}`}
                 >
                   {loadingPdf === "semua" ? <Loader2 size={16} className="animate-spin" /> : <FileIcon size={16} />}
                   Semua (PDF)

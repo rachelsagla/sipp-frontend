@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { showToast } from "@/lib/toast";
 import api from "@/lib/axios";
+import Recaptcha from "@/components/survei/Recaptcha";
 import {
   CheckCircle2, ChevronRight, ChevronLeft, Info, Target, Clock,
   ShieldCheck, ArrowRight, CalendarX, AlertCircle, Check,
@@ -70,6 +71,11 @@ export default function SurveiPublikPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [honeypot, setHoneypot] = useState("");
   const startTime = useRef<number>(0);
+
+  // reCAPTCHA v2: aktif hanya jika NEXT_PUBLIC_RECAPTCHA_SITE_KEY diisi
+  const captchaEnabled = !!process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   useEffect(() => {
     api.get("/public/survei/form")
@@ -170,6 +176,11 @@ export default function SurveiPublikPage() {
       return;
     }
 
+    if (captchaEnabled && !captchaToken) {
+      showToast.warning({ message: 'Centang "Saya bukan robot" terlebih dahulu.' });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
@@ -184,11 +195,13 @@ export default function SurveiPublikPage() {
         })),
         website: honeypot,
         form_loaded_at: startTime.current || Date.now(),
+        ...(captchaEnabled && { captcha_token: captchaToken }),
       };
 
       await api.post("/public/survei/submit", payload);
       setStep(4);
     } catch (err: any) {
+      setCaptchaReset((n) => n + 1); // token captcha sekali pakai, minta centang ulang
       if (err?.response?.status === 429) {
         showToast.error({ message: "Terlalu banyak percobaan. Mohon tunggu 1 menit sebelum mencoba lagi." });
         return;
@@ -307,7 +320,7 @@ export default function SurveiPublikPage() {
       {step === 0 && (
         <div className="animate-fadeIn">
           <section className="rounded-2xl bg-primary-700 text-white shadow-sm border border-primary-800">
-            <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center px-5 py-8 sm:px-8 md:px-12 md:py-14">
+            <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center px-5 py-8 sm:px-8 md:px-12 md:py-10">
               <div className="lg:col-span-7">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="h-px w-8 bg-white/60" />
@@ -316,18 +329,18 @@ export default function SurveiPublikPage() {
                   </span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl md:text-4xl xl:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight tracking-tight mb-4">
                   Survei Kepuasan dan Persepsi Pelayanan BKPSDM
                 </h1>
-                <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed mb-8">
+                <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed mb-6">
                   Partisipasi Bapak/Ibu sangat berarti dalam membantu kami meningkatkan kualitas pelayanan BKPSDM.
                 </p>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="flex flex-col items-start gap-3">
                     <button
                       type="button"
                       onClick={() => { setStep(1); window.scrollTo(0, 0); }}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3 text-sm font-bold text-primary-800 shadow-md transition-all hover:bg-gray-50 hover:shadow-lg active:scale-[0.98]"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-8 py-3.5 text-base font-bold text-primary-800 shadow-md transition-all hover:bg-gray-50 hover:shadow-lg active:scale-[0.98]"
                     >
                       Mulai Survei <ArrowRight size={18} />
                     </button>
@@ -573,7 +586,7 @@ export default function SurveiPublikPage() {
                 {renderQ(ikmQuestions, "bg-primary-700")}
               </div>
 
-              {/* 🆕 SECTION IPAK (Hanya Menampilkan Pertanyaan IPAK, Termasuk yang IKM+IPAK) */}
+              {/*  SECTION IPAK (Hanya Menampilkan Pertanyaan IPAK, Termasuk yang IKM+IPAK) */}
               <div className="space-y-4 pt-6 sm:pt-8 border-t-2 border-dashed border-gray-200">
                 <h3 className="text-base sm:text-lg font-bold text-success-600 flex items-center gap-3 pb-1">
                   <div className="w-1.5 h-5 sm:h-6 bg-success-500 rounded-full"></div> Anti Korupsi (IPAK)
@@ -639,11 +652,17 @@ export default function SurveiPublikPage() {
                 </div>
               </div>
 
+              {captchaEnabled && (
+                <div className="flex justify-center">
+                  <Recaptcha onVerify={setCaptchaToken} resetKey={captchaReset} />
+                </div>
+              )}
+
               <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-5 sm:pt-6 border-t border-gray-100 mt-6 sm:mt-8">
                 <button type="button" onClick={() => setStep(2)} disabled={submitting} className={`${btnGhost} w-full sm:w-auto`}>
                   <ChevronLeft size={18} /> Kembali
                 </button>
-                <button type="button" onClick={handleSubmit} disabled={submitting} className={`${btnPrimary} w-full sm:w-auto`}>
+                <button type="button" onClick={handleSubmit} disabled={submitting || (captchaEnabled && !captchaToken)} className={`${btnPrimary} w-full sm:w-auto`}>
                   {submitting ? "Mengirim..." : "Kirim Survei"}
                 </button>
               </div>

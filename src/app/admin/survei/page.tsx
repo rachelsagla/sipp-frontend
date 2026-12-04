@@ -311,7 +311,7 @@ export default function AdminSurvei() {
         />
       )}
 
-      <FormModal modal={modal} setModal={setModal} formData={formData} setFormData={setFormData} onSave={handleSave} />
+      <FormModal modal={modal} setModal={setModal} formData={formData} setFormData={setFormData} onSave={handleSave} layananList={layananList} />
       <DetailRespondenModal detailRes={detailRes} setDetailRes={setDetailRes} />
       <DeleteRespondenModal deleteTarget={deleteTarget} setDeleteTarget={setDeleteTarget} onConfirm={confirmDeleteResponden} />
       <DeleteEntityModal target={deleteEntityTarget} setTarget={setDeleteEntityTarget} onConfirm={confirmDeleteEntity} isDeleting={isDeletingEntity} />

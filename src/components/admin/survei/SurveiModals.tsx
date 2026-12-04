@@ -1,17 +1,35 @@
 // src/components/admin/survei/SurveiModals.tsx
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Check, Copy, AlertTriangle, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
 
-export function FormModal({ modal, setModal, formData, setFormData, onSave }: any) {
+export function FormModal({ modal, setModal, formData, setFormData, onSave, layananList = [] }: any) {
+  // Jenis layanan baru: kosongkan urutan bawaan supaya tulisan "opsional" terlihat
+  useEffect(() => {
+    if (modal.type === "jenis-layanan" && !modal.data?.id) {
+      setFormData((prev: any) => ({ ...prev, urutan: "" }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modal.type, modal.data]);
+
   if (!modal.type) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    // Jenis layanan baru tanpa urutan -> otomatis di urutan paling akhir
+    if (modal.type === "jenis-layanan" && !modal.data?.id && !formData.urutan) {
+      const max = Math.max(0, layananList.length, ...layananList.map((l: any) => Number(l.urutan) || 0));
+      formData.urutan = max + 1;
+    }
+    onSave(e);
+  };
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-8">
         <div className="flex justify-between items-center mb-6 border-b pb-4"><h3 className="font-bold text-lg">{modal.data?.id ? "Edit" : "Tambah"} {modal.type}</h3><button onClick={() => setModal({ type: null, data: null })} className="text-gray-400 hover:text-danger-500"><X size={24} /></button></div>
-        <form onSubmit={onSave} className="space-y-5 text-sm">
+        <form onSubmit={handleSubmit} className="space-y-5 text-sm">
           {modal.type === "periode" && (
             <>
               <div><label className="block mb-2 font-medium">Nama Periode</label><input type="text" required className="w-full border border-gray-300 rounded-lg p-3" value={formData.nama || ''} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
@@ -31,7 +49,7 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave }: an
           {modal.type === "jenis-layanan" && (
             <>
               <div><label className="block mb-2 font-medium">Nama Jenis Layanan</label><input type="text" required className="w-full border border-gray-300 rounded-lg p-3" value={formData.nama_jenis || ''} onChange={e => setFormData({...formData, nama_jenis: e.target.value})} /></div>
-              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" required className="w-full border border-gray-300 rounded-lg p-3" value={formData.urutan || ''} onChange={e => setFormData({...formData, urutan: e.target.value})} /></div>
+              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" min={1} placeholder="Opsional, kosongkan untuk otomatis di urutan terakhir" className="w-full border border-gray-300 rounded-lg p-3" value={formData.urutan || ''} onChange={e => setFormData({...formData, urutan: e.target.value})} /></div>
               <div className="flex items-center gap-2 mt-4"><input type="checkbox" id="statusJL" className="w-4 h-4" checked={formData.status === true || formData.status === 1} onChange={e => setFormData({...formData, status: e.target.checked})} /><label htmlFor="statusJL" className="font-medium">Status Aktif</label></div>
             </>
           )}
@@ -61,6 +79,10 @@ export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
             <div>
               <span className="text-gray-500 block text-xs mb-1">Nama</span>
               <b className="text-gray-900">{detailRes.nama_pengisi}</b>
+            </div>
+             <div>
+              <span className="text-gray-500 block text-xs mb-1">No. HP</span>
+              <b className="text-gray-900">{detailRes.no_hp || '-'}</b>
             </div>
             <div>
               <span className="text-gray-500 block text-xs mb-1">Jenis Kelamin</span>

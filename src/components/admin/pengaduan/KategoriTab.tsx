@@ -24,7 +24,13 @@ export default function KategoriTab() {
         getDaftarPengaduanAdmin()
       ]);
       
-      setKategori(resKategori?.data?.data || resKategori?.data || resKategori || []);
+      const listKategori = resKategori?.data?.data || resKategori?.data || resKategori || [];
+      // Tampilkan sesuai nomor urutan (yang belum punya urutan ditaruh paling bawah)
+      setKategori(
+        Array.isArray(listKategori)
+          ? [...listKategori].sort((a: any, b: any) => (a?.urutan ?? 9999) - (b?.urutan ?? 9999))
+          : listKategori
+      );
       setPengaduanList(resPengaduan?.data?.data || resPengaduan?.data || resPengaduan || []);
     } catch (error) {
       console.error(error);

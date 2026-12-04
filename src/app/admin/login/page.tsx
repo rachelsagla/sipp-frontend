@@ -8,9 +8,8 @@ export default function LoginPage() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
 
-      {/* ========================================================= */}
-      {/* BACKGROUND FULL SCREEN (Gambar Gedung)                    */}
-      {/* ========================================================= */}
+     
+ {/* BACKGROUND FULL SCREEN (Gambar Gedung)                    */}
       <div className="absolute inset-0 z-0">
         <Image
           src="/gedung-bkpsdm.png"
@@ -23,9 +22,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/20"></div>
       </div>
 
-      {/* ========================================================= */}
-      {/* KONTEN: BRANDING (KIRI) + KARTU KACA (KANAN)              */}
-      {/* ========================================================= */}
+   {/* KONTEN: BRANDING (KIRI) + KARTU KACA (KANAN)              */}
       <div className="relative z-10 min-h-screen w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 flex items-center justify-center lg:justify-between gap-12">
 
         {/* LOGO + SIPP BKPSDM (pojok kiri atas, hanya tampil di layar besar) */}
