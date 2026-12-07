@@ -89,6 +89,9 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
     if (filterMode === 'tanggal' && (!dari || !sampai)) {
       return toast.error('Harap isi kedua tanggal (Dari & Sampai).');
     }
+    if (filterMode === 'tanggal' && dari > sampai) {
+      return toast.error('Rentang tanggal tidak valid.');
+    }
 
     setIsPreviewing(true);
     setPreviewData(null);
@@ -106,6 +109,9 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
   };
 
   const handleDownload = async (type: 'excel' | 'pdf') => {
+    if (filterMode === 'tanggal' && dari && sampai && dari > sampai) {
+      return toast.error('Tanggal awal tidak boleh setelah tanggal akhir.');
+    }
     if (type === 'excel') setIsDownloadingExcel(true);
     else setIsDownloadingPdf(true);
 

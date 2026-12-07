@@ -140,6 +140,16 @@ export default function DetailModal({ isOpen, onClose, pengaduanId, onForward, o
                   </p>
                 </div>
               )}
+
+              {data?.is_auto_closed && (
+                <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 flex items-start gap-3">
+                  <Info className="text-warning-500 shrink-0 mt-0.5" size={20} />
+                  <p className="text-sm text-gray-800">
+                    <strong>Ditutup Otomatis</strong> — {data.close_type === 'auto_baru' ? 'tidak diteruskan ke operator' : 'pengadu tidak konfirmasi'}
+                    {data.diselesaikan_pada && ` pada ${new Date(data.diselesaikan_pada).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`}.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

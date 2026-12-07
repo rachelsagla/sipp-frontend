@@ -67,10 +67,12 @@ export default function DaftarPengaduanTab() {
     diteruskan: data.filter((d: any) => d?.status === 'baru_diteruskan').length,
     diproses: data.filter((d: any) => d?.status === 'diproses').length,
     menunggu: data.filter((d: any) => d?.status === 'menunggu_konfirmasi').length,
-    selesai: data.filter((d: any) => d?.status === 'selesai').length,
+    selesai: data.filter((d: any) => d?.status === 'selesai' && !d?.is_auto_closed).length,
+    otomatis: data.filter((d: any) => d?.is_auto_closed).length,
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, isAutoClosed?: boolean) => {
+    if (isAutoClosed) return <span className="px-2 py-1 bg-gray-200 text-gray-600 rounded text-xs font-semibold">Ditutup Otomatis</span>;
     switch (status?.toLowerCase()) {
       case 'baru': return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">Baru</span>;
       case 'baru_diteruskan': return <span className="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-semibold">Diteruskan</span>;
@@ -108,26 +110,30 @@ export default function DaftarPengaduanTab() {
   return (
     <>
       <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <Card padding="sm">
-            <p className="text-sm text-gray-500 mb-1">Baru</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Baru</p>
             <p className="text-xl font-bold text-gray-800">{counts.baru}</p>
           </Card>
-          <Card padding="sm">
-            <p className="text-sm text-gray-500 mb-1">Diteruskan</p>
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Diteruskan</p>
             <p className="text-xl font-bold text-gray-800">{counts.diteruskan}</p>
           </Card>
-          <Card padding="sm">
-            <p className="text-sm text-gray-500 mb-1">Diproses</p>
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Diproses</p>
             <p className="text-xl font-bold text-gray-800">{counts.diproses}</p>
           </Card>
-          <Card padding="sm">
-            <p className="text-sm text-gray-500 mb-1">Menunggu Konfirmasi</p>
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Menunggu Konfirmasi</p>
             <p className="text-xl font-bold text-gray-800">{counts.menunggu}</p>
           </Card>
-          <Card padding="sm">
-            <p className="text-sm text-gray-500 mb-1">Selesai</p>
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Selesai</p>
             <p className="text-xl font-bold text-gray-800">{counts.selesai}</p>
+          </Card>
+          <Card padding="sm" className="flex flex-col justify-between">
+            <p className="text-sm text-gray-500 mb-1 leading-tight">Ditutup Otomatis</p>
+            <p className="text-xl font-bold text-gray-800">{counts.otomatis}</p>
           </Card>
         </div>
 
@@ -185,7 +191,7 @@ export default function DaftarPengaduanTab() {
                         <p className="font-medium text-gray-900">{item?.kategori?.nama_kategori || '-'}</p>
                         <p className="text-xs text-gray-500">{item?.kategori?.bidang?.nama_bidang || item?.bidang?.nama_bidang || '-'}</p>
                       </td>
-                      <td className="px-6 py-4">{getStatusBadge(item?.status)}</td>
+                      <td className="px-6 py-4">{getStatusBadge(item?.status, item?.is_auto_closed)}</td>
                       <td className="px-6 py-4">
                         {item?.status_kepuasan === 'puas' ? <ThumbsUp className="text-success-500" size={18} /> : 
                          item?.status_kepuasan === 'tidak_puas' ? <ThumbsDown className="text-danger-500" size={18} /> : '-'}

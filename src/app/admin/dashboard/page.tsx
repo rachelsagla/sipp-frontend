@@ -120,7 +120,7 @@ export default function DashboardPage() {
     { title: 'Konten Layanan', value: data.stat_cards?.layanan?.total || 0, sub: `${data.stat_cards?.layanan?.kategori || 0} kategori`, icon: FileText },
     { title: 'Dokumen', value: data.stat_cards?.dokumen?.total || 0, sub: `${data.stat_cards?.dokumen?.total_unduhan || 0} unduhan`, icon: FolderOpen },
     { title: 'Aplikasi Portal', value: data.stat_cards?.portal?.total || 0, sub: `${data.stat_cards?.portal?.aktif || 0} aktif`, icon: Grid },
-    { title: 'Pengaduan', value: data.stat_cards?.pengaduan?.total || 0, sub: `${data.stat_cards?.pengaduan?.baru || 0} baru`, icon: MessageSquare },
+    { title: 'Pengaduan', value: data.stat_cards?.pengaduan?.total || 0, sub: `${data.stat_cards?.pengaduan?.baru || 0} baru${data.stat_cards?.pengaduan?.stale > 0 ? ` · ${data.stat_cards.pengaduan.stale} tertunda` : ''}`, icon: MessageSquare },
     { title: 'Responden Survei', value: activeRespondenCount, sub: 'Responden Periode Aktif', icon: Users },
   ];
 
@@ -134,6 +134,8 @@ export default function DashboardPage() {
   const baru = data.pengaduan?.per_status?.baru || 0;
   const selesai = data.pengaduan?.per_status?.selesai || 0;
   const diprosesAPI = data.pengaduan?.per_status?.diproses || 0;
+  const ditutupOtomatis = data.pengaduan?.penutupan?.ditutup_otomatis || 0;
+  const selesaiFeedback = Math.max(selesai - ditutupOtomatis, 0);
   
   const sisa = totalPengaduan - baru - selesai;
   const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
@@ -141,7 +143,8 @@ export default function DashboardPage() {
   const pengaduanStatusData = [
     { name: 'Baru', value: baru, color: 'var(--color-primary-300)' },
     { name: 'Diproses', value: diprosesFinal, color: 'var(--color-primary-500)' },
-    { name: 'Selesai', value: selesai, color: 'var(--color-primary-800)' },
+    { name: 'Selesai', value: selesaiFeedback, color: 'var(--color-primary-800)' },
+    { name: 'Ditutup Otomatis', value: ditutupOtomatis, color: 'var(--color-gray-400)' },
   ];
 
   const tingkatKepuasanData = [
@@ -385,9 +388,10 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs text-gray-500 font-medium">{item.kode_tiket || item.id}</span>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded ${
+                        item.is_auto_closed ? 'bg-gray-100 text-gray-600' :
                         item.status === 'baru' ? 'bg-warning-100 text-warning-700' :
                         item.status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-success-100 text-success-700'
-                      }`}>{item.status}</span>
+                      }`}>{item.is_auto_closed ? 'ditutup otomatis' : item.status}</span>
                     </div>
                     <p className="text-sm text-gray-800 line-clamp-1 break-all">{item.isi_pengaduan || item.text}</p>
                   </div>

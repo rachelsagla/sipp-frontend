@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import api from "@/lib/axios";
 
 export function FormModal({ modal, setModal, formData, setFormData, onSave, layananList = [], formErrors = {}, setFormErrors }: any) {
-  // Jenis layanan baru: kosongkan urutan bawaan supaya tulisan "opsional" terlihat
+
   useEffect(() => {
     if (modal.type === "jenis-layanan" && !modal.data?.id) {
       setFormData((prev: any) => ({ ...prev, urutan: "" }));
@@ -99,7 +99,7 @@ export function DetailRespondenModal({ detailRes, setDetailRes }: any) {
               <b className="text-gray-900">{detailRes.pendidikan_terakhir}</b>
             </div>
 
-            {/* 4 FIELD BARU DISESUAIKAN DENGAN API DOCS */}
+            
             <div>
               <span className="text-gray-500 block text-xs mb-1">Tanggal Menerima Layanan</span>
               <b className="text-gray-900">{detailRes.tanggal_menerima_layanan || '-'}</b>

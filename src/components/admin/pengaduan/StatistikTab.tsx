@@ -26,22 +26,24 @@ export default function StatistikTab() {
       return itemDate >= start && itemDate <= end;
     });
 
-    let puas = 0, tidak = 0, belum = 0;
+    let puas = 0, tidak = 0, belum = 0, otomatis = 0;
     const mapBar: Record<string, any> = {};
     const mapTable: Record<string, any> = {};
 
     filtered.forEach((d) => {
       if (d.status_kepuasan === 'puas') puas++;
       else if (d.status_kepuasan === 'tidak_puas') tidak++;
+      else if (d.is_auto_closed) otomatis++;
       else belum++;
 
       const kat = d.kategori?.nama_kategori || 'Lainnya';
-      if (!mapBar[kat]) mapBar[kat] = { name: kat, Puas: 0, 'Tidak Puas': 0, 'Belum Feedback': 0 };
-      if (!mapTable[kat]) mapTable[kat] = { name: kat, total: 0, puas: 0, tidak: 0, belum: 0 };
+      if (!mapBar[kat]) mapBar[kat] = { name: kat, Puas: 0, 'Tidak Puas': 0, 'Belum Feedback': 0, 'Ditutup Otomatis': 0 };
+      if (!mapTable[kat]) mapTable[kat] = { name: kat, total: 0, puas: 0, tidak: 0, belum: 0, otomatis: 0 };
 
       mapTable[kat].total++;
       if (d.status_kepuasan === 'puas') { mapBar[kat].Puas++; mapTable[kat].puas++; }
       else if (d.status_kepuasan === 'tidak_puas') { mapBar[kat]['Tidak Puas']++; mapTable[kat].tidak++; }
+      else if (d.is_auto_closed) { mapBar[kat]['Ditutup Otomatis']++; mapTable[kat].otomatis++; }
       else { mapBar[kat]['Belum Feedback']++; mapTable[kat].belum++; }
     });
 
@@ -50,11 +52,12 @@ export default function StatistikTab() {
     const persentaseTidak = totalFeedback > 0 ? Math.round((tidak / totalFeedback) * 100) : 0;
     
     return {
-      stats: { total: filtered.length, puas, tidak, belum, persentasePuas, persentaseTidak, totalFeedback },
+      stats: { total: filtered.length, puas, tidak, belum, otomatis, persentasePuas, persentaseTidak, totalFeedback },
       pieData: [
         { name: 'Puas', value: puas, color: CHART_COLORS.success },
         { name: 'Tidak Puas', value: tidak, color: CHART_COLORS.danger },
         { name: 'Belum Feedback', value: belum, color: CHART_COLORS.grid },
+        { name: 'Ditutup Otomatis', value: otomatis, color: '#9ca3af' },
       ].filter(d => d.value > 0),
       barData: Object.values(mapBar).slice(0, 5),
       tableData: Object.values(mapTable).sort((a: any, b: any) => b.total - a.total)
@@ -116,7 +119,7 @@ export default function StatistikTab() {
                   {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
                 <Tooltip />
-                <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                <Legend verticalAlign="bottom" height={36} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -129,10 +132,11 @@ export default function StatistikTab() {
                 <XAxis type="number" hide />
                 <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
                 <Tooltip />
-                <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                <Legend verticalAlign="bottom" height={36} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="Puas" stackId="a" fill={CHART_COLORS.success} />
                 <Bar dataKey="Tidak Puas" stackId="a" fill={CHART_COLORS.danger} />
                 <Bar dataKey="Belum Feedback" stackId="a" fill={CHART_COLORS.grid} />
+                <Bar dataKey="Ditutup Otomatis" stackId="a" fill="#9ca3af" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -153,6 +157,7 @@ export default function StatistikTab() {
               <th className="p-4 font-semibold text-center text-success-600">Puas</th>
               <th className="p-4 font-semibold text-center text-danger-600">Tidak Puas</th>
               <th className="p-4 font-semibold text-center text-gray-500">Belum Feedback</th>
+              <th className="p-4 font-semibold text-center text-gray-500">Ditutup Otomatis</th>
               <th className="p-4 font-semibold">% Puas</th>
             </tr>
           </thead>
@@ -172,6 +177,7 @@ export default function StatistikTab() {
                   <td className="p-4 text-center text-success-600 font-semibold">{item.puas || '-'}</td>
                   <td className="p-4 text-center text-danger-600 font-semibold">{item.tidak || '-'}</td>
                   <td className="p-4 text-center text-gray-500 font-semibold">{item.belum || '-'}</td>
+                  <td className="p-4 text-center text-gray-500 font-semibold">{item.otomatis || '-'}</td>
                   <td className="p-4 flex items-center gap-3">
                     {hasFeedback ? (
                       <>
@@ -188,7 +194,7 @@ export default function StatistikTab() {
               );
             })}
             {tableData.length === 0 && (
-              <tr><td colSpan={7} className="p-8 text-center text-gray-500">Belum ada data pengaduan.</td></tr>
+              <tr><td colSpan={8} className="p-8 text-center text-gray-500">Belum ada data pengaduan.</td></tr>
             )}
           </tbody>
         </table>

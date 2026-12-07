@@ -87,10 +87,12 @@ export default function DaftarPengaduanOperatorTab() {
     diteruskan: data.filter((d: any) => d?.status === 'baru_diteruskan').length,
     diproses: data.filter((d: any) => d?.status === 'diproses').length,
     menunggu: data.filter((d: any) => d?.status === 'menunggu_konfirmasi').length,
-    selesai: data.filter((d: any) => d?.status === 'selesai').length,
+    selesai: data.filter((d: any) => d?.status === 'selesai' && !d?.is_auto_closed).length,
+    otomatis: data.filter((d: any) => d?.is_auto_closed).length,
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, isAutoClosed?: boolean) => {
+    if (isAutoClosed) return <span className="px-2 py-1 bg-gray-200 text-gray-600 rounded text-xs font-semibold">Ditutup Otomatis</span>;
     switch (status?.toLowerCase()) {
       case 'baru': return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">Baru</span>;
       case 'baru_diteruskan': return <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">Tugas Baru</span>;
@@ -124,8 +126,8 @@ export default function DaftarPengaduanOperatorTab() {
   return (
     <>
       <div className="space-y-6">
-        {/* 5 Card Ringkasan */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 6 Card Ringkasan */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
           <Card padding="sm" className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-gray-500"><RefreshCw size={20}/></div>
             <div>
@@ -159,6 +161,13 @@ export default function DaftarPengaduanOperatorTab() {
             <div>
               <p className="text-xs text-gray-500 mb-0.5">Selesai</p>
               <p className="text-xl font-bold text-gray-800">{counts.selesai}</p>
+            </div>
+          </Card>
+          <Card padding="sm" className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-gray-500"><RefreshCw size={20}/></div>
+            <div>
+              <p className="text-xs text-gray-500 mb-0.5">Ditutup Otomatis</p>
+              <p className="text-xl font-bold text-gray-800">{counts.otomatis}</p>
             </div>
           </Card>
         </div>
@@ -222,9 +231,9 @@ export default function DaftarPengaduanOperatorTab() {
                         <p className="text-xs text-gray-500">{item?.bidang?.nama_bidang || item?.kategori?.bidang?.nama_bidang || '-'}</p>
                       </td>
                       <td className="px-6 py-4">
-                        {getStatusBadge(item?.status)}
+                        {getStatusBadge(item?.status, item?.is_auto_closed)}
                         {item?.status === 'menunggu_konfirmasi' && (
-                          <p className="text-[10px] text-warning-500 mt-1">Auto-selesai: 5 hari</p>
+                          <p className="text-[10px] text-warning-500 mt-1">Auto-selesai: 2 hari kerja</p>
                         )}
                       </td>
                       

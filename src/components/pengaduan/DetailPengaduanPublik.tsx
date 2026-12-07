@@ -14,6 +14,11 @@ import { balasPengaduanPublik, beriFeedbackPublik } from '@/lib/api/pengaduan';
 import Button from '@/components/ui/Button';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
+const PESAN_AUTO_CLOSE: Record<string, string> = {
+  auto_baru: 'Pengaduan ditutup otomatis karena tidak diproses dalam 2 hari kerja.',
+  auto_konfirmasi: 'Pengaduan ditutup otomatis karena konfirmasi tidak diberikan dalam 2 hari kerja.',
+};
+
 interface Props {
   data: any;
   onRefresh: () => void;
@@ -73,7 +78,14 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
         onRefresh();
       }
     } catch (error: any) {
-      showToast.error({ title: 'Gagal', message: error?.response?.data?.message || 'Gagal mengirim feedback.' });
+      const pesanError = String(error?.response?.data?.message || '').toLowerCase();
+      if (error?.response?.status === 422 && pesanError.includes('menunggu konfirmasi')) {
+        // Pengaduan keburu ditutup otomatis saat pengadu membuka halaman ini
+        showToast.error({ title: 'Gagal', message: 'Pengaduan sudah ditutup. Waktu konfirmasi Anda sudah habis.' });
+        onRefresh();
+      } else {
+        showToast.error({ title: 'Gagal', message: error?.response?.data?.message || 'Gagal mengirim feedback.' });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -103,17 +115,19 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
             ? 'bg-warning-100 border-warning-200 text-warning-600'
             : 'bg-primary-50 border-primary-100 text-primary-600'
         }`}>
-          {data?.status === 'selesai' ? <CheckCircle2 size={20} /> : <Clock size={20} />}
+          {data?.status === 'selesai' && !data?.is_auto_closed ? <CheckCircle2 size={20} /> : <Clock size={20} />}
         </div>
         <div>
           <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-0.5">Status Saat Ini</p>
           <h3 className={`text-sm font-bold capitalize ${
             data?.status === 'menunggu_konfirmasi' ? 'text-warning-700' : 'text-gray-900'
           }`}>
-            {data?.status === 'menunggu_konfirmasi' ? 'Menunggu Konfirmasi Anda' : data?.status?.replace('_', ' ') || 'Baru'}
+            {data?.is_auto_closed ? 'Ditutup Otomatis' : data?.status === 'menunggu_konfirmasi' ? 'Menunggu Konfirmasi Anda' : data?.status?.replace('_', ' ') || 'Baru'}
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            {data?.status === 'selesai' 
+            {data?.is_auto_closed
+              ? (PESAN_AUTO_CLOSE[data?.close_type] || 'Pengaduan ditutup otomatis.')
+              : data?.status === 'selesai' 
               ? 'Pengaduan selesai.' 
               : data?.status === 'menunggu_konfirmasi' 
                 ? 'Operator selesai. Mohon beri feedback.' 
@@ -251,8 +265,8 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
             <p className="text-[11px] text-gray-500 mb-1">Kode Tiket</p>
             <h4 className="text-sm font-mono font-bold text-primary-700">{data?.kode_tiket || '-'}</h4>
           </div>
-          <span className={`px-2.5 py-1 border rounded-md text-[11px] font-semibold capitalize ${getStatusColor(data?.status)}`}>
-            {data?.status === 'menunggu_konfirmasi' ? 'Menunggu Konfirmasi' : data?.status?.replace('_', ' ') || 'Baru'}
+          <span className={`px-2.5 py-1 border rounded-md text-[11px] font-semibold capitalize ${getStatusColor(data?.is_auto_closed ? 'auto_closed' : data?.status)}`}>
+            {data?.is_auto_closed ? 'Ditutup Otomatis' : data?.status === 'menunggu_konfirmasi' ? 'Menunggu Konfirmasi' : data?.status?.replace('_', ' ') || 'Baru'}
           </span>
         </div>
 
@@ -355,7 +369,7 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
         ) : (
           <div className="mt-4 border-t border-gray-100 pt-4 flex items-center justify-center gap-2 text-gray-500 bg-gray-50 rounded-lg py-3 text-xs font-medium">
             <Lock size={14} />
-            {data?.status === 'selesai' ? 'Pengaduan sudah selesai.' : 'Anda tidak dapat membalas saat ini.'}
+            {data?.is_auto_closed ? 'Pengaduan sudah ditutup otomatis.' : data?.status === 'selesai' ? 'Pengaduan sudah selesai.' : 'Anda tidak dapat membalas saat ini.'}
           </div>
         )}
       </div>

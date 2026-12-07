@@ -78,15 +78,26 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
     }
   };
 
+  // Tambah N hari kerja (Senin-Jumat), sesuai aturan auto-close backend
+  const tambahHariKerja = (mulai: Date, hari: number) => {
+    const d = new Date(mulai);
+    let sisa = hari;
+    while (sisa > 0) {
+      d.setDate(d.getDate() + 1);
+      const hariKe = d.getDay();
+      if (hariKe !== 0 && hariKe !== 6) sisa--;
+    }
+    return d;
+  };
+
   const getSisaAutoSelesai = () => {
+    if (data?.is_auto_closed) return 'Ditutup otomatis';
     if (data?.status === 'selesai') return 'Selesai';
-    const tanggalPatokan = data?.menunggu_konfirmasi_sejak || data?.diteruskan_pada || data?.created_at;
-    if (!tanggalPatokan) return '-';
-    const SLA_HARI = 5; 
-    const deadline = new Date(tanggalPatokan).getTime() + (SLA_HARI * 24 * 60 * 60 * 1000);
-    const now = new Date().getTime();
-    const selisih = deadline - now;
-    if (selisih < 0) return 'Waktu Habis';
+    // Operator hanya terkena auto-close saat menunggu konfirmasi pengadu (2 hari kerja)
+    if (data?.status !== 'menunggu_konfirmasi' || !data?.menunggu_konfirmasi_sejak) return '-';
+    const deadline = tambahHariKerja(new Date(data.menunggu_konfirmasi_sejak), 2).getTime();
+    const selisih = deadline - new Date().getTime();
+    if (selisih < 0) return 'Segera ditutup';
     const sisaHari = Math.ceil(selisih / (1000 * 60 * 60 * 24));
     return `${sisaHari} hari`;
   };
@@ -123,6 +134,16 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
         <div className="p-6 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-6 bg-gray-50/50">
           
           <div className="flex-1 flex flex-col gap-6">
+
+            {data?.is_auto_closed && (
+              <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 flex items-start gap-3">
+                <AlertTriangle className="text-warning-500 shrink-0 mt-0.5" size={20} />
+                <p className="text-sm text-gray-800">
+                  <strong>Ditutup Otomatis</strong> — {data.close_type === 'auto_baru' ? 'tidak diteruskan ke operator' : 'pengadu tidak konfirmasi'}
+                  {data.diselesaikan_pada && ` pada ${new Date(data.diselesaikan_pada).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`}.
+                </p>
+              </div>
+            )}
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
@@ -236,11 +257,12 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Status</p>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                  data?.is_auto_closed ? 'bg-gray-200 text-gray-600' :
                   status === 'menunggu_konfirmasi' ? 'bg-warning-100 text-warning-700' :
                   status === 'selesai' ? 'bg-success-100 text-success-700' :
                   status === 'diproses' ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-700'
                 }`}>
-                  {status?.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Baru'}
+                  {data?.is_auto_closed ? 'Ditutup Otomatis' : (status?.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Baru')}
                 </span>
               </div>
 

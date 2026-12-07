@@ -1,6 +1,6 @@
 // src/app/survei/page.tsx
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { showToast } from "@/lib/toast";
 import api from "@/lib/axios";
 import Recaptcha from "@/components/survei/Recaptcha";
@@ -101,7 +101,7 @@ export default function SurveiPublikPage() {
     setStep(0);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [step]);
 
