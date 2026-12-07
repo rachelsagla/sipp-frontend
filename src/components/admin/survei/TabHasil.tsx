@@ -16,6 +16,20 @@ function formatBulan(bulan: string) {
   return `${BULAN_LABEL[idx] ?? "-"} ${y ?? ""}`;
 }
 
+// Ubah waktu dari backend (ISO) ke format WITA, contoh: "4 Des 2026, 18:50 WITA"
+function formatWita(value: any) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return String(value);
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Makassar",
+    day: "numeric", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")} WITA`;
+}
+
 export default function TabHasil({
   dataHasil, dataTren, dataResponden, selectedPeriode, setSelectedPeriode,
   periodeList, isSuperAdmin, onDetailClick, onSoftDeleteClick, onOpenTrash
@@ -24,7 +38,7 @@ export default function TabHasil({
 
   const [previewList, setPreviewList] = useState<any[]>([]);
   const [loadingPreview, setLoadingPreview] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false); // 🆕 State Modal
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false); 
 
   const [loadingExcel, setLoadingExcel] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<string | null>(null);
@@ -473,7 +487,7 @@ export default function TabHasil({
                   <td className="p-3">{r.pekerjaan || '-'}</td>
                   <td className="p-3">{r.is_disabilitas ? `Ya - ${r.jenis_disabilitas}` : 'Tidak'}</td>
                   <td className="p-3">{r.jenis_layanan}</td>
-                  <td className="p-3 text-gray-500">{r.submitted_at}</td>
+                  <td className="p-3 text-gray-500">{formatWita(r.submitted_at)}</td>
                   <td className="p-3 text-center flex items-center justify-center gap-2">
                     {!showTrash ? (
                       <>

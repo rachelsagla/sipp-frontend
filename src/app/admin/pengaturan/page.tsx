@@ -2,12 +2,14 @@
 'use client';
 
 import { useState } from 'react';
-import { User, LayoutDashboard, Type, Image as ImageIcon } from 'lucide-react';
+import { User, LayoutDashboard, Type, Image as ImageIcon, FileText, UserCircle } from 'lucide-react';
 
 import TabProfilKontak from '@/components/admin/pengaturan/TabProfilKontak';
 import TabBerandaToggle from '@/components/admin/pengaturan/TabBerandaToggle';
 import TabRunningText from '@/components/admin/pengaturan/TabRunningText';
 import TabLogo from '@/components/admin/pengaturan/TabLogo';
+import TabDataPejabat from '@/components/admin/pengaturan/TabDataPejabat';
+import TabAsetPdf from '@/components/admin/pengaturan/TabAsetPdf';
 
 export default function PengaturanPage() {
   const [activeTab, setActiveTab] = useState<string>('profil');
@@ -17,6 +19,8 @@ export default function PengaturanPage() {
     { id: 'beranda', label: 'Tampilan Beranda', icon: LayoutDashboard },
     { id: 'running-text', label: 'Running Text', icon: Type },
     { id: 'logo', label: 'Logo Instansi', icon: ImageIcon },
+    { id: 'pejabat', label: 'Data Pejabat', icon: UserCircle },
+    { id: 'aset-pdf', label: 'Aset PDF', icon: FileText },
   ];
 
   return (
@@ -27,7 +31,7 @@ export default function PengaturanPage() {
       <div>
         <h1 className="text-xl font-bold text-gray-800">Pengaturan</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Kelola informasi profil instansi, tampilan beranda, running text, dan logo.
+          Kelola informasi profil instansi, tampilan beranda, running text, logo, dan aset PDF.
         </p>
       </div>
 
@@ -64,6 +68,8 @@ export default function PengaturanPage() {
           {activeTab === 'beranda' && <TabBerandaToggle />}
           {activeTab === 'running-text' && <TabRunningText />}
           {activeTab === 'logo' && <TabLogo />}
+          {activeTab === 'pejabat' && <TabDataPejabat />}
+          {activeTab === 'aset-pdf' && <TabAsetPdf />}
         </div>
       </div>
     </div>

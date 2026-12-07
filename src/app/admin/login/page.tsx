@@ -51,7 +51,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md bg-white/80 backdrop-blur-xl border border-white/40 rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-10">
 
           <div className="w-full mb-6">
-            <span className="block h-1 w-10 rounded-full bg-primary-600 mb-4"></span>
+            {/* <span className="block h-1 w-10 rounded-full bg-primary-600 mb-4"></span> */}
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
               Selamat Datang
             </h2>

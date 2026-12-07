@@ -89,7 +89,7 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
             style={{ opacity: textOpacity, transition: 'opacity 0.1s ease-out' }}
           >
             <div className="max-w-2xl">
-              <div className="w-16 h-1 bg-primary-500 mb-6 rounded-full"></div>
+              {/* <div className="w-16 h-1 bg-primary-500 mb-6 rounded-full"></div> */}
               <p className="text-sm md:text-base font-semibold text-primary-300 mb-3 tracking-widest uppercase">
                 Portal Resmi BKPSDM Kabupaten Buleleng
               </p>
@@ -101,9 +101,8 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
                 Satu pintu informasi dan layanan administrasi kepegawaian untuk ASN dan masyarakat Kabupaten Buleleng.
               </p>
 
-              {/* ========================================================= */}
+           
               {/* RUNNING TEXT DINAMIS DARI API                             */}
-              {/* ========================================================= */}
               {runningTextAktif && runningText && runningText.trim() !== '' && (
                 <div className="relative w-full max-w-lg mt-8 overflow-hidden flex items-center">
                   {/* Gradient Fade Kiri */}
@@ -112,10 +111,10 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
                   {/* Teks Berjalan */}
                   <div className="flex whitespace-nowrap animate-marquee">
                     {/* Tampilkan teks dari admin, di-ulang biar seamless */}
-                    <span className="text-xs md:text-sm font-medium tracking-widest uppercase text-amber-400/90 pr-12">
+                    <span className="text-xs md:text-sm font-medium tracking-widest text-amber-400/90 pr-12">
                       {runningText} • 
                     </span>
-                    <span className="text-xs md:text-sm font-medium tracking-widest uppercase text-amber-400/90 pr-12">
+                    <span className="text-xs md:text-sm font-medium tracking-widest text-amber-400/90 pr-12">
                       {runningText} • 
                     </span>
                   </div>

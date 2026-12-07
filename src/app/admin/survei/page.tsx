@@ -23,7 +23,10 @@ const showApiError = (err: any, fallback = "Terjadi kesalahan") => {
     return;
   }
   if (err?.response?.status === 422) {
-    toast.error(err?.response?.data?.message || "Data tidak valid / duplikat.", { duration: 6000 });
+    // Utamakan pesan error per-field dari backend (mis. "Nomor urutan ini sudah dipakai...")
+    const fieldErrors = err?.response?.data?.errors;
+    const firstFieldError = fieldErrors ? (Object.values(fieldErrors)[0] as string[])?.[0] : null;
+    toast.error(firstFieldError || err?.response?.data?.message || "Data tidak valid / duplikat.", { duration: 6000 });
     return;
   }
   toast.error(err?.response?.data?.message || fallback, { duration: 6000 });
@@ -56,6 +59,7 @@ export default function AdminSurvei() {
 
   const [showClone, setShowClone] = useState(false);
   const [formData, setFormData] = useState<any>({});
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
@@ -99,7 +103,7 @@ export default function AdminSurvei() {
 
           const manualTren = hasilResults.map((res, i) => {
             const p = last5[i];
-            // 🆕 Gunakan safeParseNumber agar aman jika data null atau string koma
+            // Gunakan safeParseNumber agar aman jika data null atau string koma
             const ikm = safeParseNumber(res?.data?.data?.ringkasan?.ikm?.avg_skala_100);
             const ipkp = safeParseNumber(res?.data?.data?.ringkasan?.ipkp?.avg_skala_100);
             const ipak = safeParseNumber(res?.data?.data?.ringkasan?.ipak?.avg_skala_100);
@@ -132,6 +136,7 @@ export default function AdminSurvei() {
     const isEdit = !!modal.data?.id;
     const url = `/admin/survei/${modal.type}${isEdit ? `/${modal.data.id}` : ""}`;
     const payload = { ...formData };
+    setFormErrors({});
     if (modal.type === "pertanyaan" || modal.type === "jenis-layanan") payload.status = Boolean(payload.status);
     try {
       if (isEdit) await api.put(url, payload); else await api.post(url, payload);
@@ -140,7 +145,12 @@ export default function AdminSurvei() {
       fetchPeriode();
       if (modal.type === "pertanyaan") api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data));
       if (modal.type === "jenis-layanan") api.get("/admin/survei/jenis-layanan").then(r => setLayananList(r.data.data));
-    } catch (err: any) { showApiError(err, "Gagal menyimpan"); }
+    } catch (err: any) {
+      // Error urutan ditampilkan langsung merah di kolomnya, tanpa toast
+      const urutanError = err?.response?.status === 422 ? err?.response?.data?.errors?.urutan?.[0] : null;
+      if (urutanError) setFormErrors({ urutan: urutanError });
+      else showApiError(err, "Gagal menyimpan");
+    }
   };
 
   const confirmDeleteEntity = async () => {
@@ -216,6 +226,7 @@ export default function AdminSurvei() {
 
   const openModal = (type: string, data: any = null) => {
     setModal({ type, data });
+    setFormErrors({});
     if (type === "periode") setFormData(data || { nama: "", tahun: "", triwulan: "", tanggal_mulai: "", tanggal_selesai: "", status: "nonaktif" });
     else setFormData(data || { status: true, urutan: 1 });
   };
@@ -311,7 +322,7 @@ export default function AdminSurvei() {
         />
       )}
 
-      <FormModal modal={modal} setModal={setModal} formData={formData} setFormData={setFormData} onSave={handleSave} layananList={layananList} />
+      <FormModal modal={modal} setModal={setModal} formData={formData} setFormData={setFormData} onSave={handleSave} layananList={layananList} formErrors={formErrors} setFormErrors={setFormErrors} />
       <DetailRespondenModal detailRes={detailRes} setDetailRes={setDetailRes} />
       <DeleteRespondenModal deleteTarget={deleteTarget} setDeleteTarget={setDeleteTarget} onConfirm={confirmDeleteResponden} />
       <DeleteEntityModal target={deleteEntityTarget} setTarget={setDeleteEntityTarget} onConfirm={confirmDeleteEntity} isDeleting={isDeletingEntity} />

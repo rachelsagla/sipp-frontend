@@ -76,21 +76,30 @@ export default function TabRunningText() {
       {/* Preview Section (Mockup sesuai prototype) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Preview</label>
-        <div className="relative bg-primary-800 rounded-lg overflow-hidden flex items-center h-10">
-          <div className="bg-warning-500 text-black text-xs font-bold px-3 h-full flex items-center shrink-0">
-            INFO
-          </div>
-          <div className="flex-1 px-4 text-white text-sm truncate">
-            {teks ? (
-              <div className="flex items-center gap-2">
-                <span>📢</span> {teks}
+        <div className="relative bg-gray-900 rounded-lg overflow-hidden px-6 py-5">
+          {teks.trim() !== '' ? (
+            <div className="relative w-full max-w-lg overflow-hidden flex items-center">
+              {/* Gradient Fade Kiri */}
+              <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-black/50 to-transparent z-10 pointer-events-none"></div>
+
+              {/* Teks Berjalan (sama seperti di beranda) */}
+              <div className="flex whitespace-nowrap animate-marquee">
+                <span className="text-xs md:text-sm font-medium tracking-widest text-amber-400/90 pr-12">
+                  {teks} •
+                </span>
+                <span className="text-xs md:text-sm font-medium tracking-widest text-amber-400/90 pr-12">
+                  {teks} •
+                </span>
               </div>
-            ) : (
-              <span className="text-gray-300 italic">Teks running text belum diisi...</span>
-            )}
-          </div>
+
+              {/* Gradient Fade Kanan */}
+              <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-black/50 to-transparent z-10 pointer-events-none"></div>
+            </div>
+          ) : (
+            <span className="text-gray-300 italic text-sm">Teks running text belum diisi...</span>
+          )}
         </div>
-        <p className="text-xs text-gray-400 mt-1">Preview tanpa animasi. Animasi bergulir tampil otomatis di halaman publik.</p>
+        <p className="text-xs text-gray-400 mt-1">Tampilan sama seperti di halaman beranda publik.</p>
       </div>
 
       {/* Input Section */}

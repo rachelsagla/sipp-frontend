@@ -66,7 +66,7 @@
       const totalPengaduan = dataBeranda?.statistik?.pengaduan?.total || 0;
       const baru = dataBeranda?.statistik?.pengaduan?.per_status?.baru?.count || 0;
       const selesai = dataBeranda?.statistik?.pengaduan?.per_status?.selesai?.count || 0;
-      const diprosesAPI = (dataBeranda?.statistik?.pengaduan?.per_status?.diproses?.count || 0) + (dataBeranda?.statistik?.pengaduan?.per_status?.menunggu_konfirmasi?.count || 0) + (dataBeranda?.statistik?.pengaduan?.per_status?.diteruskan?.count || 0);
+      const diprosesAPI = (dataBeranda?.statistik?.pengaduan?.per_status?.diproses?.count || 0) + (dataBeranda?.statistik?.pengaduan?.per_status?.menunggu_konfirmasi?.count || 0) + (dataBeranda?.statistik?.pengaduan?.per_status?.diteruskan?.count || 0) + (dataBeranda?.statistik?.pengaduan?.per_status?.baru_diteruskan?.count || 0);
       const sisa = totalPengaduan - baru - selesai;
       const diprosesFinal = Math.max(diprosesAPI, sisa > 0 ? sisa : 0);
 

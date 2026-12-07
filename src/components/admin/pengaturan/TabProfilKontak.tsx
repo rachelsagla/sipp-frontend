@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { 
-  MapPin, Phone, Mail, Clock, Users, UserCircle, Save, Loader2 
+  MapPin, Phone, Mail, Clock, Users, Save, Loader2 
 } from 'lucide-react';
 import { showToast } from '@/lib/toast';
 import { fetchPengaturan, updatePengaturan } from '@/lib/api/pengaturan';
@@ -19,8 +19,6 @@ export default function TabProfilKontak() {
     kontak_email: '',
     kontak_jam: '',
     jumlah_pegawai: 0,
-    kepala_badan_nama: '',
-    kepala_badan_nip: '',
   });
 
   // 1. Fetch Data saat komponen dimuat
@@ -36,8 +34,6 @@ export default function TabProfilKontak() {
           kontak_email: data?.kontak?.email || '',
           kontak_jam: data?.kontak?.jam || '',
           jumlah_pegawai: data?.beranda?.jumlah_pegawai || 0,
-          kepala_badan_nama: data?.kepala_badan?.nama || '',
-          kepala_badan_nip: data?.kepala_badan?.nip || '',
         });
       } catch (error) {
         showToast.error({ message: 'Gagal memuat data pengaturan' });
@@ -185,7 +181,7 @@ export default function TabProfilKontak() {
           </div>
           <div>
             <h2 className="text-base font-semibold text-gray-800">Data Kepegawaian</h2>
-            <p className="text-sm text-gray-500">Informasi jumlah pegawai dan pejabat instansi.</p>
+            <p className="text-sm text-gray-500">Informasi jumlah pegawai instansi.</p>
           </div>
         </div>
 
@@ -207,37 +203,6 @@ export default function TabProfilKontak() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Nama Kepala Badan */}
-            <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1.5">
-                <UserCircle size={16} className="text-gray-400" /> Nama Kepala Badan
-              </label>
-              <input
-                type="text"
-                name="kepala_badan_nama"
-                value={formData.kepala_badan_nama}
-                onChange={handleChange}
-                placeholder="Nama Lengkap & Gelar"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
-              />
-            </div>
-
-            {/* NIP Kepala Badan */}
-            <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1.5">
-                <UserCircle size={16} className="text-gray-400" /> NIP Kepala Badan
-              </label>
-              <input
-                type="text"
-                name="kepala_badan_nip"
-                value={formData.kepala_badan_nip}
-                onChange={handleChange}
-                placeholder="19700101 199501 1 001"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 outline-none transition-all"
-              />
-            </div>
-          </div>
         </div>
       </div>
 

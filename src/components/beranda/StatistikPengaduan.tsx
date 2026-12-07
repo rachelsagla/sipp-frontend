@@ -25,6 +25,12 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
   // Fungsi untuk menghitung total dari data yang valid (untuk persentase)
   const chartTotal = chartData.reduce((acc, curr) => acc + curr.value, 0);
 
+  // Segmen bernilai 0 tidak digambar supaya tidak ada celah kosong; jika semua 0, tampilkan cincin abu-abu
+  const pieData =
+    chartTotal > 0
+      ? chartData.filter((d) => d.value > 0)
+      : [{ name: 'Kosong', value: 1, color: '#e5e7eb', desc: '' }];
+
   return (
     // h-full biar tinggi card-nya otomatis nyamain card sebelah kiri (Indeks Kepuasan)
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col h-full hover:shadow-lg transition-all duration-300">
@@ -49,61 +55,64 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
 
       {/* Konten Utama (flex-1 biar ngisi ruang kosong) */}
       <div className="flex-1 flex flex-col justify-center items-center w-full mt-4">
-        
-        {/* Gauge Chart Area */}
-        <div className="relative w-full max-w-[300px] h-[150px] mx-auto mb-2">
+
+        {/* Donut Chart Area */}
+        <div className="relative w-full max-w-[240px] h-[220px] mx-auto mb-2">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={chartData}
+                data={pieData}
                 cx="50%"
-                cy="100%" 
-                startAngle={180} 
-                endAngle={0} 
-                innerRadius={80} // Lubang lebih tebal
-                outerRadius={115} // Ring lebih besar
-                paddingAngle={4}
+                cy="50%"
+                startAngle={90}
+                endAngle={-270}
+                innerRadius={72}
+                outerRadius={102}
+                paddingAngle={pieData.length > 1 ? 5 : 0}
                 dataKey="value"
                 stroke="none"
                 animationDuration={1500}
-                cornerRadius={6} 
+                cornerRadius={10}
               >
-                {chartData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.color} 
-                    className="hover:opacity-80 transition-opacity duration-300 cursor-pointer outline-none" 
+                {pieData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={entry.color}
+                    className="hover:opacity-80 transition-opacity duration-300 cursor-pointer outline-none"
                   />
                 ))}
               </Pie>
-              <Tooltip
-                formatter={(value: any) => {
-                  const numValue = typeof value === 'number' ? value : Number(value) || 0;
-                  const percent = chartTotal > 0 ? ((numValue / chartTotal) * 100).toFixed(1) : '0.0';
-                  return [`${numValue} (${percent}%)`, ''];
-                }}
-                contentStyle={{
-                  backgroundColor: '#1e293b',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  padding: '8px 12px',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2)',
-                }}
-                labelStyle={{ display: 'none' }}
-                itemStyle={{ color: '#fff' }}
-              />
+              {chartTotal > 0 && (
+                <Tooltip
+                  formatter={(value: any) => {
+                    const numValue = typeof value === 'number' ? value : Number(value) || 0;
+                    const percent = chartTotal > 0 ? ((numValue / chartTotal) * 100).toFixed(1) : '0.0';
+                    return [`${numValue} (${percent}%)`, ''];
+                  }}
+                  contentStyle={{
+                    backgroundColor: '#1e293b',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    padding: '8px 12px',
+                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2)',
+                  }}
+                  labelStyle={{ display: 'none' }}
+                  itemStyle={{ color: '#fff' }}
+                />
+              )}
             </PieChart>
           </ResponsiveContainer>
-          
+
           {/* Teks Total di Tengah */}
-          <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center justify-end pointer-events-none pb-1">
-            <p className="text-5xl font-black text-gray-900 tracking-tighter drop-shadow-sm">{chartTotal}</p>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
-              Total Pengaduan
-            </p>
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="flex flex-col items-center justify-center w-32 h-32 rounded-full bg-slate-50 shadow-sm">
+              <p className="text-xs font-medium text-gray-500">Total</p>
+              <p className="text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">{chartTotal}</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Pengaduan</p>
+            </div>
           </div>
         </div>
 
@@ -140,7 +149,7 @@ export default function StatistikPengaduan({ data = mockBeranda }: StatistikPeng
             );
           })}
         </div>
-        
+
       </div>
     </div>
   );

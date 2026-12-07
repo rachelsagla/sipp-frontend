@@ -25,11 +25,16 @@ export interface RunningText {
 export interface KepalaBadan {
   nama: string;
   nip: string;
+  jabatan?: string;
+  pangkat?: string;
 }
 
 export interface PengaturanData {
   logo_url: string;
   logo_path: string;
+  kop_surat_url?: string;
+  logo_bkpsdm_url?: string;
+  logo_bsre_url?: string;
   kontak: Kontak;
   beranda: BerandaSettings;
   running_text: RunningText;
@@ -40,6 +45,9 @@ export interface ApiResponse<T> {
   data: T;
   message?: string;
 }
+
+// Jenis aset PDF
+export type JenisAsetPdf = 'kop' | 'bkpsdm' | 'bsre';
 
 // Payload untuk Update Pengaturan (PUT)
 export interface UpdatePengaturanPayload {
@@ -54,6 +62,8 @@ export interface UpdatePengaturanPayload {
   kartu_kontak?: boolean;
   kepala_badan_nama?: string;
   kepala_badan_nip?: string;
+  kepala_badan_jabatan?: string;
+  kepala_badan_pangkat?: string;
 }
 
 // Payload untuk Update Running Text (POST)
@@ -120,5 +130,42 @@ export const updateRunningText = async (payload: UpdateRunningTextPayload): Prom
     '/admin/pengaturan/running-text', 
     payload
   );
+  return response.data;
+};
+
+/**
+ * POST /admin/pengaturan/aset-pdf
+ * Upload aset PDF (kop surat, logo BKPSDM, logo BSrE).
+ * Content-Type multipart di-set eksplisit (sama seperti uploadLogo) karena instance axios
+ * punya default JSON, yang membuat FormData diubah jadi JSON dan file hilang.
+ */
+export const uploadAsetPdf = async (
+  jenis: JenisAsetPdf,
+  file: File
+): Promise<ApiResponse<{ jenis: JenisAsetPdf; url: string; path: string }>> => {
+  const formData = new FormData();
+  formData.append('jenis', jenis);
+  formData.append('file', file);
+
+  const response = await api.post<ApiResponse<{ jenis: JenisAsetPdf; url: string; path: string }>>(
+    '/admin/pengaturan/aset-pdf',
+    formData,
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    }
+  );
+  return response.data;
+};
+
+/**
+ * DELETE /admin/pengaturan/aset-pdf?jenis={jenis}
+ * Menghapus aset PDF sesuai jenis
+ */
+export const deleteAsetPdf = async (jenis: JenisAsetPdf): Promise<{ message: string }> => {
+  const response = await api.delete<{ message: string }>('/admin/pengaturan/aset-pdf', {
+    params: { jenis },
+  });
   return response.data;
 };

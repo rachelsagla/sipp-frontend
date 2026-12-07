@@ -5,7 +5,7 @@ import { X, Check, Copy, AlertTriangle, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
 
-export function FormModal({ modal, setModal, formData, setFormData, onSave, layananList = [] }: any) {
+export function FormModal({ modal, setModal, formData, setFormData, onSave, layananList = [], formErrors = {}, setFormErrors }: any) {
   // Jenis layanan baru: kosongkan urutan bawaan supaya tulisan "opsional" terlihat
   useEffect(() => {
     if (modal.type === "jenis-layanan" && !modal.data?.id) {
@@ -41,7 +41,7 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave, laya
           {modal.type === "pertanyaan" && (
             <>
               <div><label className="block mb-2 font-medium">Teks Pertanyaan</label><textarea required rows={3} className="w-full border border-gray-300 rounded-lg p-3" value={formData.teks_pertanyaan || ''} onChange={e => setFormData({...formData, teks_pertanyaan: e.target.value})} /></div>
-              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" required className="w-full border border-gray-300 rounded-lg p-3" value={formData.urutan || ''} onChange={e => setFormData({...formData, urutan: e.target.value})} /></div>
+              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" required className={`w-full border rounded-lg p-3 ${formErrors.urutan ? 'border-danger-500 ring-1 ring-danger-500 focus:outline-none' : 'border-gray-300'}`} value={formData.urutan || ''} onChange={e => { setFormData({...formData, urutan: e.target.value}); if (formErrors.urutan) setFormErrors?.({}); }} />{formErrors.urutan && <p className="mt-1.5 text-xs text-danger-600">{formErrors.urutan}</p>}</div>
               <div><label className="block mb-2 font-medium">Dipakai Untuk</label><div className="flex gap-6">{["IKM", "IPKP", "IPAK"].map(opt => (<label key={opt} className="flex items-center gap-2 text-base"><input type="checkbox" className="w-4 h-4" checked={formData.dipakai_untuk?.includes(opt) || false} onChange={e => {let arr = formData.dipakai_untuk || []; if (e.target.checked) arr.push(opt); else arr = arr.filter((x:string) => x !== opt); setFormData({...formData, dipakai_untuk: arr});}} /> {opt}</label>))}</div></div>
               <div className="flex items-center gap-2 mt-4"><input type="checkbox" id="statusQ" className="w-4 h-4" checked={formData.status === true || formData.status === 1} onChange={e => setFormData({...formData, status: e.target.checked})} /><label htmlFor="statusQ" className="font-medium">Status Aktif</label></div>
             </>
@@ -49,7 +49,7 @@ export function FormModal({ modal, setModal, formData, setFormData, onSave, laya
           {modal.type === "jenis-layanan" && (
             <>
               <div><label className="block mb-2 font-medium">Nama Jenis Layanan</label><input type="text" required className="w-full border border-gray-300 rounded-lg p-3" value={formData.nama_jenis || ''} onChange={e => setFormData({...formData, nama_jenis: e.target.value})} /></div>
-              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" min={1} placeholder="Opsional, kosongkan untuk otomatis di urutan terakhir" className="w-full border border-gray-300 rounded-lg p-3" value={formData.urutan || ''} onChange={e => setFormData({...formData, urutan: e.target.value})} /></div>
+              <div><label className="block mb-2 font-medium">Urutan</label><input type="number" min={1} placeholder="Opsional, kosongkan untuk otomatis di urutan terakhir" className={`w-full border rounded-lg p-3 ${formErrors.urutan ? 'border-danger-500 ring-1 ring-danger-500 focus:outline-none' : 'border-gray-300'}`} value={formData.urutan || ''} onChange={e => { setFormData({...formData, urutan: e.target.value}); if (formErrors.urutan) setFormErrors?.({}); }} />{formErrors.urutan && <p className="mt-1.5 text-xs text-danger-600">{formErrors.urutan}</p>}</div>
               <div className="flex items-center gap-2 mt-4"><input type="checkbox" id="statusJL" className="w-4 h-4" checked={formData.status === true || formData.status === 1} onChange={e => setFormData({...formData, status: e.target.checked})} /><label htmlFor="statusJL" className="font-medium">Status Aktif</label></div>
             </>
           )}

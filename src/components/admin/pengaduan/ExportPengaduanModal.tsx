@@ -11,6 +11,7 @@ import {
   getFilenameFromHeaders,
   ExportFilterParams,
 } from '@/lib/api/pengaduan';
+import api from '@/lib/axios'; // 🆕 Import api untuk fetch Bidang
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 
@@ -41,6 +42,9 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
   const [sampai, setSampai] = useState('');
   const [bidangId, setBidangId] = useState('');
 
+  // 🆕 State untuk menyimpan daftar bidang
+  const [bidangList, setBidangList] = useState<any[]>([]);
+
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [previewData, setPreviewData] = useState<any>(null);
   const [isDownloadingExcel, setIsDownloadingExcel] = useState(false);
@@ -55,6 +59,11 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
       setSampai('');
       setBidangId('');
       setPreviewData(null);
+
+      // 🆕 Fetch daftar bidang saat modal dibuka
+      api.get('/admin/bidang')
+        .then((res) => setBidangList(res.data?.data || []))
+        .catch(() => toast.error('Gagal memuat daftar bidang'));
     }
   }, [isOpen]);
 
@@ -65,14 +74,14 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
       return {
         tahun,
         bulan: bulan || undefined,
-        bidang_id: bidangId || undefined,
+        bidang_id: bidangId || undefined, // Ini sudah benar
       };
     }
     
     return {
       dari: dari || undefined,
       sampai: sampai || undefined,
-      bidang_id: bidangId || undefined,
+      bidang_id: bidangId || undefined, // Ini juga sudah benar
     };
   };
 
@@ -224,6 +233,21 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
               </div>
             )}
 
+            {/* 🆕 DROPDOWN BIDANG (BARU DITAMBAHKAN) */}
+            <div className="animate-in fade-in">
+              <label className="block text-xs font-medium text-gray-600 mb-1">Filter Bidang (Opsional)</label>
+              <select 
+                value={bidangId} 
+                onChange={(e) => setBidangId(e.target.value)} 
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-600"
+              >
+                <option value="">Semua Bidang</option>
+                {bidangList.map((b: any) => (
+                  <option key={b.id} value={b.id}>{b.nama_bidang}</option>
+                ))}
+              </select>
+            </div>
+
             <Button 
               variant="primary"
               onClick={handlePreview} 
@@ -273,7 +297,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
                     <ul className="space-y-1">
                       {previewData.per_bidang.map((b: any, i: number) => (
                         <li key={i} className="flex justify-between text-xs text-gray-600">
-                          <span>{b.nama_bidang}</span>
+                          <span>{b.bidang_id ? b.nama_bidang : 'Belum diteruskan (Baru)'}</span>
                           <span className="font-semibold">{b.total}</span>
                         </li>
                       ))}
