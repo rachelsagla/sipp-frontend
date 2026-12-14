@@ -12,8 +12,10 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
   const [progress, setProgress] = useState(0);
 //buat ganti vidio atau gambar 
   const GANTI_KE_VIDEO = true; 
-  //yang betul link pertama 
- const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
+//yang betul link pertama 
+ //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/wn8d6bon/video/upload/q_auto,f_auto/v1795303606/Hero-bg_1.mp4";
+ //const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796872726/DJI_0021_1.mp4";
+   const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/izlxajph/video/upload/v1796875302/footage_cinamatic_bkpsdm.mp4";
 
   //link mingyu semua di bawah ini 
   //const CLOUDINARY_VIDEO_URL =  "https://res.cloudinary.com/izlxajph/video/upload/v1796193283/WhatsApp_Video_2026-12-02_at_14.32.24.mp4"
@@ -102,7 +104,7 @@ export default function HeroSection({ runningText, runningTextAktif = true }: He
               </p>
 
            
-              {/* RUNNING TEXT DINAMIS DARI API                             */}
+              {/* RUNNING TEXT DINAMIS DARI API*/}
               {runningTextAktif && runningText && runningText.trim() !== '' && (
                 <div className="relative w-full max-w-lg mt-8 overflow-hidden flex items-center">
                   {/* Gradient Fade Kiri */}
