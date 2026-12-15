@@ -5,6 +5,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { RefreshCw, AlertCircle, Inbox, Search, X } from 'lucide-react';
 import api from '@/lib/axios';
 
+const POLL_INTERVAL_MS = 60_000; // 1 menit
+
 interface TrackingItem {
   no_tiket: string;
   nip: string;
@@ -126,7 +128,7 @@ export default function PapanMonitor() {
 
     pollRef.current = setInterval(() => {
       if (!document.hidden) fetchData(true);
-    }, 30000);
+    }, POLL_INTERVAL_MS);
 
     const onVis = () => {
       if (!document.hidden) fetchData(true);
@@ -176,13 +178,46 @@ export default function PapanMonitor() {
 
   return (
     <section className="container mx-auto px-4 py-8" aria-busy={loading}>
+      {/* Judul tengah, di bawah Portal Aplikasi dan di atas papan */}
+      <h2 className="mb-2 text-center text-2xl font-extrabold tracking-tight text-gray-900 md:text-3xl">
+        Lacak Berkas PILKB
+      </h2>
+      <div className="mx-auto mb-6 h-1 w-12 rounded-full bg-primary-700" />
+
+      {/* Pencarian (di bawah judul, di luar kartu) */}
+      {!loading && items.length > 0 && (
+        <div className="group relative mx-auto mb-6 w-full sm:max-w-lg">
+          <Search
+            size={18}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-primary-700"
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari tiket, pemohon, unit, atau layanan"
+            aria-label="Cari permohonan"
+            className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 transition-all hover:bg-gray-100/70 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-gray-200 text-gray-600 transition-colors hover:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] md:p-8">
         {/* Header kartu */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-gray-900 md:text-2xl">
+            <h3 className="text-xl font-extrabold tracking-tight text-gray-900 md:text-2xl">
               Papan Monitor Permohonan
-            </h2>
+            </h3>
             <p className="mt-1 text-sm text-gray-500">
               Status berkas kepegawaian dari PILKB. Nama dan NIP pemohon disamarkan.
             </p>
@@ -278,31 +313,6 @@ export default function PapanMonitor() {
                   </button>
                 );
               })}
-            </div>
-
-            {/* Pencarian */}
-            <div className="group relative mt-6 w-full sm:max-w-lg">
-              <Search
-                size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-primary-700"
-              />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari tiket, pemohon, unit, atau layanan"
-                aria-label="Cari permohonan"
-                className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 transition-all hover:bg-gray-100/70 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10"
-              />
-              {query && (
-                <button
-                  onClick={() => setQuery('')}
-                  aria-label="Hapus pencarian"
-                  className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-gray-200 text-gray-600 transition-colors hover:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                >
-                  <X size={13} />
-                </button>
-              )}
             </div>
 
             {/* Hasil filter kosong */}
@@ -416,7 +426,7 @@ export default function PapanMonitor() {
             )}
 
             <p className="mt-5 text-xs text-gray-500">
-              Data diperbarui otomatis setiap 30 detik.
+              Data diperbarui otomatis setiap 1 menit.
             </p>
           </>
         )}

@@ -11,7 +11,7 @@
   import StatistikPengaduan from '@/components/beranda/StatistikPengaduan';
   import LayananUtama from '@/components/beranda/LayananUtama';
   import PortalAplikasiSection from '@/components/beranda/PortalAplikasiSection';
-  //import LacakPilKB from '@/components/beranda/LacakPilKB';
+  // import LacakPilKB from '@/components/beranda/LacakPilKB';
   import PapanMonitor from '@/components/beranda/PapanMonitor';
   import Footer from '@/components/layout/Footer';
   import { getBerandaPublic } from '@/lib/api/beranda';
