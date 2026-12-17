@@ -1,26 +1,49 @@
 // src/components/beranda/PapanMonitor.tsx
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { RefreshCw, AlertCircle, Inbox, Search, X } from 'lucide-react';
 import api from '@/lib/axios';
 
 const POLL_INTERVAL_MS = 60_000; // 1 menit
 
-interface TrackingItem {
-  no_tiket: string;
-  nip: string;
-  nama: string;
-  nama_layanan: string;
-  unit_kerja: string;
-  tanggal: string;
-  status: string;
+interface RincianStatus {
+  menunggu_fo: number;
+  diproses: number;
+  btl: number;
+  selesai: number;
 }
+
+interface JenisData {
+  jumlah: number;
+  status: string;
+  rincian_status: RincianStatus;
+}
+
+interface OpdRow {
+  kode_ukerja: string;
+  nama_opd: string;
+  kenaikan_pangkat: JenisData;
+  pensiun: JenisData;
+}
+
+const EMPTY_RINCIAN: RincianStatus = { menunggu_fo: 0, diproses: 0, btl: 0, selesai: 0 };
+
+// Pengaman bila salah satu jenis tidak dikirim API
+const rincianOf = (j?: JenisData): RincianStatus => ({ ...EMPTY_RINCIAN, ...(j?.rincian_status || {}) });
+const jumlahOf = (j?: JenisData) => Number(j?.jumlah) || 0;
+
+// Jumlah berkas pada satu jenis untuk kelompok status tertentu
+const countByTone = (r: RincianStatus, tone: StatusTone) => {
+  if (tone === 'proses') return r.menunggu_fo + r.diproses;
+  if (tone === 'selesai') return r.selesai;
+  if (tone === 'perbaikan') return r.btl;
+  return 0;
+};
 
 /* ------------------------------------------------------------------ */
 /* Status                                                              */
-/* Status dari API ditampilkan apa adanya. Warna ditentukan berdasarkan */
-/* kata kunci pada teks status (case-insensitive).                     */
+/* Warna mengikuti kelompok status pada rincian_status dari API.       */
 /* ------------------------------------------------------------------ */
 type StatusTone = 'proses' | 'selesai' | 'perbaikan' | 'lainnya';
 
@@ -31,49 +54,199 @@ const TONES: Record<StatusTone, { pill: string; dot: string }> = {
   lainnya: { pill: 'bg-gray-100 text-gray-600 border-gray-200', dot: 'bg-gray-400' },
 };
 
-function getStatusTone(raw: string): StatusTone {
-  const s = (raw || '').toLowerCase();
-  if (s.includes('selesai') || s.includes('terbit') || s.includes('setuju')) return 'selesai';
-  if (s.includes('tolak') || s.includes('gagal') || s.includes('perbaikan') || s.includes('revisi'))
-    return 'perbaikan';
-  if (
-    s.includes('proses') ||
-    s.includes('diajukan') ||
-    s.includes('registrasi') ||
-    s.includes('verifikasi') ||
-    s.includes('menunggu') ||
-    s.includes('konfirmasi')
-  )
-    return 'proses';
-  return 'lainnya';
+/* ------------------------------------------------------------------ */
+/* Animasi angka & bar                                                 */
+/* ------------------------------------------------------------------ */
+function AnimatedNumber({ value }: { value: number }) {
+  const [shown, setShown] = useState(0);
+  const fromRef = useRef(0);
+
+  useEffect(() => {
+    const reduce =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      fromRef.current = value;
+      setShown(value);
+      return;
+    }
+    const from = fromRef.current;
+    const start = performance.now();
+    const DURATION = 800;
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / DURATION, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = Math.round(from + (value - from) * eased);
+      fromRef.current = v;
+      setShown(v);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+
+  return <>{shown}</>;
+}
+
+const SEGMENTS: { key: keyof RincianStatus; label: string; short: string; dot: string; pill: string }[] = [
+  { key: 'selesai', label: 'Selesai', short: 'Selesai', dot: TONES.selesai.dot, pill: TONES.selesai.pill },
+  { key: 'diproses', label: 'Diproses', short: 'Diproses', dot: TONES.proses.dot, pill: TONES.proses.pill },
+  { key: 'menunggu_fo', label: 'Menunggu FO', short: 'Menunggu FO', dot: TONES.lainnya.dot, pill: TONES.lainnya.pill },
+  { key: 'btl', label: 'BTL (perlu perbaikan)', short: 'BTL', dot: TONES.perbaikan.dot, pill: TONES.perbaikan.pill },
+];
+
+function StackedBar({ data }: { data: JenisData }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 60);
+    return () => clearTimeout(id);
+  }, []);
+
+  const rincian = rincianOf(data);
+  const total = jumlahOf(data);
+
+  return (
+    <div className="flex h-2.5 w-full gap-[3px]" role="img" aria-label={data?.status || ''}>
+      {SEGMENTS.map((s) => {
+        const v = rincian[s.key] || 0;
+        if (v <= 0) return null;
+        return (
+          <div
+            key={s.key}
+            className={`h-full min-w-[6px] rounded-full transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none ${s.dot}`}
+            style={{ flexGrow: total > 0 && ready ? v : 0, flexBasis: 0 }}
+            title={`${s.label}: ${v}`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function JenisCell({ data }: { data?: JenisData }) {
+  const jumlah = jumlahOf(data);
+  if (!data || jumlah === 0) return <span className="text-sm text-gray-300">-</span>;
+  const rincian = rincianOf(data);
+  return (
+    <div className="min-w-[200px]">
+      <div className="flex items-baseline gap-1.5">
+        <span className="text-lg font-extrabold tabular-nums tracking-tight text-gray-900">
+          <AnimatedNumber value={jumlah} />
+        </span>
+        <span className="text-xs text-gray-400">berkas</span>
+      </div>
+      <div className="mt-2">
+        <StackedBar data={data} />
+      </div>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {SEGMENTS.map((s) => {
+          const v = rincian[s.key] || 0;
+          if (v <= 0) return null;
+          return (
+            <span
+              key={s.key}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 ${s.pill}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
+              {s.short}
+              <span className="font-bold tabular-nums">{v}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
-/* Format                                                              */
+/* Gulir otomatis berputar tanpa putus (seperti papan skor)            */
+/* Isi daftar diduplikasi, lalu digeser pelan ke atas dengan           */
+/* kecepatan tetap. Setelah baris terakhir, baris pertama langsung     */
+/* menyambung di bawahnya. Berhenti saat kursor/jari di atas daftar,   */
+/* dan mati bila pengguna memilih "kurangi gerakan".                   */
 /* ------------------------------------------------------------------ */
-const formatDate = (dateString: string) => {
-  if (!dateString) return '-';
-  try {
-    return new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(dateString));
-  } catch {
-    return dateString;
-  }
-};
+const LOOP_SPEED = 32; // piksel per detik
 
-function StatusPill({ status }: { status: string }) {
-  const tone = TONES[getStatusTone(status)];
+function AutoLoop({
+  maxH,
+  resetKey,
+  children,
+}: {
+  maxH: number;
+  resetKey: number;
+  children: (opt: { copy: boolean; loop: boolean }) => ReactNode;
+}) {
+  const setRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+  const [setH, setSetH] = useState(0);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    setReduced(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+
+  useEffect(() => {
+    const el = setRef.current;
+    if (!el) return;
+    const measure = () => setSetH(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [resetKey]);
+
+  const loop = !reduced && setH > maxH;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const view = viewRef.current;
+    if (!loop || !track || !view || typeof track.animate !== 'function') return;
+
+    const anim = track.animate(
+      [{ transform: 'translateY(0)' }, { transform: 'translateY(-50%)' }],
+      { duration: (setH / LOOP_SPEED) * 1000, iterations: Infinity, easing: 'linear' }
+    );
+    // lanjutkan dari posisi terakhir bila daftar dimuat ulang
+    anim.currentTime = progressRef.current * (setH / LOOP_SPEED) * 1000;
+
+    const pause = () => anim.pause();
+    const play = () => anim.play();
+    view.addEventListener('mouseenter', pause);
+    view.addEventListener('mouseleave', play);
+    view.addEventListener('touchstart', pause, { passive: true });
+    view.addEventListener('touchend', play);
+
+    return () => {
+      const dur = (setH / LOOP_SPEED) * 1000;
+      const t = Number(anim.currentTime ?? 0);
+      progressRef.current = dur > 0 ? (t % dur) / dur : 0;
+      anim.cancel();
+      view.removeEventListener('mouseenter', pause);
+      view.removeEventListener('mouseleave', play);
+      view.removeEventListener('touchstart', pause);
+      view.removeEventListener('touchend', play);
+    };
+  }, [loop, setH]);
+
   return (
-    <span
-      className={`inline-flex max-w-[260px] items-start gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold leading-snug ${tone.pill}`}
-      title={status}
+    <div
+      ref={viewRef}
+      className={`relative ${loop ? 'overflow-hidden' : 'scrollbar-hide overflow-y-auto'}`}
+      style={loop ? { height: maxH } : { maxHeight: maxH }}
     >
-      <span className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
-      <span className="break-words whitespace-normal">{status || '-'}</span>
-    </span>
+      <div ref={trackRef} className="will-change-transform">
+        <div ref={setRef}>{children({ copy: false, loop })}</div>
+        {loop && <div aria-hidden="true">{children({ copy: true, loop })}</div>}
+      </div>
+      {loop && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-white to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-white to-transparent" />
+        </>
+      )}
+    </div>
   );
 }
 
@@ -81,7 +254,9 @@ function StatusPill({ status }: { status: string }) {
 /* Komponen utama                                                      */
 /* ------------------------------------------------------------------ */
 export default function PapanMonitor() {
-  const [items, setItems] = useState<TrackingItem[]>([]);
+  const [rows, setRows] = useState<OpdRow[]>([]);
+  const [periodeTahun, setPeriodeTahun] = useState<number | null>(null);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -96,13 +271,15 @@ export default function PapanMonitor() {
     else setLoading(true);
 
     try {
-      const { data } = await api.get('/public/tracking-pilkb', {
+      const { data } = await api.get('/public/tracking-pilkb/gabungan', {
         headers: { Accept: 'application/json' },
       });
       if (!mountedRef.current) return;
 
       if (data?.success) {
-        setItems(data.data || []);
+        setRows(data.data || []);
+        setPeriodeTahun(data.periode_tahun ?? null);
+        setWarnings(data.warnings || []);
         setError('');
       } else {
         setError(data?.message || 'Gagal memuat data tracking.');
@@ -110,7 +287,8 @@ export default function PapanMonitor() {
     } catch (e: any) {
       if (!mountedRef.current) return;
       const status = e?.response?.status;
-      if (status === 429) setError('Terlalu banyak permintaan. Coba lagi dalam 60 detik.');
+      if (status === 422) setError(e?.response?.data?.message || 'Parameter tidak valid.');
+      else if (status === 429) setError('Terlalu banyak permintaan. Coba lagi dalam 60 detik.');
       else if (status === 502 || status === 503) setError('Layanan tracking sedang tidak tersedia.');
       else if (!e?.response) setError('Periksa koneksi internet.');
       else setError('Gagal memuat data tracking.');
@@ -144,31 +322,39 @@ export default function PapanMonitor() {
 
   const counts = useMemo(() => {
     const c: Record<StatusTone, number> = { proses: 0, selesai: 0, perbaikan: 0, lainnya: 0 };
-    items.forEach((it) => {
-      c[getStatusTone(it.status)] += 1;
+    let total = 0;
+    rows.forEach((r) => {
+      [r.kenaikan_pangkat, r.pensiun].forEach((j) => {
+        const rin = rincianOf(j);
+        c.proses += countByTone(rin, 'proses');
+        c.selesai += countByTone(rin, 'selesai');
+        c.perbaikan += countByTone(rin, 'perbaikan');
+        total += jumlahOf(j);
+      });
     });
-    return c;
-  }, [items]);
+    return { ...c, total };
+  }, [rows]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((it) => {
-      if (filter !== 'semua' && getStatusTone(it.status) !== filter) return false;
+    return rows.filter((r) => {
+      if (filter !== 'semua') {
+        const ada = [r.kenaikan_pangkat, r.pensiun].some((j) => countByTone(rincianOf(j), filter) > 0);
+        if (!ada) return false;
+      }
       if (!q) return true;
-      return [it.no_tiket, it.nama, it.nip, it.unit_kerja, it.nama_layanan]
-        .filter(Boolean)
-        .some((v) => v.toLowerCase().includes(q));
+      return (r.nama_opd || '').toLowerCase().includes(q);
     });
-  }, [items, filter, query]);
+  }, [rows, filter, query]);
 
   const resetFilter = () => {
     setFilter('semua');
     setQuery('');
   };
 
-  const pct = (n: number) => `${Math.round((n / (items.length || 1)) * 100)}% dari total`;
+  const pct = (n: number) => `${Math.round((n / (counts.total || 1)) * 100)}% dari total`;
   const tiles: { key: StatusTone | 'semua'; label: string; value: number; badge: string; edge: string }[] = [
-    { key: 'semua', label: 'Total permohonan', value: items.length, badge: 'permohonan terbaru', edge: 'border-l-primary-700' },
+    { key: 'semua', label: 'Total permohonan', value: counts.total, badge: `dari ${rows.length} OPD`, edge: 'border-l-primary-700' },
     { key: 'proses', label: 'Dalam proses', value: counts.proses, badge: pct(counts.proses), edge: 'border-l-primary-700' },
     { key: 'selesai', label: 'Selesai', value: counts.selesai, badge: pct(counts.selesai), edge: 'border-l-primary-700' },
     ...(counts.perbaikan > 0
@@ -185,7 +371,7 @@ export default function PapanMonitor() {
       <div className="mx-auto mb-6 h-1 w-12 rounded-full bg-primary-700" />
 
       {/* Pencarian (di bawah judul, di luar kartu) */}
-      {!loading && items.length > 0 && (
+      {!loading && rows.length > 0 && (
         <div className="group relative mx-auto mb-6 w-full sm:max-w-lg">
           <Search
             size={18}
@@ -195,8 +381,8 @@ export default function PapanMonitor() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari tiket, pemohon, unit, atau layanan"
-            aria-label="Cari permohonan"
+            placeholder="Cari OPD atau unit kerja"
+            aria-label="Cari OPD"
             className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 transition-all hover:bg-gray-100/70 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10"
           />
           {query && (
@@ -219,7 +405,7 @@ export default function PapanMonitor() {
               Papan Monitor Permohonan
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              Status berkas kepegawaian dari PILKB. Nama dan NIP pemohon disamarkan.
+              Rekap status berkas kepegawaian per OPD dari PILKB{periodeTahun ? ` tahun ${periodeTahun}` : ''}.
             </p>
           </div>
 
@@ -237,7 +423,7 @@ export default function PapanMonitor() {
         </div>
 
         {/* Error tanpa data */}
-        {error && items.length === 0 && !loading && (
+        {error && rows.length === 0 && !loading && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-danger-500/30 bg-danger-50 p-4 text-danger-700">
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             <div className="flex-1 text-sm">{error}</div>
@@ -252,11 +438,11 @@ export default function PapanMonitor() {
         )}
 
         {/* Kosong */}
-        {!loading && !error && items.length === 0 && (
+        {!loading && !error && rows.length === 0 && (
           <div className="mt-6 rounded-2xl bg-gray-50 py-12 text-center">
             <Inbox size={40} className="mx-auto mb-3 text-gray-300" />
-            <p className="text-sm font-medium text-gray-600">Belum ada permohonan terbaru</p>
-            <p className="mt-1 text-xs text-gray-400">Permohonan baru akan muncul di sini secara otomatis.</p>
+            <p className="text-sm font-medium text-gray-600">Belum ada data{periodeTahun ? ` tahun ${periodeTahun}` : ''}</p>
+            <p className="mt-1 text-xs text-gray-400">Data baru akan muncul di sini secara otomatis.</p>
           </div>
         )}
 
@@ -282,11 +468,17 @@ export default function PapanMonitor() {
         )}
 
         {/* Data */}
-        {!loading && items.length > 0 && (
+        {!loading && rows.length > 0 && (
           <>
             {error && (
               <div className="mt-6 rounded-2xl border border-warning-200 bg-warning-50 p-3 text-sm text-warning-700">
                 {error} Menampilkan data terakhir.
+              </div>
+            )}
+
+            {warnings.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-warning-200 bg-warning-50 p-3 text-sm text-warning-700">
+                Sebagian data dari PILKB belum dapat dimuat, sehingga angka yang tampil bisa belum lengkap.
               </div>
             )}
 
@@ -306,7 +498,9 @@ export default function PapanMonitor() {
                     }`}
                   >
                     <p className="text-sm text-gray-500">{t.label}</p>
-                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 tabular-nums">{t.value}</p>
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 tabular-nums">
+                      <AnimatedNumber value={t.value} />
+                    </p>
                     <span className="mt-2 inline-block rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
                       {t.badge}
                     </span>
@@ -318,115 +512,104 @@ export default function PapanMonitor() {
             {/* Hasil filter kosong */}
             {filtered.length === 0 && (
               <div className="mt-5 rounded-2xl bg-gray-50 py-10 text-center">
-                <p className="text-sm font-medium text-gray-600">Tidak ada permohonan yang cocok</p>
+                <p className="text-sm font-medium text-gray-600">Tidak ada OPD yang cocok</p>
                 <button onClick={resetFilter} className="mt-2 text-sm font-semibold text-primary-700 underline">
                   Tampilkan semua
                 </button>
               </div>
             )}
 
+            {/* Keterangan warna bar */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500">
+              {SEGMENTS.map((sg) => (
+                <span key={sg.key} className="inline-flex items-center gap-1.5">
+                  <span className={`h-2 w-2 rounded-full ${sg.dot}`} />
+                  {sg.label}
+                </span>
+              ))}
+            </div>
+
             {/* Tabel (tablet ke atas) */}
             {filtered.length > 0 && (
-              <div className="mt-5 hidden overflow-x-auto rounded-2xl border border-gray-100 md:block">
-                <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left">
-                  <thead>
-                    <tr>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap rounded-tl-2xl bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        No. Tiket
-                      </th>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        Pemohon
-                      </th>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        OPD / Unit
-                      </th>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        Jenis Layanan
-                      </th>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        Tanggal
-                      </th>
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap rounded-tr-2xl bg-primary-50 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700"
-                      >
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map((item) => (
-                      <tr key={item.no_tiket} className="group transition-colors hover:bg-primary-50/40">
-                        <td className="whitespace-nowrap border-b border-gray-100 px-4 py-4 align-top group-last:border-b-0">
-                          <span className="font-mono text-sm font-medium text-gray-700 group-hover:text-primary-700">
-                            {item.no_tiket || '-'}
-                          </span>
-                        </td>
-                        <td className="border-b border-gray-100 px-4 py-4 align-top group-last:border-b-0">
-                          <p className="text-sm font-semibold leading-tight text-gray-800">{item.nama || '-'}</p>
-                          <p className="mt-1 font-mono text-xs text-gray-400">{item.nip || '-'}</p>
-                        </td>
-                        <td className="border-b border-gray-100 px-4 py-4 align-top group-last:border-b-0">
-                          <p className="line-clamp-2 max-w-[200px] text-sm leading-snug text-gray-600" title={item.unit_kerja}>
-                            {item.unit_kerja || '-'}
-                          </p>
-                        </td>
-                        <td className="border-b border-gray-100 px-4 py-4 align-top group-last:border-b-0">
-                          <p className="line-clamp-2 max-w-[240px] text-sm leading-snug text-gray-700" title={item.nama_layanan}>
-                            {item.nama_layanan || '-'}
-                          </p>
-                        </td>
-                        <td className="whitespace-nowrap border-b border-gray-100 px-4 py-4 align-top text-sm tabular-nums text-gray-500 group-last:border-b-0">
-                          {formatDate(item.tanggal)}
-                        </td>
-                        <td className="w-[260px] border-b border-gray-100 px-4 py-4 align-top group-last:border-b-0">
-                          <StatusPill status={item.status} />
-                        </td>
+              <div className="mt-3 hidden overflow-x-auto rounded-2xl border border-gray-100 md:block">
+                <div className="min-w-[720px]">
+                  <table className="w-full table-fixed border-separate border-spacing-0 bg-primary-50 text-left">
+                    <colgroup>
+                      <col style={{ width: '38%' }} />
+                      <col style={{ width: '31%' }} />
+                      <col style={{ width: '31%' }} />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700">
+                          OPD / Unit
+                        </th>
+                        <th scope="col" className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700">
+                          Kenaikan Pangkat
+                        </th>
+                        <th scope="col" className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold uppercase tracking-wide text-primary-700">
+                          Pensiun
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                  </table>
+                  <AutoLoop maxH={520} resetKey={filtered.length}>
+                    {({ copy, loop }) => (
+                      <table className="w-full table-fixed border-separate border-spacing-0 text-left">
+                        <colgroup>
+                          <col style={{ width: '38%' }} />
+                          <col style={{ width: '31%' }} />
+                          <col style={{ width: '31%' }} />
+                        </colgroup>
+                        <tbody>
+                          {filtered.map((item, idx) => (
+                            <tr key={`${copy ? 'salinan-' : ''}${item.kode_ukerja || `opd-${idx}`}`} className="group transition-colors hover:bg-primary-50/40">
+                              <td className={`border-b border-gray-100 px-4 py-4 align-top ${loop ? '' : 'group-last:border-b-0'}`}>
+                                <p className="max-w-[280px] text-sm font-semibold leading-snug text-gray-800">{item.nama_opd || '-'}</p>
+                              </td>
+                              <td className={`border-b border-gray-100 px-4 py-4 align-top ${loop ? '' : 'group-last:border-b-0'}`}>
+                                <JenisCell data={item.kenaikan_pangkat} />
+                              </td>
+                              <td className={`border-b border-gray-100 px-4 py-4 align-top ${loop ? '' : 'group-last:border-b-0'}`}>
+                                <JenisCell data={item.pensiun} />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </AutoLoop>
+                </div>
               </div>
             )}
 
             {/* Kartu (ponsel) */}
             {filtered.length > 0 && (
-              <ul className="mt-5 space-y-3 md:hidden">
-                {filtered.map((item) => (
-                  <li key={item.no_tiket} className="rounded-2xl border border-gray-100 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="font-mono text-sm font-medium text-gray-700">{item.no_tiket || '-'}</span>
-                      <StatusPill status={item.status} />
-                    </div>
-                    <p className="mt-3 text-sm font-semibold text-gray-800">{item.nama || '-'}</p>
-                    <p className="font-mono text-xs text-gray-400">{item.nip || '-'}</p>
-                    <p className="mt-3 text-sm text-gray-700">{item.nama_layanan || '-'}</p>
-                    <p className="mt-0.5 text-sm text-gray-500">{item.unit_kerja || '-'}</p>
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
-                      <span className="text-xs tabular-nums text-gray-400">{formatDate(item.tanggal)}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-5 md:hidden">
+                <AutoLoop maxH={520} resetKey={filtered.length}>
+                  {({ copy }) => (
+                    <ul className="space-y-3 pb-3">
+                      {filtered.map((item, idx) => (
+                        <li key={`${copy ? 'salinan-' : ''}${item.kode_ukerja || `opd-${idx}`}`} className="rounded-2xl border border-gray-100 p-4">
+                          <p className="text-sm font-semibold text-gray-800">{item.nama_opd || '-'}</p>
+                          <div className="mt-3 border-t border-gray-100 pt-3">
+                            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-primary-700">Kenaikan Pangkat</p>
+                            <JenisCell data={item.kenaikan_pangkat} />
+                          </div>
+                          <div className="mt-3 border-t border-gray-100 pt-3">
+                            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-primary-700">Pensiun</p>
+                            <JenisCell data={item.pensiun} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </AutoLoop>
+              </div>
             )}
 
             <p className="mt-5 text-xs text-gray-500">
-              Data diperbarui otomatis setiap 1 menit.
+              Data diperbarui otomatis setiap 1 menit. Daftar bergulir otomatis; arahkan kursor untuk menjeda.
             </p>
           </>
         )}
@@ -434,3 +617,4 @@ export default function PapanMonitor() {
     </section>
   );
 }
+  
