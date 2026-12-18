@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
-import { RefreshCw, AlertCircle, Inbox, Search, X } from 'lucide-react';
+import { AlertCircle, Inbox, Search, X } from 'lucide-react';
 import api from '@/lib/axios';
 
 const POLL_INTERVAL_MS = 60_000; // 1 menit
@@ -405,18 +405,6 @@ export default function PapanMonitor() {
             <p className="mt-1 text-sm text-gray-500">
               Rekap status berkas kepegawaian per OPD dari PILKB{periodeTahun ? ` tahun ${periodeTahun}` : ''}.
             </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => fetchData(true)}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-white px-3 py-2 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-50"
-              title="Perbarui sekarang"
-            >
-              <RefreshCw size={13} className={refreshing ? 'motion-safe:animate-spin' : ''} />
-              <span className="hidden sm:inline">{refreshing ? 'Memuat...' : 'Perbarui'}</span>
-            </button>
           </div>
         </div>
 
