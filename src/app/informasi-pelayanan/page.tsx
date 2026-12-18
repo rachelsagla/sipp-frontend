@@ -161,6 +161,7 @@ export default function InformasiPelayananPublikPage() {
                           src="/card-photos.jpeg" 
                           alt="Gedung BKPSDM" 
                           fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 340px"
                           className="object-cover blur-[2px] scale-105 opacity-70 group-hover:scale-110 transition-transform duration-500" 
                         />
                         <div className="absolute inset-0 bg-slate-900/30"></div>

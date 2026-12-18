@@ -33,11 +33,14 @@ export default function DaftarPengaduanOperatorTab() {
       const resultData = res?.data?.data || res?.data || res || [];
       setData(resultData);
 
-      // 🆕 LOGIKA: Jika ada tugas baru, munculkan pop-up
-      const tugasBaru = resultData.filter((item: any) => item.status === 'baru_diteruskan');
-      if (tugasBaru.length > 0) {
-        setPopupData(tugasBaru);
-        setIsPopupOpen(true);
+      // 🆕 LOGIKA: Pop-up tugas baru hanya muncul sekali per sesi login (tidak muncul lagi saat data di-refresh)
+      if (!sessionStorage.getItem('operator_pengaduan_popup_shown')) {
+        sessionStorage.setItem('operator_pengaduan_popup_shown', '1');
+        const tugasBaru = resultData.filter((item: any) => item.status === 'baru_diteruskan');
+        if (tugasBaru.length > 0) {
+          setPopupData(tugasBaru);
+          setIsPopupOpen(true);
+        }
       }
 
     } catch (error) {
@@ -101,6 +104,38 @@ export default function DaftarPengaduanOperatorTab() {
       case 'selesai': return <span className="px-2 py-1 bg-success-100 text-success-700 rounded text-xs font-semibold">Selesai</span>;
       default: return <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">{status}</span>;
     }
+  };
+
+  // Tambah N hari kerja (Senin-Jumat), sesuai aturan auto-close backend
+  const tambahHariKerja = (mulai: Date, hari: number) => {
+    const d = new Date(mulai);
+    let sisa = hari;
+    while (sisa > 0) {
+      d.setDate(d.getDate() + 1);
+      const hariKe = d.getDay();
+      if (hariKe !== 0 && hariKe !== 6) sisa--;
+    }
+    return d;
+  };
+
+  // Hitung sisa hari kerja (Senin-Jumat) dari sekarang sampai batas; Sabtu/Minggu tidak dihitung
+  const hitungSisaHariKerja = (batas: Date) => {
+    const d = new Date();
+    let sisa = 0;
+    while (d < batas) {
+      d.setDate(d.getDate() + 1);
+      const hariKe = d.getDay();
+      if (hariKe !== 0 && hariKe !== 6) sisa++;
+    }
+    return sisa;
+  };
+
+  // Sama dengan "Sisa auto-selesai" di halaman detail; kalau API list belum mengirim menunggu_konfirmasi_sejak, tampil aturan umum
+  const getSisaAutoSelesai = (item: any) => {
+    if (!item?.menunggu_konfirmasi_sejak) return '2 hari kerja';
+    const batas = tambahHariKerja(new Date(item.menunggu_konfirmasi_sejak), 2);
+    if (batas.getTime() < new Date().getTime()) return 'Segera ditutup';
+    return `${hitungSisaHariKerja(batas)} hari kerja`;
   };
 
   // Fungsi untuk menerima data dari Popup
@@ -233,7 +268,7 @@ export default function DaftarPengaduanOperatorTab() {
                       <td className="px-6 py-4">
                         {getStatusBadge(item?.status, item?.is_auto_closed)}
                         {item?.status === 'menunggu_konfirmasi' && (
-                          <p className="text-[10px] text-warning-500 mt-1">Auto-selesai: 2 hari kerja</p>
+                          <p className="text-[10px] text-warning-500 mt-1">Auto-selesai: {getSisaAutoSelesai(item)}</p>
                         )}
                       </td>
                       

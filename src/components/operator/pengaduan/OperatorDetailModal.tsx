@@ -97,6 +97,18 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
     return d;
   };
 
+  // Hitung sisa hari kerja (Senin-Jumat) dari sekarang sampai batas; Sabtu/Minggu tidak dihitung
+  const hitungSisaHariKerja = (batas: Date) => {
+    const d = new Date();
+    let sisa = 0;
+    while (d < batas) {
+      d.setDate(d.getDate() + 1);
+      const hariKe = d.getDay();
+      if (hariKe !== 0 && hariKe !== 6) sisa++;
+    }
+    return sisa;
+  };
+
   const getSisaAutoSelesai = () => {
     if (data?.is_auto_closed) return 'Ditutup otomatis';
     if (data?.status === 'selesai') return 'Selesai';
@@ -105,8 +117,7 @@ export default function OperatorDetailModal({ isOpen, onClose, pengaduanId, onRe
     const deadline = tambahHariKerja(new Date(data.menunggu_konfirmasi_sejak), 2).getTime();
     const selisih = deadline - new Date().getTime();
     if (selisih < 0) return 'Segera ditutup';
-    const sisaHari = Math.ceil(selisih / (1000 * 60 * 60 * 24));
-    return `${sisaHari} hari`;
+    return `${hitungSisaHariKerja(new Date(deadline))} hari kerja`;
   };
 
   if (!isOpen) return null;

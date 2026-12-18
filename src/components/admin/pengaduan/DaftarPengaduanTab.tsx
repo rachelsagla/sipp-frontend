@@ -83,6 +83,19 @@ export default function DaftarPengaduanTab() {
     }
   };
 
+  // Batas auto close: 2 hari kerja (Senin-Jumat) sejak pengaduan dibuat, sesuai docs API
+  const getBatasAutoClose = (createdAt?: string) => {
+    if (!createdAt) return null;
+    const batas = new Date(createdAt);
+    let sisa = 2;
+    while (sisa > 0) {
+      batas.setDate(batas.getDate() + 1);
+      const hari = batas.getDay();
+      if (hari !== 0 && hari !== 6) sisa--;
+    }
+    return batas;
+  };
+
   const handleForwardFromDetail = (item: any) => {
     setIsDetailOpen(false); 
     setSelectedPengaduan(item); 
@@ -191,7 +204,28 @@ export default function DaftarPengaduanTab() {
                         <p className="font-medium text-gray-900">{item?.kategori?.nama_kategori || '-'}</p>
                         <p className="text-xs text-gray-500">{item?.kategori?.bidang?.nama_bidang || item?.bidang?.nama_bidang || '-'}</p>
                       </td>
-                      <td className="px-6 py-4">{getStatusBadge(item?.status, item?.is_auto_closed)}</td>
+                      <td className="px-6 py-4">
+                        {getStatusBadge(item?.status, item?.is_auto_closed)}
+                        {item?.is_auto_closed && item?.close_type === 'auto_baru' && (
+                          <p className="mt-1 text-xs text-gray-500">Tidak diteruskan ke operator dalam 2 hari kerja</p>
+                        )}
+                        {item?.is_auto_closed && item?.close_type === 'auto_konfirmasi' && (
+                          <p className="mt-1 text-xs text-gray-500">Tidak ada konfirmasi dalam 2 hari kerja</p>
+                        )}
+                        {item?.status === 'baru' && !item?.is_auto_closed && getBatasAutoClose(item?.created_at) && (
+                          <p className="mt-1 text-xs text-gray-500">
+                            Ditutup otomatis{' '}
+                            {getBatasAutoClose(item?.created_at)!.toLocaleString('id-ID', {
+                              day: '2-digit',
+                              month: 'long',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}{' '}
+                            jika tidak diteruskan
+                          </p>
+                        )}
+                      </td>
                       <td className="px-6 py-4">
                         {item?.status_kepuasan === 'puas' ? <ThumbsUp className="text-success-500" size={18} /> : 
                          item?.status_kepuasan === 'tidak_puas' ? <ThumbsDown className="text-danger-500" size={18} /> : '-'}

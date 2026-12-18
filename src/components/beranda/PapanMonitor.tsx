@@ -33,14 +33,6 @@ const EMPTY_RINCIAN: RincianStatus = { menunggu_fo: 0, diproses: 0, btl: 0, sele
 const rincianOf = (j?: JenisData): RincianStatus => ({ ...EMPTY_RINCIAN, ...(j?.rincian_status || {}) });
 const jumlahOf = (j?: JenisData) => Number(j?.jumlah) || 0;
 
-// Jumlah berkas pada satu jenis untuk kelompok status tertentu
-const countByTone = (r: RincianStatus, tone: StatusTone) => {
-  if (tone === 'proses') return r.menunggu_fo + r.diproses;
-  if (tone === 'selesai') return r.selesai;
-  if (tone === 'perbaikan') return r.btl;
-  return 0;
-};
-
 /* ------------------------------------------------------------------ */
 /* Status                                                              */
 /* Warna mengikuti kelompok status pada rincian_status dari API.       */
@@ -92,7 +84,7 @@ const SEGMENTS: { key: keyof RincianStatus; label: string; short: string; dot: s
   { key: 'selesai', label: 'Selesai', short: 'Selesai', dot: TONES.selesai.dot, pill: TONES.selesai.pill },
   { key: 'diproses', label: 'Diproses', short: 'Diproses', dot: TONES.proses.dot, pill: TONES.proses.pill },
   { key: 'menunggu_fo', label: 'Menunggu FO', short: 'Menunggu FO', dot: TONES.lainnya.dot, pill: TONES.lainnya.pill },
-  { key: 'btl', label: 'BTL (perlu perbaikan)', short: 'BTL', dot: TONES.perbaikan.dot, pill: TONES.perbaikan.pill },
+  { key: 'btl', label: 'BTL', short: 'BTL', dot: TONES.perbaikan.dot, pill: TONES.perbaikan.pill },
 ];
 
 function StackedBar({ data }: { data: JenisData }) {
@@ -106,15 +98,15 @@ function StackedBar({ data }: { data: JenisData }) {
   const total = jumlahOf(data);
 
   return (
-    <div className="flex h-2.5 w-full gap-[3px]" role="img" aria-label={data?.status || ''}>
+    <div className="flex h-1.5 w-full overflow-hidden rounded-sm bg-gray-100" role="img" aria-label={data?.status || ''}>
       {SEGMENTS.map((s) => {
         const v = rincian[s.key] || 0;
-        if (v <= 0) return null;
+        const w = total > 0 && ready ? (v / total) * 100 : 0;
         return (
           <div
             key={s.key}
-            className={`h-full min-w-[6px] rounded-full transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none ${s.dot}`}
-            style={{ flexGrow: total > 0 && ready ? v : 0, flexBasis: 0 }}
+            className={`h-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${s.dot}`}
+            style={{ width: `${w}%` }}
             title={`${s.label}: ${v}`}
           />
         );
@@ -130,30 +122,26 @@ function JenisCell({ data }: { data?: JenisData }) {
   return (
     <div className="min-w-[200px]">
       <div className="flex items-baseline gap-1.5">
-        <span className="text-lg font-extrabold tabular-nums tracking-tight text-gray-900">
+        <span className="text-base font-bold tabular-nums text-gray-900">
           <AnimatedNumber value={jumlah} />
         </span>
         <span className="text-xs text-gray-400">berkas</span>
       </div>
-      <div className="mt-2">
+      <div className="mt-1.5">
         <StackedBar data={data} />
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
+      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-600">
         {SEGMENTS.map((s) => {
           const v = rincian[s.key] || 0;
           if (v <= 0) return null;
           return (
-            <span
-              key={s.key}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 ${s.pill}`}
-            >
+            <span key={s.key} className="inline-flex items-center gap-1">
               <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
-              {s.short}
-              <span className="font-bold tabular-nums">{v}</span>
+              <span className="tabular-nums font-medium text-gray-800">{v}</span> {s.key === 'btl' ? 'BTL' : s.key === 'menunggu_fo' ? 'menunggu FO' : s.short.toLowerCase()}
             </span>
           );
         })}
-      </div>
+      </p>
     </div>
   );
 }
@@ -260,13 +248,22 @@ export default function PapanMonitor() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState<StatusTone | 'semua'>('semua');
+  const [filter, setFilter] = useState<keyof RincianStatus | 'semua'>('semua');
   const [query, setQuery] = useState('');
 
   const mountedRef = useRef(true);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const fetchData = useCallback(async (isRefresh = false) => {
+  const inFlightRef = useRef(false);
+  const lastFetchRef = useRef(0);
+
+  // auto = dipanggil otomatis (timer / kembali ke tab); dibatasi supaya tidak
+  // menembus rate limit API (30 permintaan per menit per IP).
+  const fetchData = useCallback(async (isRefresh = false, auto = false) => {
+    if (inFlightRef.current) return;
+    if (auto && Date.now() - lastFetchRef.current < 30000) return;
+    inFlightRef.current = true;
+    lastFetchRef.current = Date.now();
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
 
@@ -293,6 +290,7 @@ export default function PapanMonitor() {
       else if (!e?.response) setError('Periksa koneksi internet.');
       else setError('Gagal memuat data tracking.');
     } finally {
+      inFlightRef.current = false;
       if (mountedRef.current) {
         setLoading(false);
         setRefreshing(false);
@@ -305,11 +303,11 @@ export default function PapanMonitor() {
     fetchData();
 
     pollRef.current = setInterval(() => {
-      if (!document.hidden) fetchData(true);
+      if (!document.hidden) fetchData(true, true);
     }, POLL_INTERVAL_MS);
 
     const onVis = () => {
-      if (!document.hidden) fetchData(true);
+      if (!document.hidden) fetchData(true, true);
     };
     document.addEventListener('visibilitychange', onVis);
 
@@ -321,14 +319,15 @@ export default function PapanMonitor() {
   }, [fetchData]);
 
   const counts = useMemo(() => {
-    const c: Record<StatusTone, number> = { proses: 0, selesai: 0, perbaikan: 0, lainnya: 0 };
+    const c: RincianStatus = { ...EMPTY_RINCIAN };
     let total = 0;
     rows.forEach((r) => {
       [r.kenaikan_pangkat, r.pensiun].forEach((j) => {
         const rin = rincianOf(j);
-        c.proses += countByTone(rin, 'proses');
-        c.selesai += countByTone(rin, 'selesai');
-        c.perbaikan += countByTone(rin, 'perbaikan');
+        c.menunggu_fo += rin.menunggu_fo;
+        c.diproses += rin.diproses;
+        c.btl += rin.btl;
+        c.selesai += rin.selesai;
         total += jumlahOf(j);
       });
     });
@@ -339,7 +338,7 @@ export default function PapanMonitor() {
     const q = query.trim().toLowerCase();
     return rows.filter((r) => {
       if (filter !== 'semua') {
-        const ada = [r.kenaikan_pangkat, r.pensiun].some((j) => countByTone(rincianOf(j), filter) > 0);
+        const ada = [r.kenaikan_pangkat, r.pensiun].some((j) => rincianOf(j)[filter] > 0);
         if (!ada) return false;
       }
       if (!q) return true;
@@ -353,13 +352,12 @@ export default function PapanMonitor() {
   };
 
   const pct = (n: number) => `${Math.round((n / (counts.total || 1)) * 100)}% dari total`;
-  const tiles: { key: StatusTone | 'semua'; label: string; value: number; badge: string; edge: string }[] = [
+  const tiles: { key: keyof RincianStatus | 'semua'; label: string; value: number; badge: string; edge: string }[] = [
     { key: 'semua', label: 'Total permohonan', value: counts.total, badge: `dari ${rows.length} OPD`, edge: 'border-l-primary-700' },
-    { key: 'proses', label: 'Dalam proses', value: counts.proses, badge: pct(counts.proses), edge: 'border-l-primary-700' },
-    { key: 'selesai', label: 'Selesai', value: counts.selesai, badge: pct(counts.selesai), edge: 'border-l-primary-700' },
-    ...(counts.perbaikan > 0
-      ? [{ key: 'perbaikan' as const, label: 'Perlu perbaikan', value: counts.perbaikan, badge: pct(counts.perbaikan), edge: 'border-l-danger-500' }]
-      : []),
+    { key: 'menunggu_fo', label: 'Menunggu FO', value: counts.menunggu_fo, badge: pct(counts.menunggu_fo), edge: 'border-l-gray-400' },
+    { key: 'diproses', label: 'Diproses', value: counts.diproses, badge: pct(counts.diproses), edge: 'border-l-warning-500' },
+    { key: 'btl', label: 'BTL', value: counts.btl, badge: pct(counts.btl), edge: 'border-l-danger-500' },
+    { key: 'selesai', label: 'Selesai', value: counts.selesai, badge: pct(counts.selesai), edge: 'border-l-success-600' },
   ];
 
   return (
@@ -448,22 +446,22 @@ export default function PapanMonitor() {
 
         {/* Loading */}
         {loading && (
-          <div className="mt-6">
-            <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl bg-gray-50" />
+          <div className="mt-6" aria-hidden="true">
+            <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="h-28 animate-pulse rounded-2xl bg-gray-100" />
               ))}
             </div>
-            <div className="mb-4 h-11 animate-pulse rounded-2xl bg-gray-50" />
-            <div className="h-11 animate-pulse rounded-2xl bg-primary-50" />
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="flex animate-pulse gap-6 border-b border-gray-100 px-5 py-4 last:border-0">
-                <div className="h-3.5 w-20 shrink-0 rounded bg-gray-100" />
-                <div className="h-3.5 w-28 shrink-0 rounded bg-gray-100" />
-                <div className="h-3.5 flex-1 rounded bg-gray-100" />
-                <div className="h-3.5 w-24 shrink-0 rounded bg-gray-100" />
-              </div>
-            ))}
+            <div className="overflow-hidden rounded-2xl border border-gray-100">
+              <div className="h-11 animate-pulse bg-gray-100" />
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="flex animate-pulse gap-6 border-t border-gray-100 px-4 py-5">
+                  <div className="h-3.5 w-[34%] rounded bg-gray-100" />
+                  <div className="h-3.5 w-[26%] rounded bg-gray-100" />
+                  <div className="h-3.5 w-[20%] rounded bg-gray-100" />
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -483,7 +481,7 @@ export default function PapanMonitor() {
             )}
 
             {/* Kartu ringkasan (juga filter) */}
-            <div className={`mt-6 grid gap-3 ${tiles.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
+            <div className={`mt-6 grid gap-3 grid-cols-2 lg:grid-cols-5`}>
               {tiles.map((t) => {
                 const active = filter === t.key;
                 return (
@@ -617,4 +615,3 @@ export default function PapanMonitor() {
     </section>
   );
 }
-  

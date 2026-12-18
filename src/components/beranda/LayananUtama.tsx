@@ -170,6 +170,7 @@ export default function LayananUtama() {
                       src="/card-photos.jpeg" 
                       alt="Gedung BKPSDM" 
                       fill
+                      sizes="320px"
                       className="object-cover blur-[2px] scale-105 opacity-70 group-hover:scale-110 transition-transform duration-500" 
                     />
                     <div className="absolute inset-0 bg-slate-900/30"></div>
