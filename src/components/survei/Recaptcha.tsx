@@ -27,6 +27,8 @@ export default function Recaptcha({ onVerify, resetKey = 0 }: Props) {
       if (!boxRef.current || widgetId.current !== null || !window.grecaptcha?.render) return;
       widgetId.current = window.grecaptcha.render(boxRef.current, {
         sitekey: siteKey,
+        // layar sempit (< 304px): pakai versi ringkas supaya tidak terpotong
+        size: (boxRef.current.parentElement?.clientWidth || window.innerWidth) < 304 ? "compact" : "normal",
         callback: (token: string) => onVerify(token),
         "expired-callback": () => onVerify(null),
         "error-callback": () => onVerify(null),

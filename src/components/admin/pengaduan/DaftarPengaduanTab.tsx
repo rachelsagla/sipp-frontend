@@ -120,6 +120,31 @@ export default function DaftarPengaduanTab() {
     }
   };
 
+  // Setelah berhasil meneruskan, lanjut membuka pengaduan berikutnya di antrean (bila ada)
+  const handleLanjutAntrean = () => {
+    if (newQueue.length === 0) return;
+    const currentIndex = newQueue.findIndex(q => q?.id === selectedPengaduan?.id);
+
+    if (currentIndex === -1) {
+      setNewQueue([]);
+      return;
+    }
+
+    if (currentIndex < newQueue.length - 1) {
+      const berikutnya = newQueue[currentIndex + 1];
+      setSelectedPengaduan(berikutnya);
+      // Beri tahu dulu ada pengaduan lain, lalu beri jeda singkat sebelum detailnya terbuka
+      showToast.success({
+        title: 'Pengaduan Berikutnya',
+        message: `Pengaduan ${currentIndex + 2} dari ${newQueue.length}${berikutnya?.kode_tiket ? ` — ${berikutnya.kode_tiket}` : ''}`,
+      });
+      setTimeout(() => setIsDetailOpen(true), 800);
+    } else {
+      setNewQueue([]);
+      showToast.success({ message: 'Semua pengaduan baru telah selesai dibaca.' });
+    }
+  };
+
   return (
     <>
       <div className="space-y-6">
@@ -274,7 +299,7 @@ export default function DaftarPengaduanTab() {
         isOpen={isForwardOpen}
         onClose={() => setIsForwardOpen(false)}
         pengaduan={selectedPengaduan}
-        onSuccess={() => fetchData()}
+        onSuccess={() => { fetchData(); handleLanjutAntrean(); }}
       />
 
       <PengaduanBaruPopup
@@ -283,4 +308,4 @@ export default function DaftarPengaduanTab() {
       />
     </>
   );
-}
+} 

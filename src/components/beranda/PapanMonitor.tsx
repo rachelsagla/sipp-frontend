@@ -80,6 +80,125 @@ function AnimatedNumber({ value }: { value: number }) {
   return <>{shown}</>;
 }
 
+/* Rolling number (odometer): tiap digit berputar vertikal lewat CSS transform.
+   Animasi diputar ulang setiap kali card masuk ke layar. */
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; // 2 putaran
+
+function RollingDigit({
+  digit,
+  duration,
+  delay,
+  active,
+}: {
+  digit: number;
+  duration: number;
+  delay: number;
+  active: boolean;
+}) {
+  // Saat aktif: berputar satu putaran penuh lalu berhenti di digit tujuan.
+  // Saat di luar layar: kembali ke 0 tanpa animasi, siap diputar lagi.
+  const pos = active ? digit + 10 : 0;
+
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block',
+        height: '1.1em',
+        lineHeight: '1.1em',
+        overflow: 'hidden',
+        verticalAlign: 'top',
+      }}
+    >
+      <span
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          transform: `translate3d(0, -${pos * 1.1}em, 0)`,
+          transition: active
+            ? `transform ${duration}ms cubic-bezier(0.33, 0, 0.2, 1) ${delay}ms`
+            : 'none',
+          willChange: 'transform',
+        }}
+      >
+        {DIGITS.map((n, i) => (
+          <span key={i} style={{ height: '1.1em', lineHeight: '1.1em' }}>
+            {n}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function RollingNumber({ value, duration = 2600 }: { value: number; duration?: number }) {
+  const [reduced, setReduced] = useState(false);
+  const [inView, setInView] = useState(false);
+  // armed: false sesaat saat ada data baru supaya digit kembali ke 0, lalu berputar lagi
+  const [armed, setArmed] = useState(true);
+  const prevValueRef = useRef<number | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setReduced(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+
+  // Pantau apakah angka terlihat di layar; putar ulang tiap kali masuk layar
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const safeValue = Math.max(0, Math.round(Number(value) || 0));
+
+  // Putar ulang animasi setiap kali angka berubah (ada data baru masuk)
+  useEffect(() => {
+    if (prevValueRef.current !== null && prevValueRef.current !== safeValue) {
+      setArmed(false);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => setArmed(true));
+      });
+      prevValueRef.current = safeValue;
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+        setArmed(true);
+      };
+    }
+    prevValueRef.current = safeValue;
+  }, [safeValue]);
+
+  const digits = String(safeValue).split('').map(Number);
+  const dur = reduced ? 0 : duration;
+
+  return (
+    <span ref={ref} style={{ display: 'inline-flex' }}>
+      <span className="sr-only">{safeValue}</span>
+      <span aria-hidden="true" className="tabular-nums" style={{ display: 'inline-flex' }}>
+        {digits.map((d, i) => (
+          <RollingDigit
+            key={digits.length - i}
+            digit={d}
+            duration={dur}
+            delay={reduced ? 0 : i * 120}
+            active={inView && armed}
+          />
+        ))}
+      </span>
+    </span>
+  );
+}
+
 const SEGMENTS: { key: keyof RincianStatus; label: string; short: string; dot: string; pill: string }[] = [
   { key: 'selesai', label: 'Selesai', short: 'Selesai', dot: TONES.selesai.dot, pill: TONES.selesai.pill },
   { key: 'diproses', label: 'Diproses', short: 'Diproses', dot: TONES.proses.dot, pill: TONES.proses.pill },
@@ -485,7 +604,7 @@ export default function PapanMonitor() {
                   >
                     <p className="text-sm text-gray-500">{t.label}</p>
                     <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 tabular-nums">
-                      <AnimatedNumber value={t.value} />
+                      <RollingNumber value={t.value} />
                     </p>
                     <span className="mt-2 inline-block rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
                       {t.badge}

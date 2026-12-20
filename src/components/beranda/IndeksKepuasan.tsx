@@ -14,12 +14,17 @@ import {
 } from 'recharts';
 import { BerandaData } from '@/types';
 import mockBeranda from '@/lib/mock/beranda.json';
+import { useInView, usePrefersReducedMotion } from '@/hooks/useInView'; // [BARU]
 
 interface IndeksKepuasanProps {
   data?: BerandaData;
 }
 
 export default function IndeksKepuasan({ data = mockBeranda }: IndeksKepuasanProps) {
+  // [BARU] Animasi: pantau card, putar ulang tiap masuk layar
+  const reduced = usePrefersReducedMotion();
+  const { ref: chartRef, inView } = useInView<HTMLDivElement>(0.3);
+
   const chartData = [
     { name: 'IKM', value: data.ikm.nilai, color: '#1e3a8a' },   // biru tua
     { name: 'IPKP', value: data.ipkp.nilai, color: '#3b82f6' }, // biru sedang
@@ -72,41 +77,58 @@ export default function IndeksKepuasan({ data = mockBeranda }: IndeksKepuasanPro
       </p>
 
       {/* Chart dengan Background Track */}
-      <div className="h-56 w-full mb-6">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={chartData}
-            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            barCategoryGap="30%"
-          >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }} />
-            <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
-            
-            {/* BACKGROUND TRACK (Skala 100) */}
-            <Bar dataKey={() => 100} fill="#f1f5f9" radius={[6, 6, 6, 6]} barSize={40} isAnimationActive={false} />
-            
-            {/* BATANG NILAI SEBENARNYA (Menimpa track) */}
-            <Bar 
-              dataKey="value" 
-              radius={[6, 6, 6, 6]} 
-              barSize={40}
-              animationDuration={1500}
-              animationEasing="ease-out"
+      {/* [UBAH] ditambah ref={chartRef} untuk memantau kapan masuk layar */}
+      <div ref={chartRef} className="h-56 w-full mb-6">
+        {/* [UBAH] chart hanya dirender saat card terlihat, jadi batang tumbuh ulang tiap masuk layar */}
+        {inView && (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              barCategoryGap="30%"
             >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} className="hover:brightness-110 transition-all duration-300 cursor-pointer" />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }} />
+              <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
+              
+              {/* BACKGROUND TRACK (Skala 100) */}
+              <Bar dataKey={() => 100} fill="#f1f5f9" radius={[6, 6, 6, 6]} barSize={40} isAnimationActive={false} />
+              
+              {/* BATANG NILAI SEBENARNYA (Menimpa track) */}
+              <Bar 
+                dataKey="value" 
+                radius={[6, 6, 6, 6]} 
+                barSize={40}
+                isAnimationActive={!reduced}   // [BARU]
+                animationBegin={150}           // [BARU] jeda singkat sebelum batang tumbuh
+                animationDuration={1500}
+                animationEasing="ease-out"
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} className="hover:brightness-110 transition-all duration-300 cursor-pointer" />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
 
       {/* Nilai per Indeks */}
       <div className="grid grid-cols-3 gap-2 border-t border-gray-100 pt-5 mt-auto">
-        {indeksList.map((item) => (
-          <div key={item.label} className="text-center group cursor-default">
+        {indeksList.map((item, index) => (
+          <div
+            key={item.label}
+            className="text-center group cursor-default"
+            // [BARU] muncul berurutan (fade + naik sedikit) setelah batang mulai tumbuh
+            style={{
+              opacity: inView || reduced ? 1 : 0,
+              transform: inView || reduced ? 'translateY(0)' : 'translateY(16px)',
+              transition: inView && !reduced
+                ? `opacity 600ms ease-out ${600 + index * 150}ms, transform 600ms ease-out ${600 + index * 150}ms`
+                : 'none',
+            }}
+          >
             <div className="flex items-center justify-center gap-1.5 mb-1.5">
               <span
                 className="w-2.5 h-2.5 rounded-full group-hover:scale-125 transition-transform duration-300 shadow-sm"

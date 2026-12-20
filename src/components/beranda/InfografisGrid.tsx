@@ -1,6 +1,7 @@
 // src/components/beranda/InfografisGrid.tsx
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, ClipboardList, Users, Phone } from 'lucide-react';
 import { BerandaData } from '@/types';
 import mockBeranda from '@/lib/mock/beranda.json';
@@ -21,6 +22,103 @@ const TONES: Record<string, { bar: string; icon: string; pill: string; watermark
   warning: { bar: 'bg-warning-500', icon: 'bg-warning-100 text-warning-700', pill: 'bg-warning-100 text-warning-700', watermark: 'text-warning-700' },
   neutral: { bar: 'bg-gray-700', icon: 'bg-gray-100 text-gray-700', pill: 'bg-gray-100 text-gray-700', watermark: 'text-gray-700' },
 };
+
+/* Rolling number (odometer): tiap digit berputar vertikal lewat CSS transform.
+   Animasi diputar ulang setiap kali card masuk ke layar. */
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; // 2 putaran
+
+function RollingDigit({
+  digit,
+  duration,
+  delay,
+  active,
+}: {
+  digit: number;
+  duration: number;
+  delay: number;
+  active: boolean;
+}) {
+  // Saat aktif: berputar satu putaran penuh lalu berhenti di digit tujuan.
+  // Saat di luar layar: kembali ke 0 tanpa animasi, siap diputar lagi.
+  const pos = active ? digit + 10 : 0;
+
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block',
+        height: '1.1em',
+        lineHeight: '1.1em',
+        overflow: 'hidden',
+        verticalAlign: 'top',
+      }}
+    >
+      <span
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          transform: `translate3d(0, -${pos * 1.1}em, 0)`,
+          transition: active
+            ? `transform ${duration}ms cubic-bezier(0.33, 0, 0.2, 1) ${delay}ms`
+            : 'none',
+          willChange: 'transform',
+        }}
+      >
+        {DIGITS.map((n, i) => (
+          <span key={i} style={{ height: '1.1em', lineHeight: '1.1em' }}>
+            {n}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function RollingNumber({ value, duration = 2600 }: { value: number; duration?: number }) {
+  const [reduced, setReduced] = useState(false);
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setReduced(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+
+  // Pantau apakah angka terlihat di layar; putar ulang tiap kali masuk layar
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const safeValue = Math.max(0, Math.round(Number(value) || 0));
+  const digits = String(safeValue).split('').map(Number);
+  const dur = reduced ? 0 : duration;
+
+  return (
+    <span ref={ref} style={{ display: 'inline-flex' }}>
+      <span className="sr-only">{safeValue}</span>
+      <span aria-hidden="true" className="tabular-nums" style={{ display: 'inline-flex' }}>
+        {digits.map((d, i) => (
+          <RollingDigit
+            key={digits.length - i}
+            digit={d}
+            duration={dur}
+            delay={reduced ? 0 : i * 120}
+            active={inView}
+          />
+        ))}
+      </span>
+    </span>
+  );
+}
 
 function StaticCard({ card }: { card: any }) {
   const Icon = card.icon;
@@ -55,7 +153,7 @@ function StaticCard({ card }: { card: any }) {
           <p className={`font-extrabold text-gray-900 tracking-tight ${
             card.label === 'Jam Layanan' ? 'text-lg md:text-xl leading-tight' : 'text-3xl md:text-4xl'
           }`}>
-            {card.value}
+            {typeof card.value === 'number' ? <RollingNumber value={card.value} /> : card.value}
           </p>
 
           {card.sublabel && (

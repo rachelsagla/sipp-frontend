@@ -24,6 +24,10 @@ const PEKERJAAN_OPTIONS = [
 const DISABILITAS_OPTIONS = ["Fisik", "Intelektual", "Mental", "Sensorik"];
 const MIN_FILL_SECONDS = 30;
 
+// Progres survei disimpan di sessionStorage supaya tidak hilang saat halaman di-refresh
+const STORAGE_KEY = "survei_progres_v1";
+const STORAGE_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
+
 /* ---------- Style helpers (hanya tampilan) ---------- */
 const inputCls = (err?: string) =>
   `w-full rounded-xl border bg-white px-4 py-3 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:ring-4 ${
@@ -76,6 +80,7 @@ export default function SurveiPublikPage() {
   const captchaEnabled = !!process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaReset, setCaptchaReset] = useState(0);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     api.get("/public/survei/form")
@@ -83,6 +88,28 @@ export default function SurveiPublikPage() {
         if (res.data?.data) {
           setData(res.data.data);
           startTime.current = Date.now();
+
+          // Pulihkan progres yang tersimpan (bila ada)
+          try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            const saved = raw ? JSON.parse(raw) : null;
+            if (saved && Date.now() - (saved.savedAt || 0) < STORAGE_TTL_MS) {
+              if (saved.step === 4) {
+                setStep(4);
+              } else if (saved.form) {
+                const validIds = new Set((res.data.data.pertanyaan || []).map((q: any) => String(q.id)));
+                const jawaban: Record<string, number> = {};
+                Object.entries(saved.form.jawaban || {}).forEach(([id, v]) => {
+                  if (validIds.has(String(id))) jawaban[id] = v as number;
+                });
+                setForm((prev) => ({ ...prev, ...saved.form, jawaban }));
+                if (saved.step >= 1 && saved.step <= 3) setStep(saved.step);
+              }
+            }
+          } catch {
+            // abaikan bila penyimpanan tidak tersedia / rusak
+          }
+          setHydrated(true);
         } else {
           showToast.warning({ message: "Survei tutup." });
         }
@@ -104,6 +131,19 @@ export default function SurveiPublikPage() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [step]);
+
+  // Simpan progres setiap kali langkah / isian berubah (setelah pemulihan selesai)
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(step === 4 ? { step: 4, savedAt: Date.now() } : { step, form, savedAt: Date.now() })
+      );
+    } catch {
+      // abaikan
+    }
+  }, [hydrated, step, form]);
 
   const validateStep1 = () => {
     const newErrors: Record<string, string> = {};
@@ -680,6 +720,18 @@ export default function SurveiPublikPage() {
                 <button type="button" onClick={() => window.location.href = '/'} className={`${btnPrimary} w-full sm:w-auto`}>
                   Kembali ke Beranda
                 </button>
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+                      window.location.reload();
+                    }}
+                    className="text-sm font-semibold text-primary-700 underline underline-offset-2 hover:text-primary-800"
+                  >
+                    Isi survei lagi
+                  </button>
+                </div>
               </div>
             </div>
           )}
