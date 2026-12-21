@@ -1,7 +1,7 @@
 // src\components\operator\pengaduan\DaftarPengaduanOperatorTab.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search, RefreshCw, Eye, ThumbsUp, ThumbsDown, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '@/lib/axios';
@@ -25,6 +25,7 @@ export default function DaftarPengaduanOperatorTab() {
   // 🆕 State khusus untuk Pop-up (Agar sesuai dengan kontrak asli komponen popup)
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [popupData, setPopupData] = useState<any[]>([]);
+  const popupSudahDicek = useRef(false);
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -33,9 +34,10 @@ export default function DaftarPengaduanOperatorTab() {
       const resultData = res?.data?.data || res?.data || res || [];
       setData(resultData);
 
-      // 🆕 LOGIKA: Pop-up tugas baru hanya muncul sekali per sesi login (tidak muncul lagi saat data di-refresh)
-      if (!sessionStorage.getItem('operator_pengaduan_popup_shown')) {
-        sessionStorage.setItem('operator_pengaduan_popup_shown', '1');
+      // 🆕 LOGIKA: Pop-up tugas baru dicek sekali setiap halaman ini dibuka (sama seperti admin),
+      // tidak muncul lagi saat data di-refresh setelah membuka/membalas pengaduan.
+      if (!popupSudahDicek.current) {
+        popupSudahDicek.current = true;
         const tugasBaru = resultData.filter((item: any) => item.status === 'baru_diteruskan');
         if (tugasBaru.length > 0) {
           setPopupData(tugasBaru);

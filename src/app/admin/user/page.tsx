@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/authStore';
 import UserTable from '@/components/admin/user/UserTable';
 import UserFormModal from '@/components/admin/user/UserFormModal';
 import ConfirmActionModal from '@/components/admin/user/ConfirmActionModal';
+import BidangTab from '@/components/admin/user/BidangTab';
 
 export default function ManajemenUserPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -34,6 +35,8 @@ export default function ManajemenUserPage() {
   const [confirmAction, setConfirmAction] = useState<{ type: 'delete' | 'toggle' | 'reset', user: User } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const [activeTab, setActiveTab] = useState<'akun' | 'bidang'>('akun');
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -47,6 +50,15 @@ export default function ManajemenUserPage() {
       toast.error('Gagal memuat data');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const refreshBidang = async () => {
+    try {
+      const bidangRes = await getBidangList();
+      setBidangList(bidangRes?.data || []);
+    } catch (error) {
+      toast.error('Gagal memuat data bidang');
     }
   };
 
@@ -117,13 +129,32 @@ export default function ManajemenUserPage() {
           <p className="text-sm text-gray-500 mt-1">Kelola akun admin, superadmin, dan operator bidang.</p>
         </div>
         
-        {canManage && (
+        {canManage && activeTab === 'akun' && (
           <button onClick={() => handleOpenForm()} className="flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-all">
             <Plus size={18} /> Tambah Akun
           </button>
         )}
       </div>
 
+      {canManage && (
+        <div className="flex gap-6 border-b border-gray-200">
+          {([['akun', 'Akun'], ['bidang', 'Bidang']] as const).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`pb-3 -mb-px text-sm font-medium border-b-2 transition-colors ${
+                activeTab === key
+                  ? 'border-primary-700 text-primary-700'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'akun' && (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-4 border-b border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
@@ -153,6 +184,9 @@ export default function ManajemenUserPage() {
           />
         )}
       </div>
+      )}
+
+      {activeTab === 'bidang' && canManage && <BidangTab onChange={refreshBidang} />}
 
       <UserFormModal 
         isOpen={isFormOpen} 

@@ -338,8 +338,8 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
             {data?.thread?.map((chat: any, index: number) => {
               const isOperator = chat?.penulis_tipe === 'operator';
               return (
-                <div key={index} className={`flex ${isOperator ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] rounded-xl p-3 ${isOperator ? 'bg-primary-700 text-white rounded-tr-sm' : 'bg-gray-100 text-gray-800 rounded-tl-sm'}`}>
+                <div key={index} className={`flex ${isOperator ? 'justify-start' : 'justify-end'}`}>
+                  <div className={`max-w-[80%] rounded-xl p-3 ${isOperator ? 'bg-gray-100 text-gray-800 rounded-tl-sm' : 'bg-primary-700 text-white rounded-tr-sm'}`}>
                     <div className="flex items-center gap-1.5 mb-1 opacity-80">
                       {isOperator ? <Shield size={12} /> : <User size={12} />}
                       <span className="text-[10px] font-semibold">{chat?.penulis_nama || (isOperator ? 'Operator' : 'Anda')}</span>
