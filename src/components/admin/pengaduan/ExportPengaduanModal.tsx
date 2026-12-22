@@ -11,7 +11,7 @@ import {
   getFilenameFromHeaders,
   ExportFilterParams,
 } from '@/lib/api/pengaduan';
-import api from '@/lib/axios'; // 🆕 Import api untuk fetch Bidang
+import api from '@/lib/axios'; 
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 
@@ -42,7 +42,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
   const [sampai, setSampai] = useState('');
   const [bidangId, setBidangId] = useState('');
 
-  // 🆕 State untuk menyimpan daftar bidang
+  //State untuk menyimpan daftar bidang
   const [bidangList, setBidangList] = useState<any[]>([]);
 
   const [isPreviewing, setIsPreviewing] = useState(false);
@@ -60,7 +60,7 @@ export default function ExportPengaduanModal({ isOpen, onClose }: { isOpen: bool
       setBidangId('');
       setPreviewData(null);
 
-      // 🆕 Fetch daftar bidang saat modal dibuka
+      //Fetch daftar bidang saat modal dibuka
       api.get('/admin/bidang')
         .then((res) => setBidangList(res.data?.data || []))
         .catch(() => toast.error('Gagal memuat daftar bidang'));

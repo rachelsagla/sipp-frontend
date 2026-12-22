@@ -26,7 +26,7 @@ const formatDate = (dateString: string) => {
   }).format(date);
 };
 
-// Fungsi bantuan untuk menentukan mutu dan warna 
+// Fungsi untuk menentukan warna 
 const getMutuInfo = (skor: number) => {
   if (skor >= 88.31) return { huruf: "A", className: "bg-success-100 text-success-600" };
   if (skor >= 76.61) return { huruf: "B", className: "bg-primary-100 text-primary-600" };

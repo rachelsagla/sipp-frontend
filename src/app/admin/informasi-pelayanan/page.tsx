@@ -15,7 +15,7 @@ import LayananFormModal from '@/components/admin/LayananFormModal';
 import DokumenModal from '@/components/admin/DokumenModal';
 import { useAuthStore } from '@/store/authStore';
 
-// --- KOMPONEN MODAL KATEGORI (TIDAK DIUBAH) ---
+
 function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriList = [] }: any) {
   const [formData, setFormData] = useState<{ nama_kategori: string; urutan: string | number }>({ nama_kategori: '', urutan: '' });
   const [isLoading, setIsLoading] = useState(false);
@@ -115,7 +115,7 @@ function KategoriFormModal({ isOpen, onClose, onSuccess, initialData, kategoriLi
   );
 }
 
-// --- KOMPONEN KONFIRMASI (TIDAK DIUBAH) ---
+
 function ConfirmModal({ isOpen, onClose, onConfirm, title, description, isLoading, isDanger }: any) {
   if (!isOpen) return null;
   return (
@@ -256,7 +256,7 @@ export default function InformasiPelayananPage() {
           <button onClick={() => setActiveTab('kategori')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'kategori' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             <Tag size={16} /> Kategori
           </button>
-          {/* 🆕 Tab Arsip hanya muncul untuk Superadmin */}
+          {/* Tab Arsip hanya muncul untuk Superadmin */}
           {isSuperadmin && (
             <button onClick={() => setActiveTab('trash')} className={`flex items-center gap-2 pb-3 px-6 text-sm font-semibold border-b-2 ${activeTab === 'trash' ? 'border-danger-600 text-danger-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <Archive size={16} /> Arsip Terhapus

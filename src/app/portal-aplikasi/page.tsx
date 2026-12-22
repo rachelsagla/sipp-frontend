@@ -9,7 +9,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Skeleton from '@/components/ui/Skeleton';
 
-// Hanya untuk tampilan: ambil nama domain dari URL aplikasi
+
 const getHost = (url?: string) => {
   try {
     return new URL(url || '').hostname.replace(/^www\./, '');

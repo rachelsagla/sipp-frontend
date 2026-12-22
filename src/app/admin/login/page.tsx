@@ -47,7 +47,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* KARTU KACA: FORM LOGIN (KODE ASLI TIDAK DIUBAH) */}
+        {/* KARTU KACA: FORM LOGIN  */}
         <div className="w-full max-w-md bg-white/80 backdrop-blur-xl border border-white/40 rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-10">
 
           <div className="w-full mb-6">
@@ -61,7 +61,7 @@ export default function LoginPage() {
           </div>
 
           <div className="w-full">
-            {/* KODE ASLI KAMU */}
+           
             <LoginForm />
           </div>
 

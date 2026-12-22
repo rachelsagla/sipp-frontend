@@ -1,5 +1,5 @@
 import api from '@/lib/axios';
-import axios from 'axios';
+
 import { User } from '@/types';
 
 export interface LoginResponse {
@@ -10,9 +10,7 @@ export interface LoginResponse {
 }
 
 export async function loginApi(nip: string, password: string) {
-  await axios.get('http://127.0.0.1:8000/sanctum/csrf-cookie', {
-    withCredentials: true,
-  });
+ 
   const response = await api.post('/auth/login', { nip, password });
   return response.data.data as LoginResponse;
 }

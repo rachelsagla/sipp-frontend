@@ -306,7 +306,7 @@ export default function SurveiPublikPage() {
   const answeredQ = Object.keys(form.jawaban).length;
   const progressPct = totalQ > 0 ? Math.round((answeredQ / totalQ) * 100) : 0;
 
-  // 🆕 PEMISAHAN PERTANYAAN (ANTI DUPLIKAT)
+
   // IKM Section: ambil yang ada IKM atau IPKP, tapi BUKAN IPAK (biar gak dobel)
   const ikmQuestions = data.pertanyaan.filter((q: any) =>
     (q.dipakai_untuk.includes("IKM") || q.dipakai_untuk.includes("IPKP")) && !q.dipakai_untuk.includes("IPAK")

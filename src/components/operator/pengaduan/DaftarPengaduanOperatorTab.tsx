@@ -22,7 +22,7 @@ export default function DaftarPengaduanOperatorTab() {
   // State untuk Antrean Popup
   const [newQueue, setNewQueue] = useState<any[]>([]);
 
-  // 🆕 State khusus untuk Pop-up (Agar sesuai dengan kontrak asli komponen popup)
+  
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [popupData, setPopupData] = useState<any[]>([]);
   const popupSudahDicek = useRef(false);
@@ -34,8 +34,7 @@ export default function DaftarPengaduanOperatorTab() {
       const resultData = res?.data?.data || res?.data || res || [];
       setData(resultData);
 
-      // 🆕 LOGIKA: Pop-up tugas baru dicek sekali setiap halaman ini dibuka (sama seperti admin),
-      // tidak muncul lagi saat data di-refresh setelah membuka/membalas pengaduan.
+     
       if (!popupSudahDicek.current) {
         popupSudahDicek.current = true;
         const tugasBaru = resultData.filter((item: any) => item.status === 'baru_diteruskan');
@@ -132,7 +131,7 @@ export default function DaftarPengaduanOperatorTab() {
     return sisa;
   };
 
-  // Sama dengan "Sisa auto-selesai" di halaman detail; kalau API list belum mengirim menunggu_konfirmasi_sejak, tampil aturan umum
+  // Sama dengan "Sisa auto-selesai" di halaman detail
   const getSisaAutoSelesai = (item: any) => {
     if (!item?.menunggu_konfirmasi_sejak) return '2 hari kerja';
     const batas = tambahHariKerja(new Date(item.menunggu_konfirmasi_sejak), 2);
@@ -145,7 +144,7 @@ export default function DaftarPengaduanOperatorTab() {
     setSelectedPengaduan(item);
     setNewQueue(queue || []); 
     setIsDetailOpen(true);
-    setIsPopupOpen(false); // 🆕 Tutup popup saat membuka detail
+    setIsPopupOpen(false); 
   };
 
   // Fungsi untuk lanjut ke antrean berikutnya (Tandai & Berikutnya)
@@ -314,7 +313,7 @@ export default function DaftarPengaduanOperatorTab() {
         onNext={newQueue?.length > 0 ? handleNextDetail : undefined} 
       />
 
-      {/* POPUP NOTIFIKASI UNTUK OPERATOR (Sesuai kontrak asli, props lengkap) */}
+      {/* POPUP NOTIFIKASI UNTUK OPERATOR  */}
       <PengaduanBaruPopup
         isOpen={isPopupOpen}
         dataBaru={popupData}

@@ -32,7 +32,7 @@ const showApiError = (err: any, fallback = "Terjadi kesalahan") => {
   toast.error(err?.response?.data?.message || fallback, { duration: 6000 });
 };
 
-// 🆕 Helper untuk membersihkan angka (mengganti koma jadi titik & parse float)
+
 const safeParseNumber = (val: any): number => {
   if (val === null || val === undefined) return 0;
   const cleanVal = String(val).replace(',', '.');
@@ -146,7 +146,7 @@ export default function AdminSurvei() {
       if (modal.type === "pertanyaan") api.get(`/admin/survei/pertanyaan?periode_id=${selectedPeriode}`).then(r => setPertanyaanList(r.data.data));
       if (modal.type === "jenis-layanan") api.get("/admin/survei/jenis-layanan").then(r => setLayananList(r.data.data));
     } catch (err: any) {
-      // Error urutan ditampilkan langsung merah di kolomnya, tanpa toast
+     
       const urutanError = err?.response?.status === 422 ? err?.response?.data?.errors?.urutan?.[0] : null;
       if (urutanError) setFormErrors({ urutan: urutanError });
       else showApiError(err, "Gagal menyimpan");

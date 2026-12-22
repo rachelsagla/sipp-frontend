@@ -161,7 +161,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             {!isCollapsed && (
               <div className="overflow-hidden">
-                {/* 👇 UKURAN FONT SUDAH DIPERBAIKI 👇 */}
+              
                 <p className="text-xs font-semibold text-white truncate">{user.name}</p>
                 <p className="text-xs text-white/70 truncate">NIP: {nipDisplay}</p>
               </div>
