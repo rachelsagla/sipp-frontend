@@ -1,7 +1,7 @@
 // src/components/pengaduan/DetailPengaduanPublik.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation'; 
 import { 
@@ -38,6 +38,27 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
   const hasFeedback = data?.status_kepuasan === 'puas' || data?.status_kepuasan === 'tidak_puas';
   const fileUrl = data?.lampiran_url || data?.lampiran || '';
   const isImage = fileUrl.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/i);
+
+  // Alamat lampiran dari backend tidak berakhiran .jpg/.png, jadi jenis file dicek lewat Content-Type
+  const [isImageByType, setIsImageByType] = useState(false);
+  const [sudahDicek, setSudahDicek] = useState(false);
+  useEffect(() => {
+    if (!fileUrl || isImage) return;
+    let batal = false;
+    setSudahDicek(false);
+    setIsImageByType(false);
+    fetch(fileUrl, { method: 'HEAD' })
+      .then((res) => {
+        if (!batal && res.headers.get('content-type')?.startsWith('image/')) {
+          setIsImageByType(true);
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (!batal) setSudahDicek(true); });
+    return () => { batal = true; };
+  }, [fileUrl, isImage]);
+  const tampilSebagaiGambar = !!isImage || isImageByType;
+  const sedangMemeriksaLampiran = !isImage && !sudahDicek;
 
   const handleBalas = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -302,7 +323,7 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
           {fileUrl && (
             <div>
               <p className="text-[11px] text-gray-500 mb-2">Lampiran Anda</p>
-              {isImage ? (
+              {tampilSebagaiGambar ? (
                 <div 
                   onClick={() => setPreviewImage(fileUrl)} 
                   className="inline-block border border-gray-200 rounded-lg overflow-hidden max-w-md bg-gray-50 hover:opacity-90 transition-opacity cursor-pointer relative group"
@@ -312,6 +333,8 @@ export default function DetailPengaduanPublik({ data, onRefresh, onReset }: Prop
                     <span className="text-white text-xs font-medium bg-black/50 px-2.5 py-1 rounded">Perbesar</span>
                   </div>
                 </div>
+              ) : sedangMemeriksaLampiran ? (
+                <div className="w-40 h-8 rounded-lg bg-gray-100 animate-pulse" />
               ) : (
                 <a href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-medium text-primary-700 bg-primary-50 px-3 py-1.5 rounded-lg hover:bg-primary-100 transition-colors">
                   <Paperclip size={14} /> Lihat Lampiran (PDF)
