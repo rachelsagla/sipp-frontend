@@ -13,6 +13,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'SIPP BKPSDM Kabupaten Buleleng',
   description: 'Sistem Informasi Pelayanan Publik BKPSDM Kabupaten Buleleng',
+  icons: {
+    icon: '/logo-bkpsdm.png',
+  },
 };
 
 export default function RootLayout({
